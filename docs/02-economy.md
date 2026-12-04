@@ -31,6 +31,13 @@ Rules of thumb:
   break even on its build cost in **4–6 game-months** (20–30 real minutes).
 - Lease should break even "instantly" (deposit) but under-perform own after ~6 months.
 
+## 2a. Lease rent is about location (current rule)
+
+Leasing is per unit, not per shop type: `rent = rentPerS (3,000) × area ÷ S area × locationFactor × floorMult`, `deposit = rent × 6`.
+`locationFactor` runs from 0.7 (far corner) to ~1.7 (by the entrance), +0.2 when the door fronts the atrium or seating hall.
+Floor multipliers: ground 1.0, floor 2 0.8, floor 3 0.85. Whoever rents the unit picks what to sell, so the tenant is random
+(type, cuisine and name). The per-category rents in the tables below are the old model and only survive in the examples.
+
 ## 2b. Size scaling
 
 `mult = unitArea ÷ area of the smallest unit the shop is designed for` (café S×1, M×1.5, L×2.25, XL×4; supermarket L×1, XL×1.78).

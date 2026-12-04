@@ -1,6 +1,6 @@
 /** Shared types. Data tables (src/data/*.json) are cast to these in src/data/index.ts. */
 
-export type UnitSize = 'S' | 'M' | 'L' | 'XL';
+export type UnitSize = 'S' | 'M' | 'W' | 'L' | 'XL';
 export type UnitStatus = 'locked' | 'empty' | 'leased' | 'owned';
 export type CategoryId =
   'clothing' | 'toys' | 'cafe' | 'electronics' | 'restaurant' | 'supermarket' | 'gym' | 'cinema' | 'hotel';
@@ -9,11 +9,13 @@ export type CategoryId =
 export const UNIT_SIZE_PX: Readonly<Record<UnitSize, { w: number; h: number }>> = {
   S: { w: 128, h: 128 },
   M: { w: 192, h: 128 },
+  /** Wide: a long frontage. */
+  W: { w: 256, h: 128 },
   L: { w: 192, h: 192 },
   XL: { w: 256, h: 256 },
 };
 
-export const SIZE_ORDER: readonly UnitSize[] = ['S', 'M', 'L', 'XL'];
+export const SIZE_ORDER: readonly UnitSize[] = ['S', 'M', 'W', 'L', 'XL'];
 
 // ------------------------------------------------------------------ data tables
 
@@ -29,8 +31,6 @@ export interface CategoryDef {
   color: string;
   /** One-off cost to build and fit out the shop yourself. */
   buildCost: number;
-  /** Monthly rent a tenant pays when you lease the unit instead; the advance deposit is rent × depositMonths. */
-  baseRent: number;
   /** Real restaurants only open on a food-court floor. */
   foodCourtOnly?: boolean;
   /** The owner picks a cuisine (biryani, pizza…) when building or leasing. */
@@ -122,9 +122,10 @@ export interface FloorLayout {
   unlockCost: number;
   width: number;
   height: number;
-  /** Only the ground floor has a road and an entrance. */
-  road?: { y: number; height: number };
+  /** Only the ground floor has an entrance. */
   entrance?: { x: number; y: number; w: number; h: number };
+  /** Rent multiplier for the whole floor (upper floors see less footfall). */
+  rentMult?: number;
   /** The mall hall: the outer wall is drawn around this rectangle. */
   building: { w: number; h: number };
   units: UnitLayout[];
@@ -137,9 +138,10 @@ export interface FloorLayout {
 
 export interface Balance {
   startCash: number;
-  startGems: number;
   startRating: number;
   mallName: string;
+  /** Monthly rent of a small (S) unit with an average location; bigger units and better spots pay more. */
+  rentPerS: number;
   depositMonths: number;
   autosaveSeconds: number;
   /** Cost growth per upgrade level: cost = baseCost × upgradeGrowth^level (docs/02-economy.md §4). */
@@ -200,6 +202,8 @@ export interface UnitState {
   level: number;
   /** Seed for this shop's generated interior; fixed when the shop is placed, so it looks the same every time. */
   seed: number;
+  /** The shop's name on its sign: a tenant's random name, or the owner's own. */
+  name?: string;
   /** Restaurants only: what the kitchen serves. */
   cuisine?: string;
   items: Record<string, ItemState>;
@@ -227,7 +231,6 @@ export interface Ledger {
 export interface GameState {
   mallName: string;
   cash: number;
-  gems: number;
   rating: number;
   /** Simulation ticks since the game began (the only clock; day/month are derived). */
   tick: number;

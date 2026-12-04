@@ -20,14 +20,14 @@
       "id": "F2-D2",
       "x": 192,
       "y": 0,
-      "size": "S",
+      "size": "W",
       "facing": "S",
       "unlockCost": 30000,
       "initial": { "status": "locked", "category": null }
     },
     {
       "id": "F2-D3",
-      "x": 320,
+      "x": 448,
       "y": 0,
       "size": "S",
       "facing": "S",
@@ -36,15 +36,6 @@
     },
     {
       "id": "F2-D4",
-      "x": 448,
-      "y": 0,
-      "size": "S",
-      "facing": "S",
-      "unlockCost": 35000,
-      "initial": { "status": "locked", "category": null }
-    },
-    {
-      "id": "F2-D5",
       "x": 576,
       "y": 0,
       "size": "M",
@@ -56,16 +47,16 @@
       "id": "F2-E1",
       "x": 0,
       "y": 228,
-      "size": "M",
+      "size": "S",
       "facing": "N",
       "unlockCost": 50000,
       "initial": { "status": "locked", "category": null }
     },
     {
       "id": "F2-E2",
-      "x": 192,
+      "x": 128,
       "y": 228,
-      "size": "S",
+      "size": "M",
       "facing": "N",
       "unlockCost": 40000,
       "initial": { "status": "locked", "category": null }
@@ -74,16 +65,16 @@
       "id": "F2-E3",
       "x": 448,
       "y": 228,
-      "size": "S",
+      "size": "M",
       "facing": "N",
       "unlockCost": 40000,
       "initial": { "status": "locked", "category": null }
     },
     {
       "id": "F2-E4",
-      "x": 576,
+      "x": 640,
       "y": 228,
-      "size": "M",
+      "size": "S",
       "facing": "N",
       "unlockCost": 55000,
       "initial": { "status": "locked", "category": null }
@@ -176,5 +167,6 @@
     { "key": "plant", "x": 220, "y": 530, "w": 40 },
     { "key": "plant", "x": 560, "y": 530, "w": 40 },
     { "key": "plant", "x": 640, "y": 530, "w": 40 }
-  ]
+  ],
+  "rentMult": 0.8
 }

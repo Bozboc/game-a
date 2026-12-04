@@ -8,20 +8,20 @@ import json
 import pathlib
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "src" / "data"
-SIZE = {"S": (128, 128), "M": (192, 128), "L": (192, 192), "XL": (256, 256)}
+SIZE = {"S": (128, 128), "M": (192, 128), "W": (256, 128), "L": (192, 192), "XL": (256, 256)}
 
 # ------------------------------------------------------------------ categories
-# id, name, minSize, model, avgTicket, conversion, cogs, visitSeconds, color, buildCost, baseRent
+# id, name, minSize, model, avgTicket, conversion, cogs, visitSeconds, color, buildCost
 CATEGORIES = [
-    ("clothing", "Clothing", "S", "retail", 60, 0.35, 0.40, 6, "#E86FA8", 22000, 2800),
-    ("toys", "Toys", "S", "retail", 45, 0.30, 0.45, 5, "#FF9F43", 20000, 2500),
-    ("cafe", "Café", "S", "retail", 15, 0.60, 0.25, 3, "#A0704B", 25000, 3000),
-    ("electronics", "Electronics", "M", "retail", 400, 0.14, 0.70, 8, "#2D9CDB", 90000, 9000),
-    ("restaurant", "Restaurant", "M", "retail", 80, 0.40, 0.35, 12, "#EB5757", 80000, 8000),
-    ("supermarket", "Supermarket", "L", "retail", 130, 0.70, 0.70, 10, "#27AE60", 200000, 18000),
-    ("gym", "Gym", "L", "membership", 300, 0.10, 0.10, 8, "#9B51E0", 180000, 16000),
-    ("cinema", "Cinema", "XL", "retail", 70, 0.50, 0.20, 20, "#333F66", 500000, 40000),
-    ("hotel", "Hotel", "XL", "rooms", 900, 0.40, 0.25, 10, "#C79A3B", 800000, 60000),
+    ("clothing", "Clothing", "S", "retail", 60, 0.35, 0.40, 6, "#E86FA8", 22000),
+    ("toys", "Toys", "S", "retail", 45, 0.30, 0.45, 5, "#FF9F43", 20000),
+    ("cafe", "Café", "S", "retail", 15, 0.60, 0.25, 3, "#A0704B", 25000),
+    ("electronics", "Electronics", "M", "retail", 400, 0.14, 0.70, 8, "#2D9CDB", 90000),
+    ("restaurant", "Restaurant", "M", "retail", 80, 0.40, 0.35, 12, "#EB5757", 80000),
+    ("supermarket", "Supermarket", "L", "retail", 130, 0.70, 0.70, 10, "#27AE60", 200000),
+    ("gym", "Gym", "L", "membership", 300, 0.10, 0.10, 8, "#9B51E0", 180000),
+    ("cinema", "Cinema", "XL", "retail", 70, 0.50, 0.20, 20, "#333F66", 500000),
+    ("hotel", "Hotel", "XL", "rooms", 900, 0.40, 0.25, 10, "#C79A3B", 800000),
 ]
 
 # ----------------------------------------------------------------------- shops
@@ -118,7 +118,7 @@ def shops_json():
 
 
 def categories_json():
-    keys = ["id", "name", "minSize", "model", "avgTicket", "conversion", "cogs", "visitSeconds", "color", "buildCost", "baseRent"]
+    keys = ["id", "name", "minSize", "model", "avgTicket", "conversion", "cogs", "visitSeconds", "color", "buildCost"]
     out = [dict(zip(keys, row)) for row in CATEGORIES]
     for c in out:
         if c["id"] == "restaurant":
@@ -169,7 +169,7 @@ CAPACITY = {  # which upgrade is the shop's capacity (its base comes from the ge
 }
 
 
-def floor(level, fid, name, w, h, building_h, units, props, unlock_cost, road=None, entrance=None, food_court=False, zones=None):
+def floor(level, fid, name, w, h, building_h, units, props, unlock_cost, entrance=None, food_court=False, zones=None, rent_mult=1.0):
     """units: (name, x, y, size, facing, unlockCost, status, category[, only])."""
     unit_out = []
     for (n, x, y, size, facing, cost, status, cat, *rest) in units:
@@ -179,8 +179,7 @@ def floor(level, fid, name, w, h, building_h, units, props, unlock_cost, road=No
         unit_out.append(u)
     data = dict(id=fid, name=name, level=level, unlockCost=unlock_cost, width=w, height=h,
                 building=dict(w=w, h=building_h), units=unit_out, props=props)
-    if road:
-        data["road"] = road
+    data["rentMult"] = rent_mult
     if entrance:
         data["entrance"] = entrance
     if food_court:
@@ -203,22 +202,31 @@ W = 768
 ROW_B, ROW_C, ATRIUM, ROW_E = 228, 356, 484, 668
 
 
-def mid_rows(level, names, costs, status0=None):
-    """Two back-to-back rows (B faces north, C faces south) with a cross passage in the middle."""
-    b1, b2, b3, b4, c1, c2, c3, c4 = names
-    k = costs
-    return [
-        (b1, 0, ROW_B, "M", "N", k[0], "empty" if status0 else "locked", None), (b2, 192, ROW_B, "S", "N", k[1], "locked", None),
-        (b3, 448, ROW_B, "S", "N", k[2], "locked", None), (b4, 576, ROW_B, "M", "N", k[3], "locked", None),
-        (c1, 0, ROW_C, "M", "S", k[4], "locked", None), (c2, 192, ROW_C, "S", "S", k[5], "locked", None),
-        (c3, 448, ROW_C, "S", "S", k[6], "locked", None), (c4, 576, ROW_C, "M", "S", k[7], "locked", None),
-    ]
+def mid_rows(level, names, costs, left_b=("M", "S"), right_b=("S", "M"), left_c=("S", "M"), right_c=("M", "S"), status0=None):
+    """Two back-to-back rows (B faces north, C faces south) with a 128 px cross passage in the middle.
+    Each side of the passage holds one S (128) and one M (192) unit, in a different order per row, so the frontage
+    sizes differ from shop to shop."""
+    def side(sizes, x0):
+        out, x = [], x0
+        for sz in sizes:
+            out.append((x, sz))
+            x += SIZE[sz][0]
+        return out
+    cells = (
+        [(ROW_B, "N", x, sz) for x, sz in side(left_b, 0)] + [(ROW_B, "N", x, sz) for x, sz in side(right_b, 448)]
+        + [(ROW_C, "S", x, sz) for x, sz in side(left_c, 0)] + [(ROW_C, "S", x, sz) for x, sz in side(right_c, 448)]
+    )
+    units = []
+    for i, (y, facing, x, sz) in enumerate(cells):
+        st = "empty" if (status0 and i == 0) else "locked"
+        units.append((names[i], x, y, sz, facing, costs[i], st, None))
+    return units
 
 
 F1_UNITS = (
     [("A1", 0, 0, "S", "S", 0, "owned", "cafe"), ("A2", 128, 0, "S", "S", 0, "leased", "clothing"),
      ("A3", 256, 0, "S", "S", 0, "empty", None), ("A4", 384, 0, "S", "S", 0, "empty", None),
-     ("A5", 512, 0, "S", "S", 8000, "locked", None), ("A6", 640, 0, "S", "S", 12000, "locked", None)]
+     ("A5", 512, 0, "W", "S", 8000, "locked", None)]
     + mid_rows(1, ["B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"], [0, 5000, 6000, 15000, 20000, 25000, 25000, 30000], status0=True)
     # bottom row: anchors in the corners, two small shops flank the entrance lobby and face it
     + [("E1", 0, ROW_E, "L", "N", 40000, "locked", None), ("E2", 192, 732, "S", "E", 20000, "locked", None),
@@ -226,20 +234,20 @@ F1_UNITS = (
 )
 
 F1 = floor(
-    1, "floor1", "Ground Floor", W, 978, 860, F1_UNITS,
+    1, "floor1", "Ground Floor", W, 980, 860, F1_UNITS,
     plants(150, [60, 250, 470, 690]) + plants(372, [336, 392], 30) + plants(372, [8], 30)
     + [dict(key="bench", x=120, y=160, w=56), dict(key="bench", x=592, y=160, w=56),
        dict(key="fountain", x=324, y=506, w=120), dict(key="escalator", x=470, y=520, w=64),
        dict(key="info-desk", x=352, y=692, w=64)]
     + plants(530, [120, 220, 560, 640], 40) + plants(790, [336, 392], 30),
-    0, road=dict(y=888, height=90), entrance=dict(x=320, y=838, w=128, h=22),
+    0, entrance=dict(x=320, y=838, w=128, h=22),
 )
 
 F2_UNITS = (
-    [("D1", 0, 0, "M", "S", 0, "empty", None), ("D2", 192, 0, "S", "S", 30000, "locked", None),
-     ("D3", 320, 0, "S", "S", 30000, "locked", None), ("D4", 448, 0, "S", "S", 35000, "locked", None),
-     ("D5", 576, 0, "M", "S", 45000, "locked", None)]
-    + mid_rows(2, ["E1", "E2", "E3", "E4", "G1", "G2", "G3", "G4"], [50000, 40000, 40000, 55000, 60000, 45000, 45000, 65000])
+    [("D1", 0, 0, "M", "S", 0, "empty", None), ("D2", 192, 0, "W", "S", 30000, "locked", None),
+     ("D3", 448, 0, "S", "S", 30000, "locked", None), ("D4", 576, 0, "M", "S", 45000, "locked", None)]
+    + mid_rows(2, ["E1", "E2", "E3", "E4", "G1", "G2", "G3", "G4"], [50000, 40000, 40000, 55000, 60000, 45000, 45000, 65000],
+               left_b=("S", "M"), right_b=("M", "S"), left_c=("M", "S"), right_c=("S", "M"))
     + [("H1", 0, ROW_E, "L", "N", 90000, "locked", None), ("H2", 192, 732, "S", "E", 40000, "locked", None),
        ("H3", 448, 732, "S", "W", 40000, "locked", None), ("H4", 576, ROW_E, "L", "N", 120000, "locked", None)]
 )
@@ -250,7 +258,7 @@ F2 = floor(
     + [dict(key="bench", x=120, y=160, w=56), dict(key="bench", x=592, y=160, w=56),
        dict(key="kids-area", x=316, y=500, w=136), dict(key="escalator", x=352, y=760, w=64)]
     + plants(530, [120, 220, 560, 640], 40),
-    100000,
+    100000, rent_mult=0.8,
 )
 
 # food court: restaurants (and cafes) around a shared seating hall
@@ -259,7 +267,8 @@ SEATS = [dict(key="diningset", x=24 + i * 96 + (48 if r % 2 else 0), y=y, w=52)
          for r, y in enumerate([168, 256]) for i in range(8 if r % 2 == 0 else 7)]
 FOOD = ["restaurant", "cafe"]
 F3_UNITS = (
-    [(f"R{i + 1}", i * 192, 0, "M", "S", c, "locked", None, FOOD) for i, c in enumerate([0, 60000, 80000, 100000])]
+    [("R1", 0, 0, "W", "S", 0, "empty", None, FOOD), ("R2", 256, 0, "S", "S", 60000, "locked", None, FOOD),
+     ("R3", 384, 0, "M", "S", 80000, "locked", None, FOOD), ("R4", 576, 0, "M", "S", 100000, "locked", None, FOOD)]
     + [("R5", 0, FC_Y1, "M", "N", 70000, "locked", None, FOOD), ("R6", 192, FC_Y1, "S", "N", 80000, "locked", None, FOOD),
        ("R7", 448, FC_Y1, "S", "N", 90000, "locked", None, FOOD), ("R8", 576, FC_Y1, "M", "N", 110000, "locked", None, FOOD)]
     + [("K1", 0, 512, "M", "S", 50000, "locked", None), ("K2", 192, 512, "S", "S", 55000, "locked", None),
@@ -267,14 +276,13 @@ F3_UNITS = (
     + [("P1", 0, 740, "XL", "N", 250000, "locked", None), ("P2", 256, 868, "S", "N", 60000, "locked", None),
        ("P3", 384, 868, "S", "N", 60000, "locked", None), ("P4", 512, 740, "XL", "N", 300000, "locked", None)]
 )
-F3_UNITS[0] = ("R1", 0, 0, "M", "S", 0, "empty", None, FOOD)
 
 F3 = floor(
     3, "floor3", "Food Court & Cinema", W, 996, 996, F3_UNITS,
     SEATS + plants(138, [8], 30) + plants(138, [730], 30) + plants(344, [8], 30) + plants(344, [730], 30)
     + [dict(key="bench", x=120, y=660, w=56), dict(key="bench", x=592, y=660, w=56), dict(key="escalator", x=352, y=700, w=64)]
     + plants(650, [250, 470, 690, 60], 40) + plants(780, [270, 440], 40),
-    300000, food_court=True,
+    300000, food_court=True, rent_mult=0.85,
     zones=[dict(kind="foodcourt", x=0, y=FC_Y0, w=W, h=FC_Y1 - FC_Y0, label="FOOD COURT")],
 )
 

@@ -29,7 +29,6 @@ export class UIScene extends Phaser.Scene {
   private toastText!: Phaser.GameObjects.Text;
   private toastTween?: Phaser.Tweens.Tween;
   private cashText?: Phaser.GameObjects.Text;
-  private gemText?: Phaser.GameObjects.Text;
   private incomeText?: Phaser.GameObjects.Text;
   private debugText?: Phaser.GameObjects.Text;
   private monthText?: Phaser.GameObjects.Text;
@@ -86,7 +85,6 @@ export class UIScene extends Phaser.Scene {
 
     const { state } = this.store.sim;
     this.cashText?.setText(formatShort(state.cash));
-    this.gemText?.setText(formatShort(state.gems));
     this.incomeText?.setText(formatShort(this.store.sim.incomePerMin));
     this.incomeText?.setColor(this.store.sim.incomePerMin < 0 ? COLORS.red : COLORS.green);
     this.monthText?.setText(
@@ -147,12 +145,9 @@ export class UIScene extends Phaser.Scene {
     const t = this.topRoot;
     t.removeAll(true);
 
-    ui.rect(t, 10, 30, 118, 32, 16, 0xffffff, 0.7);
-    ui.icon(t, 'coin', 24, 46, 28);
-    this.cashText = ui.text(t, 42, 46, '', 19, 900, COLORS.inkCss);
-    ui.rect(t, 136, 30, 82, 32, 16, 0xffffff, 0.7);
-    ui.icon(t, 'gem', 150, 46, 28);
-    this.gemText = ui.text(t, 168, 46, '', 19, 900, COLORS.inkCss);
+    ui.rect(t, 10, 30, 150, 34, 17, 0xffffff, 0.8);
+    ui.icon(t, 'cash', 28, 47, 32);
+    this.cashText = ui.text(t, 50, 47, '', 20, 900, COLORS.green);
 
     ui.icon(t, 'icon-tasks', W - 72, 48, 30);
     t.add(this.add.circle(W - 60, 34, 5.5, 0xe5484d).setStrokeStyle(2, 0xffffff));
@@ -172,7 +167,7 @@ export class UIScene extends Phaser.Scene {
     const incW = 112;
     ui.rect(t, W - 12 - incW, 66, incW, 52, 14, 0xffffff, 1);
     ui.text(t, W - 12 - incW / 2, 80, 'INCOME / MIN', 11, 900, COLORS.inkCss, [0.5, 0.5], 'center');
-    ui.icon(t, 'coin', W - 12 - incW + 22, 101, 22);
+    ui.icon(t, 'cash', W - 12 - incW + 22, 101, 22);
     this.incomeText = ui.text(t, W - 12 - incW + 40, 101, '', 21, 900, COLORS.green);
   }
 
@@ -229,7 +224,7 @@ export class UIScene extends Phaser.Scene {
     this.debugText = import.meta.env.DEV ? ui.text(this.footerRoot, 8, top - 12, '', 11, 800, COLORS.muted) : undefined;
   }
 
-  /** Home: overview of the current floor, plus the (placeholder) navigation bar. */
+  /** Home: overview of the current floor and the money so far. */
   private buildHome(c: SheetCtx): void {
     const { ui, parent: p, W, store, top } = c;
     ui.rect(p, 0, top, W, c.H - top, 0, COLORS.footer);
@@ -263,50 +258,6 @@ export class UIScene extends Phaser.Scene {
     this.monthText = ui.text(p, px + 16, py + 138, '', 12.5, 900, COLORS.inkCss);
     this.reportText = ui.text(p, px + 16, py + 158, '', 11.5, 700, COLORS.muted, [0, 0]);
     this.reportText.setWordWrapWidth(pw - 32);
-
-    // navigation bar (Build/Upgrade/Staff are reached by tapping shops on the map for now)
-    const ny = py + 196 + 8;
-    ui.rect(p, px, ny, pw, 64, 20, COLORS.panel);
-    const items = [
-      { label: 'Soon', icon: 'icon-lock', off: true, on: false, msg: 'Coming soon' },
-      {
-        label: 'Build',
-        icon: 'icon-build',
-        off: false,
-        on: false,
-        msg: 'Tap an empty unit on the map to lease it or build a shop',
-      },
-      { label: 'Home', icon: 'icon-home', off: false, on: true, msg: '' },
-      {
-        label: 'Upgrade',
-        icon: 'icon-upgrade',
-        off: false,
-        on: false,
-        msg: 'Tap one of your shops on the map to open its upgrades',
-      },
-      {
-        label: 'Staff',
-        icon: 'icon-crew',
-        off: false,
-        on: false,
-        msg: 'Tap one of your shops on the map to hire staff',
-      },
-    ];
-    const iw = (pw - 8) / items.length;
-    items.forEach((it, i) => {
-      const x = px + 4 + i * iw;
-      if (it.on) ui.rect(p, x, ny + 4, iw, 56, 15, COLORS.tabOn);
-      ui.icon(p, it.icon, x + iw / 2, ny + 26, it.on ? 29 : 26);
-      ui.text(p, x + iw / 2, ny + 49, it.label, 12, 900, it.off ? '#9AA6C2' : COLORS.inkCss, [0.5, 0.5], 'center');
-      if (it.msg) {
-        const z = this.add
-          .zone(x, ny + 4, iw, 56)
-          .setOrigin(0, 0)
-          .setInteractive();
-        z.on('pointerup', () => store.notify(it.msg));
-        p.add(z);
-      }
-    });
   }
 }
 

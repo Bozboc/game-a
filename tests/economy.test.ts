@@ -202,15 +202,15 @@ describe('food court and cuisines', () => {
     expect(openShop(s, CATALOG, 'F2-E1', 'restaurant', 'pizza').ok).toBe(false);
     expect(openShop(s, CATALOG, 'F1-A3', 'cafe').ok).toBe(true);
     expect(openShop(s, CATALOG, 'F3-R1', 'cafe').ok).toBe(true);
-    expect(openShop(s, CATALOG, 'F3-R2', 'restaurant', 'pizza').ok).toBe(true);
+    expect(openShop(s, CATALOG, 'F3-R3', 'restaurant', 'pizza').ok).toBe(true);
   });
 
   it('a restaurant must choose a cuisine and sells that cuisine’s menu', () => {
     const s = rich();
-    expect(openShop(s, CATALOG, 'F3-R2', 'restaurant').ok).toBe(false);
-    expect(openShop(s, CATALOG, 'F3-R2', 'restaurant', 'nonsense').ok).toBe(false);
-    expect(openShop(s, CATALOG, 'F3-R2', 'restaurant', 'biryani').ok).toBe(true);
-    const u = s.units['F3-R2']!;
+    expect(openShop(s, CATALOG, 'F3-R3', 'restaurant').ok).toBe(false);
+    expect(openShop(s, CATALOG, 'F3-R3', 'restaurant', 'nonsense').ok).toBe(false);
+    expect(openShop(s, CATALOG, 'F3-R3', 'restaurant', 'biryani').ok).toBe(true);
+    const u = s.units['F3-R3']!;
     expect(u.cuisine).toBe('biryani');
     expect(Object.keys(u.items)).toContain('chickenbiryani');
     expect(Object.keys(u.items)).not.toContain('pizza');
@@ -218,13 +218,13 @@ describe('food court and cuisines', () => {
 
   it('food court stalls reject non-food shops, other units reject nothing but restaurants', () => {
     const s = rich();
-    expect(openShop(s, CATALOG, 'F3-R3', 'clothing').ok).toBe(false);
+    expect(openShop(s, CATALOG, 'F3-R4', 'clothing').ok).toBe(false);
     expect(
       eligibleCategories(
         CATALOG,
         'M',
         FLOORS[2],
-        FLOORS[2]!.units.find((u) => u.id === 'F3-R3'),
+        FLOORS[2]!.units.find((u) => u.id === 'F3-R4'),
       ).map((c) => c.id),
     ).toEqual(['cafe', 'restaurant']);
     expect(eligibleCategories(CATALOG, 'M', FLOORS[0], FLOORS[0]!.units[0]).map((c) => c.id)).not.toContain(
@@ -235,9 +235,9 @@ describe('food court and cuisines', () => {
   it('cuisines change how well a restaurant earns', () => {
     const earn = (cuisine: string) => {
       const s = rich();
-      openShop(s, CATALOG, 'F3-R2', 'restaurant', cuisine);
+      openShop(s, CATALOG, 'F3-R3', 'restaurant', cuisine);
       const snap = buildEconomy(s, CATALOG);
-      return snap.shops.find((x) => x.unitId === 'F3-R2')!.ticket;
+      return snap.shops.find((x) => x.unitId === 'F3-R3')!.ticket;
     };
     expect(earn('sushi')).toBeGreaterThan(earn('dosa'));
   });
@@ -252,5 +252,88 @@ describe('food court and cuisines', () => {
     expect(u.status).toBe('empty');
     expect(u.category).toBeNull();
     expect(s.cash).toBeGreaterThan(cash);
+  });
+});
+
+import { leaseTerms } from '../src/core/location';
+import { renameShop, shuffleName } from '../src/core/commands';
+import { UNIT_SIZE_PX as SIZES } from '../src/core/types';
+
+describe('location rent, random tenants and names', () => {
+  const unit = (id: string) => {
+    for (const f of FLOORS) {
+      const u = f.units.find((x) => x.id === id);
+      if (u) return { floor: f, unit: u };
+    }
+    throw new Error(id);
+  };
+  const terms = (id: string) => leaseTerms(CATALOG, unit(id).floor, unit(id).unit);
+
+  it('rent depends on closeness to the entrance and visibility, not on the shop type', () => {
+    // E2 sits right by the entrance lobby; A1 is a same-size unit in the far back corner
+    expect(unit('F1-E2').unit.size).toBe(unit('F1-A1').unit.size);
+    expect(terms('F1-E2').rent).toBeGreaterThan(terms('F1-A1').rent);
+    expect(terms('F1-E2').tier).toBe('Prime');
+    // upper floors are cheaper than the ground floor for a similar unit
+    expect(terms('F2-D3').rent).toBeLessThan(terms('F1-A3').rent);
+  });
+
+  it('bigger units pay more rent in the same spot', () => {
+    const a = unit('F1-B1');
+    const small = leaseTerms(CATALOG, a.floor, { ...a.unit, size: 'S' });
+    const big = leaseTerms(CATALOG, a.floor, { ...a.unit, size: 'M' });
+    expect(big.rent).toBeGreaterThan(small.rent);
+  });
+
+  it('has several unit sizes on the map', () => {
+    const sizes = new Set(FLOORS.flatMap((f) => f.units.map((u) => u.size)));
+    expect(sizes.size).toBeGreaterThanOrEqual(5);
+    expect(SIZES.W.w).toBe(256);
+  });
+
+  it('a lease brings in a random tenant with a name; the rent is the location rent', () => {
+    const kinds = new Set<string>();
+    const names = new Set<string>();
+    for (let seed = 1; seed <= 25; seed++) {
+      const s = createInitialState(CATALOG, seed);
+      expect(leaseUnit(s, CATALOG, 'F1-A3').ok).toBe(true);
+      const u = s.units['F1-A3']!;
+      expect(u.status).toBe('leased');
+      expect(u.name).toBeTruthy();
+      expect(u.lease!.rent).toBe(terms('F1-A3').rent);
+      kinds.add(u.category!);
+      names.add(u.name!);
+    }
+    expect(kinds.size).toBeGreaterThan(1);
+    expect(names.size).toBeGreaterThan(5);
+  });
+
+  it('a tenant in the food court is a food shop; restaurants get a cuisine', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = createInitialState(CATALOG, seed);
+      for (const f of CATALOG.floors) s.floors[f.id] = true;
+      s.units['F3-R3']!.status = 'empty';
+      expect(leaseUnit(s, CATALOG, 'F3-R3').ok).toBe(true);
+      const u = s.units['F3-R3']!;
+      expect(['cafe', 'restaurant']).toContain(u.category);
+      if (u.category === 'restaurant') expect(u.cuisine).toBeTruthy();
+    }
+  });
+
+  it('owners can rename or shuffle their shop name; tenants cannot be renamed', () => {
+    const s = cafeGame();
+    expect(renameShop(s, CATALOG, 'F1-A3', '  My   Shop  ').ok).toBe(true);
+    expect(s.units['F1-A3']!.name).toBe('My Shop');
+    expect(renameShop(s, CATALOG, 'F1-A3', '   ').ok).toBe(false);
+    expect(renameShop(s, CATALOG, 'F1-A3', 'x'.repeat(60)).ok).toBe(true);
+    expect(s.units['F1-A3']!.name!.length).toBeLessThanOrEqual(22);
+    expect(shuffleName(s, CATALOG, 'F1-A3').ok).toBe(true);
+    expect(renameShop(s, CATALOG, 'F1-A2', 'Mine now').ok).toBe(false); // leased to a tenant
+  });
+
+  it('has no gems and no road any more', () => {
+    const s = createInitialState(CATALOG, 1) as unknown as Record<string, unknown>;
+    expect(s.gems).toBeUndefined();
+    expect(FLOORS.every((f) => !('road' in f))).toBe(true);
   });
 });

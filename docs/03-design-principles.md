@@ -27,7 +27,7 @@ Revised after owner feedback. Same genre language, original art:
 - **Bush plant** with scalloped top in a blue-grey pot.
 - **Coin**: flat gold disc with inner ring and highlight. **Gem**: purple faceted diamond.
 - **Footer**: blue-grey ground holding two rounded panels — (1) segmented tabs + three upgrade cards with a **royal-blue buy button** (`#3A55D6`, gold coin, white number, darker bottom edge) and `old → new` values (new in green); (2) a nav bar with navy glyph icons, a greyed locked slot, and the active item on a light-blue pill.
-- Top bar: coin and gem counters, tasks (red notification dot) and settings icons, white name card, white **INCOME / MIN** card.
+- Top bar: green cash counter, tasks (red notification dot) and settings icons, white name card, white **INCOME / MIN** card.
 
 Source art: `assets-src/props/*.svg`, `assets-src/ui/*.svg`. Preview: `mockups/floor1.html`.
 
@@ -73,7 +73,7 @@ Leased units use the category colour at **50 % saturation** with a "🔑 Leased"
 
 | Component | Spec |
 |---|---|
-| Top bar | Translucent white, cash + gems pills, income/min badge |
+| Top bar | Translucent white, green cash pill, income/min badge |
 | Bottom sheet | White, 24 px radius, tabs (segmented control), 3 upgrade cards visible |
 | Upgrade card | Title, `Lv n`, `old → new` (new in green), price button (primary, coin icon) |
 | Primary button | 48 px tall min, 16 px radius, disabled = 40 % opacity |

@@ -71,6 +71,14 @@ Status: ✅ done · 🔄 in progress · ⬜ todo
 - ✅ Fixed: opening a sheet crashed the HUD update (stale month text)
 - ⬜ Ideas: outdoor café tables in front of shops on other floors, cuisine variety bonus, restaurant interiors that depend on cuisine
 
+## Phase 3c — Location rent, random tenants, cash UI ✅ (owner request, Dec 2026)
+- ✅ More unit sizes: new **W** (wide, 256×128) next to S, M, L, XL; each row mixes sizes (S+M on one side of the cross passage, M+S on the other, W units on the top rows)
+- ✅ **Rent depends on location, not shop type**: `rent = rentPerS × (area ÷ S area) × locationFactor × floor.rentMult` (`src/core/location.ts`); the factor rewards closeness to the entrance (escalator on upper floors) and fronting the atrium; tiers Prime / Good / Standard / Quiet are shown on the unit sheet. Category `baseRent` was removed
+- ✅ **Leasing is one button**: a random tenant moves in (random shop type that fits, random cuisine for restaurants, random name from `src/core/names.ts`); the owner never picks a type. Building your own is still a choice of type (and cuisine)
+- ✅ **Names**: tenants and new shops get random names (shown on the sign, shrunk to fit); owners can **Rename** (prompt) or **Shuffle** on the MENU tab
+- ✅ Removed the gem currency and icon; the coin icon became a green **cash** icon everywhere; removed the unused nav bar under the home panel; removed the road, bus and pavement, so shoppers now walk in through the entrance from outside
+- ⬜ Ideas: a custom in-game name editor (the prompt may be blocked on some platforms), rent changing with mall rating
+
 ## Phase 3 (original checklist)
 - ⬜ GameState, fixed-tick loop, seeded RNG, time (day/month)
 - ⬜ Waypoint graph + A* + shopper movement

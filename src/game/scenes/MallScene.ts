@@ -156,15 +156,6 @@ export class MallScene extends Phaser.Scene {
 
     // outside the building
     add(this.add.rectangle(-wide, -wide, W + wide * 2, floor.height + wide * 2, 0xdfe5f0).setOrigin(0, 0));
-    if (floor.road) {
-      add(this.add.rectangle(-wide, building.h, W + wide * 2, floor.road.y - building.h, 0xe9edf5).setOrigin(0, 0)); // pavement
-      add(this.add.rectangle(-wide, floor.road.y, W + wide * 2, floor.road.height, COLORS.road).setOrigin(0, 0));
-      const dashes = this.add.graphics().fillStyle(COLORS.roadLine);
-      for (let x = -wide; x < W + wide; x += 26) dashes.fillRect(x, floor.road.y + floor.road.height / 2 - 1.5, 14, 3);
-      add(dashes);
-      add(this.makeImage('bus', W / 2 - 80, floor.road.y + (floor.road.height - 160 / 3) / 2, 160));
-    }
-
     // concourse floor: light tiles
     const hall = this.add.graphics();
     hall.fillStyle(0xf7f9fd).fillRect(0, 0, W, building.h);
@@ -283,7 +274,7 @@ export class MallScene extends Phaser.Scene {
       this.fascia(
         c,
         layout,
-        cuisine ? cuisine.name : cat.name,
+        state.name ?? (cuisine ? cuisine.name : cat.name),
         hex(cuisine ? cuisine.color : cat.color),
         '#FFFFFF',
         owned ? { text: 'OWNED', fill: 0x2ebd6b } : { text: 'LEASED', fill: 0xf2b33d, color: COLORS.inkCss },
@@ -338,6 +329,10 @@ export class MallScene extends Phaser.Scene {
     c.add(g);
     const text = this.label(x + bw / 2, y + bh / 2, name, 9.5, textColor);
     if (!horizontal) text.setAngle(layout.facing === 'E' ? 90 : -90);
+    // long names shrink to fit the sign (leaving room for the badge)
+    const withBadge = !!badge && horizontal && bw > 88;
+    const room = (horizontal ? bw : bh) - (withBadge ? 62 : 14);
+    if (text.width > room) text.setScale(room / text.width);
     if (badge && horizontal && bw > 88) {
       text.setX(x + bw / 2 - 18);
       c.add(text);

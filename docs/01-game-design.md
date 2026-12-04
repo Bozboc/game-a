@@ -190,6 +190,13 @@ rent, advance deposit, build cost, upgrade costs and the staff limit scale with 
 (café S ×1 · M ×1.5 · L ×2.25 · XL ×4). The mall itself is one open hall: shoppers walk anywhere on the concourse
 (no fixed lanes) and enter shops by their doors.
 
+## 3d. Leasing, tenants and names (implemented)
+
+Leasing a unit is a single action: the rent depends only on the unit's size and location (nearer the entrance and
+more visible = dearer; upper floors cheaper). A **random tenant** moves in (any shop type that fits the unit and the
+food-court rules, a random cuisine for restaurants) with a **random name**. Building your own shop still lets you pick the
+type, and you can rename it or shuffle a random name. There is one currency, **cash** (no gems).
+
 ## 3c. Mall architecture (implemented)
 
 Floors are planned like real malls: shops in **double-loaded rows** (two rows back to back, doors on opposite concourses),

@@ -3,14 +3,14 @@ import { buyUpgrade, hireStaff, leaseUnit, openShop, openShopCost } from '../src
 import { doorPoint } from '../src/core/layout';
 import { formatUpgradeValue, shopContext, upgradeCost } from '../src/core/shop';
 import { generateShopPlan } from '../src/core/shopgen';
-import { buildCostFor, maxStaffFor, rentFor, sizeMultiplier } from '../src/core/sizing';
+import { buildCostFor, maxStaffFor, sizeMultiplier } from '../src/core/sizing';
 import { createInitialState } from '../src/core/state';
 import { UNIT_SIZE_PX } from '../src/core/types';
 import type { CategoryId, Facing, UnitSize } from '../src/core/types';
 import { CATALOG, CATEGORIES, FLOORS } from '../src/data';
 
 const cat = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!;
-const SIZES: UnitSize[] = ['S', 'M', 'L', 'XL'];
+const SIZES: UnitSize[] = ['S', 'M', 'W', 'L', 'XL'];
 
 describe('size scaling: big space = big rent, cost and capacity', () => {
   it('multiplier is the area relative to the smallest unit the shop is designed for', () => {
@@ -21,10 +21,7 @@ describe('size scaling: big space = big rent, cost and capacity', () => {
     expect(sizeMultiplier(cat('supermarket'), 'L')).toBe(1);
   });
 
-  it('rent and build cost grow with the unit', () => {
-    expect(rentFor(cat('cafe'), 'S')).toBe(3000);
-    expect(rentFor(cat('cafe'), 'M')).toBe(4500);
-    expect(rentFor(cat('cafe'), 'XL')).toBe(12000);
+  it('build cost grows with the unit', () => {
     expect(buildCostFor(cat('cafe'), 'L')).toBe(56250);
     expect(openShopCost(CATALOG, 'cafe', 'M')).toBe(37500 + 1000);
   });
@@ -33,8 +30,9 @@ describe('size scaling: big space = big rent, cost and capacity', () => {
     const s = createInitialState(CATALOG, 1);
     s.cash = 0;
     expect(leaseUnit(s, CATALOG, 'F1-B1', 'cafe')).toEqual({ ok: true }); // B1 is an M unit
-    expect(s.cash).toBe(4500 * 6);
-    expect(s.units['F1-B1']?.lease).toEqual({ rent: 4500, deposit: 27000 });
+    const lease = s.units['F1-B1']!.lease!;
+    expect(s.cash).toBe(lease.rent * 6);
+    expect(lease.deposit).toBe(lease.rent * 6);
   });
 
   it('bigger shops can employ more staff and upgrades cost more', () => {

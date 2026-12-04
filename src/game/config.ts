@@ -11,8 +11,6 @@ export const COLORS = {
   tabOff: 0xe3e8f2,
   zone: 0xc9d1e3,
   zoneLabel: '#8A63B8',
-  road: 0xa8b3cc,
-  roadLine: 0xeef2fa,
   ink: 0x2f3d63,
   inkCss: '#2F3D63',
   muted: '#8A94A6',

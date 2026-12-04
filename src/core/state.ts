@@ -1,8 +1,10 @@
 import { emptyLedger } from './economy';
-import { findCategory, placementError } from './catalog';
+import { findCategory, findUnit, placementError } from './catalog';
 import { hashString } from './rng';
 import { itemsOf, makeShopState } from './shop';
-import { buildCostFor, rentFor } from './sizing';
+import { leaseTerms } from './location';
+import { buildCostFor } from './sizing';
+import { randomName } from './tenant';
 import type { Catalog, CategoryId, GameState, UnitLayout, UnitState } from './types';
 
 export function makeUnitState(layout: UnitLayout, catalog: Catalog): UnitState {
@@ -22,9 +24,11 @@ export function makeUnitState(layout: UnitLayout, catalog: Catalog): UnitState {
     const cat = catalog.categories.find((c) => c.id === category);
     const first = catalog.shops[category as CategoryId].staff[0];
     if (layout.initial.status === 'owned' && first) base.staff[first.id] = { count: 1, level: 1 };
-    if (layout.initial.status === 'leased' && cat) {
-      const rent = rentFor(cat, layout.size);
-      base.lease = { rent, deposit: rent * catalog.balance.depositMonths };
+    base.name = randomName(category, undefined, base.seed);
+    const found = findUnit(catalog, layout.id);
+    if (layout.initial.status === 'leased' && cat && found) {
+      const { rent, deposit } = leaseTerms(catalog, found.floor, layout);
+      base.lease = { rent, deposit };
     }
   }
   return base;
@@ -35,7 +39,6 @@ export function createInitialState(catalog: Catalog, seed: number): GameState {
   const state: GameState = {
     mallName: catalog.balance.mallName,
     cash: catalog.balance.startCash,
-    gems: catalog.balance.startGems,
     rating: catalog.balance.startRating,
     tick: 0,
     rngState: seed >>> 0,
@@ -68,7 +71,10 @@ export function reconcileState(state: GameState, catalog: Catalog): void {
       if (cat && (existing.status === 'owned' || existing.status === 'leased')) {
         if (placementError(cat, u.size, floor, u) !== null) {
           evict(state, existing, cat.buildCost, u.size, catalog);
-        } else if (cat.hasCuisine && !existing.cuisine) {
+        } else if (!existing.name) {
+          existing.name = randomName(cat.id, existing.cuisine, existing.seed);
+        }
+        if (cat.hasCuisine && !existing.cuisine && existing.category) {
           existing.cuisine = catalog.cuisines[0]?.id;
           Object.assign(existing, makeShopState(catalog.shops[cat.id], itemsOf(catalog, existing)));
         }
@@ -93,6 +99,7 @@ function evict(state: GameState, unit: UnitState, buildCost: number, size: UnitL
   unit.status = 'empty';
   unit.category = null;
   unit.cuisine = undefined;
+  unit.name = undefined;
   unit.items = {};
   unit.upgrades = {};
   unit.staff = {};

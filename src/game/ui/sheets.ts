@@ -9,6 +9,8 @@ import {
   leaseUnit,
   openShop,
   openShopCost,
+  renameShop,
+  shuffleName,
   unlockFloor,
   unlockItem,
   unlockUnit,
@@ -26,7 +28,8 @@ import {
   shopContext,
 } from '../../core/shop';
 import type { ShopCtx } from '../../core/shop';
-import { maxStaffFor, rentFor, sizeMultiplier } from '../../core/sizing';
+import { maxStaffFor, sizeMultiplier } from '../../core/sizing';
+import { leaseTerms } from '../../core/location';
 import type {
   CategoryDef,
   FloorLayout,
@@ -177,21 +180,16 @@ export function buildUnitSheet(c: SheetCtx, unitId: string): void {
     ctx && capDef && state.status === 'owned'
       ? ` · ${capDef.stat} ${formatUpgradeValue(capDef, state.upgrades[capDef.id] ?? 0, ctx)}`
       : '';
-  const sub = `${found.floor.name} · Unit ${found.unit.id.replace(/^F\d-/, '')} · ${found.unit.size}${mult !== 1 ? ` (×${+mult.toFixed(2)})` : ''}${capText}`;
+  const cuisine = findCuisine(store.catalog, state.cuisine);
+  const kind = cuisine?.name ?? cat?.name ?? '';
+  const sub = `${cat ? `${kind} · ` : ''}${found.floor.name} · Unit ${found.unit.id.replace(/^F\d-/, '')} · ${found.unit.size}${mult !== 1 ? ` (×${+mult.toFixed(2)})` : ''}${capText}`;
   const chips = {
     owned: { text: 'OWNED', fill: COLORS.greenHex, color: '#FFFFFF' },
     leased: { text: 'LEASED', fill: COLORS.gold, color: COLORS.inkCss },
     empty: { text: 'EMPTY', fill: 0xd9dfec, color: '#5E6A88' },
     locked: { text: 'LOCKED', fill: 0xd9dfec, color: '#5E6A88' },
   } as const;
-  const cuisine = findCuisine(store.catalog, state.cuisine);
-  const title = cat
-    ? cuisine
-      ? `${cuisine.name}`
-      : cat.name
-    : state.status === 'locked'
-      ? 'Locked unit'
-      : 'Empty unit';
+  const title = cat ? (state.name ?? kind) : state.status === 'locked' ? 'Locked unit' : 'Empty unit';
 
   switch (state.status) {
     case 'owned':
@@ -208,7 +206,7 @@ export function buildUnitSheet(c: SheetCtx, unitId: string): void {
       header(c, title, sub, chips.empty);
       break;
     case 'locked':
-      lockedBody(c, state.id, found.unit.unlockCost);
+      lockedBody(c, state.id, found.unit.unlockCost, leaseTerms(store.catalog, found.floor, found.unit));
       header(c, title, sub, chips.locked);
       break;
   }
@@ -230,6 +228,7 @@ function ownedBody(c: SheetCtx, unit: UnitState, cat: CategoryDef, ctx: ShopCtx 
     y += row.height;
   };
   if (c.store.tab === 'menu') {
+    add(nameRow(c, rw, unit));
     for (const item of itemsOf(c.store.catalog, unit)) add(menuRow(c, rw, unit.id, item, unit, cat));
   } else if (c.store.tab === 'upgrades') {
     for (const up of shop.upgrades) add(upgradeRow(c, rw, unit, up, ctx));
@@ -240,6 +239,47 @@ function ownedBody(c: SheetCtx, unit: UnitState, cat: CategoryDef, ctx: ShopCtx 
   }
   list.finish();
   covers(c, listTop, listBottom);
+}
+
+/** Top of the menu tab: the shop's sign name, with buttons to type a new one or roll a random one. */
+function nameRow(c: SheetCtx, rw: number, unit: UnitState): ListRow {
+  const { ui, store } = c;
+  const h = 58;
+  const node = rowNode(c, rw, h);
+  ui.text(node, 16, 18, 'SHOP NAME', 10, 900, COLORS.muted);
+  const t = ui.text(node, 16, 38, unit.name ?? 'My shop', 16, 900, COLORS.inkCss);
+  t.setWordWrapWidth(rw - 190);
+  const rename = ui.button(node, {
+    x: rw - 120,
+    y: 29,
+    w: 78,
+    h: 32,
+    label: 'Rename',
+    size: 12,
+    radius: 10,
+    ...GREY_BTN,
+    onClick: () => {
+      let typed: string | null = null;
+      try {
+        typed = window.prompt('Name your shop', unit.name ?? '');
+      } catch {
+        store.notify('Typing is not available here; use Shuffle');
+      }
+      if (typed !== null) store.run((s, k) => renameShop(s, k, unit.id, typed));
+    },
+  });
+  const shuffle = ui.button(node, {
+    x: rw - 44,
+    y: 29,
+    w: 66,
+    h: 32,
+    label: 'Shuffle',
+    size: 12,
+    radius: 10,
+    ...GREY_BTN,
+    onClick: () => store.run((s, k) => shuffleName(s, k, unit.id)),
+  });
+  return { node, height: h, buttons: [rename, shuffle] };
 }
 
 function menuRow(c: SheetCtx, rw: number, unitId: string, def: ItemDef, unit: UnitState, cat: CategoryDef): ListRow {
@@ -279,7 +319,7 @@ function menuRow(c: SheetCtx, rw: number, unitId: string, def: ItemDef, unit: Un
         w: 108,
         h: 32,
         label: `Unlock ${formatShort(def.unlockCost)}`,
-        icon: 'coin',
+        icon: 'cash',
         size: 12.5,
         dim: store.state.cash < def.unlockCost,
         onClick: () => store.run((s, k) => unlockItem(s, k, unitId, def.id)),
@@ -319,7 +359,7 @@ function upgradeRow(c: SheetCtx, rw: number, unit: UnitState, def: UpgradeDef, c
         w: 102,
         h: 38,
         label: formatShort(cost),
-        icon: 'coin',
+        icon: 'cash',
         dim: store.state.cash < cost,
         onClick: () => store.run((s, k) => buyUpgrade(s, k, unit.id, def.id)),
       });
@@ -390,7 +430,7 @@ function staffRow(c: SheetCtx, rw: number, unit: UnitState, role: StaffRoleDef, 
     w: 112,
     h: 32,
     label: full ? 'FULL' : `Hire ${formatShort(role.hireCost)}`,
-    icon: full ? undefined : 'coin',
+    icon: full ? undefined : 'cash',
     size: 12.5,
     dim: !full && store.state.cash < role.hireCost,
     ...(full ? GREY_BTN : {}),
@@ -422,7 +462,15 @@ function leasedBody(c: SheetCtx, unit: UnitState, cat: CategoryDef | undefined):
   const card = ui.scene.add.container(0, 0);
   parent.add(card);
   ui.rect(card, PAD, y, W - PAD * 2, 126, 16, COLORS.card, 1, [2, COLORS.cardLine]);
-  ui.text(card, PAD + 16, y + 24, `Rented to a ${cat?.name ?? 'shop'} tenant`, 15, 900, COLORS.inkCss);
+  ui.text(
+    card,
+    PAD + 16,
+    y + 24,
+    `Rented to ${unit.name ?? `a ${cat?.name ?? 'shop'} tenant`}`,
+    15,
+    900,
+    COLORS.inkCss,
+  );
   ui.text(card, PAD + 16, y + 52, 'Rent you receive each month', 12.5, 700, COLORS.muted);
   ui.text(card, W - PAD - 16, y + 52, `+${formatShort(lease?.rent ?? 0)}`, 15, 900, COLORS.green, [1, 0.5], 'right');
   ui.text(card, PAD + 16, y + 80, 'Advance deposit (already paid to you)', 12.5, 700, COLORS.muted);
@@ -454,7 +502,6 @@ function emptyBody(c: SheetCtx, unitId: string, layout: UnitLayout, floor: Floor
   const pending = store.pendingCuisine?.unitId === unitId ? store.pendingCuisine : null;
   const list = newList(c, `${unitId}:${pending ? 'cuisine' : 'pick'}`, listTop, listBottom);
   const rw = c.W - PAD * 2;
-  const balance = store.catalog.balance;
 
   if (pending) {
     cuisineList(c, list, rw, layout, pending);
@@ -475,48 +522,64 @@ function emptyBody(c: SheetCtx, unitId: string, layout: UnitLayout, floor: Floor
     return;
   }
 
+  // Leasing: the rent depends only on where the unit is and how big; the tenant picks what to sell.
+  const terms = leaseTerms(store.catalog, floor, layout);
+  const leaseH = 116;
+  const leaseNode = rowNode(c, rw, leaseH);
+  const tierColor = { Prime: '#C98516', Good: '#2EBD6B', Standard: '#5E6A88', Quiet: '#8A94A6' }[terms.tier];
+  ui.text(leaseNode, 16, 22, 'Lease it out', 15, 900, COLORS.inkCss);
+  ui.text(leaseNode, rw - 16, 22, `${terms.tier} location`, 12, 900, tierColor, [1, 0.5], 'right');
+  ui.text(
+    leaseNode,
+    16,
+    46,
+    `Rent ${formatShort(terms.rent)}/mo · deposit ${formatShort(terms.deposit)} paid to you now`,
+    11.5,
+    800,
+    COLORS.green,
+  );
+  ui.text(leaseNode, 16, 64, 'A tenant moves in and sells whatever they like.', 11, 700, COLORS.muted);
+  const leaseBtn = ui.button(leaseNode, {
+    x: rw / 2,
+    y: 94,
+    w: rw - 32,
+    h: 32,
+    label: `Lease +${formatShort(terms.deposit)}`,
+    size: 13,
+    ...GOLD_BTN,
+    onClick: () => store.run((s, k) => leaseUnit(s, k, unitId)),
+  });
+  list.addRow({ node: leaseNode, height: leaseH, buttons: [leaseBtn] }, 0);
+
+  // Building: pick the shop yourself.
   const options = eligibleCategories(store.catalog, size, floor, layout);
-
+  const headH = 30;
+  const head = rowNode(c, rw, headH);
+  ui.text(
+    head,
+    4,
+    16,
+    floor.foodCourt ? 'Or build your own · food court (restaurants and cafés)' : 'Or build your own shop',
+    12.5,
+    800,
+    COLORS.muted,
+  );
+  list.addRow({ node: head, height: headH, buttons: [] }, leaseH);
   options.forEach((cat, i) => {
-    const h = 92;
+    const h = 70;
     const node = rowNode(c, rw, h);
-    const rent = rentFor(cat, size);
-    const deposit = rent * balance.depositMonths;
     const build = openShopCost(store.catalog, cat.id, size);
-    ui.rect(node, 10, 12, 60, 60, 12, 0xf4f6fb);
-    ui.fitImage(node, `unit-${cat.id}`, 40, 42, 52, 52);
-    ui.text(node, 82, 20, cat.name, 15, 900, COLORS.inkCss);
-    ui.text(node, 82, 41, `Rent ${formatShort(rent)}/mo`, 11.5, 800, COLORS.green);
-    ui.text(
-      node,
-      82,
-      58,
-      cat.hasCuisine ? 'Pick a cuisine next' : `Deposit ${formatShort(deposit)}`,
-      11,
-      700,
-      COLORS.muted,
-    );
-
-    const lease = ui.button(node, {
-      x: rw - 72,
-      y: 25,
-      w: 120,
-      h: 32,
-      label: `Lease +${formatShort(deposit)}`,
-      size: 12.5,
-      ...GOLD_BTN,
-      onClick: () =>
-        cat.hasCuisine
-          ? store.pickCuisine({ unitId, category: cat.id, mode: 'lease' })
-          : store.run((s, k) => leaseUnit(s, k, unitId, cat.id)),
-    });
+    ui.rect(node, 10, 9, 52, 52, 12, 0xf4f6fb);
+    ui.fitImage(node, `unit-${cat.id}`, 36, 35, 44, 44);
+    ui.text(node, 74, 25, cat.name, 15, 900, COLORS.inkCss);
+    ui.text(node, 74, 46, cat.hasCuisine ? 'Choose a cuisine next' : 'Your own shop and staff', 11, 700, COLORS.muted);
     const own = ui.button(node, {
-      x: rw - 72,
-      y: 59,
-      w: 120,
-      h: 32,
+      x: rw - 68,
+      y: 35,
+      w: 112,
+      h: 34,
       label: `Build ${formatShort(build)}`,
-      icon: 'coin',
+      icon: 'cash',
       size: 12.5,
       dim: store.state.cash < build,
       onClick: () =>
@@ -524,7 +587,7 @@ function emptyBody(c: SheetCtx, unitId: string, layout: UnitLayout, floor: Floor
           ? store.pickCuisine({ unitId, category: cat.id, mode: 'own' })
           : store.run((s, k) => openShop(s, k, unitId, cat.id)),
     });
-    list.addRow({ node, height: h, buttons: [lease, own] }, i * h);
+    list.addRow({ node, height: h, buttons: [own] }, leaseH + headH + i * h);
   });
   list.finish();
   covers(c, listTop, listBottom);
@@ -532,9 +595,7 @@ function emptyBody(c: SheetCtx, unitId: string, layout: UnitLayout, floor: Floor
     c.parent,
     PAD + 4,
     c.top + 80,
-    floor.foodCourt
-      ? 'Food court · restaurants and cafés only'
-      : 'Lease for quick cash, or build your own for bigger profit',
+    'Lease for steady rent, or build your own for bigger profit',
     12,
     800,
     COLORS.muted,
@@ -552,8 +613,6 @@ function cuisineList(
   const { ui, store } = c;
   const cat = findCategory(store.catalog, pending.category);
   if (!cat) return;
-  const rent = rentFor(cat, layout.size);
-  const deposit = rent * store.catalog.balance.depositMonths;
   const build = openShopCost(store.catalog, cat.id, layout.size);
   store.catalog.cuisines.forEach((cu, i) => {
     const h = 70;
@@ -568,21 +627,17 @@ function cuisineList(
       .join(', ');
     const t = ui.text(node, 70, 42, dishes, 10.5, 700, COLORS.muted);
     t.setWordWrapWidth(rw - 70 - 112);
-    const lease = pending.mode === 'lease';
     const btn = ui.button(node, {
       x: rw - 62,
       y: 35,
       w: 104,
       h: 34,
-      label: lease ? `Lease +${formatShort(deposit)}` : `Build ${formatShort(build)}`,
-      icon: lease ? undefined : 'coin',
+      label: `Build ${formatShort(build)}`,
+      icon: 'cash',
       size: 12,
-      ...(lease ? GOLD_BTN : {}),
-      dim: !lease && store.state.cash < build,
+      dim: store.state.cash < build,
       onClick: () => {
-        const r = store.run((s, k) =>
-          lease ? leaseUnit(s, k, pending.unitId, cat.id, cu.id) : openShop(s, k, pending.unitId, cat.id, cu.id),
-        );
+        const r = store.run((s, k) => openShop(s, k, pending.unitId, cat.id, cu.id));
         if (r.ok) store.pickCuisine(null);
       },
     });
@@ -592,7 +647,7 @@ function cuisineList(
 
 // ---- locked
 
-function lockedBody(c: SheetCtx, unitId: string, cost: number): void {
+function lockedBody(c: SheetCtx, unitId: string, cost: number, terms: ReturnType<typeof leaseTerms>): void {
   const { ui, parent, store, W, top } = c;
   ui.icon(parent, 'icon-lock', W / 2, top + 120, 54);
   ui.text(parent, W / 2, top + 168, 'This unit is locked', 16, 900, COLORS.inkCss, [0.5, 0.5], 'center');
@@ -600,7 +655,7 @@ function lockedBody(c: SheetCtx, unitId: string, cost: number): void {
     parent,
     W / 2,
     top + 192,
-    'Unlock it to lease it or build your own shop here.',
+    `${terms.tier} location · leases for about ${formatShort(terms.rent)}/mo once unlocked`,
     12,
     700,
     COLORS.muted,
@@ -613,7 +668,7 @@ function lockedBody(c: SheetCtx, unitId: string, cost: number): void {
     w: W - PAD * 2,
     h: 48,
     label: `Unlock for ${formatShort(cost)}`,
-    icon: 'coin',
+    icon: 'cash',
     size: 15,
     dim: store.state.cash < cost,
     onClick: () => store.run((s, k) => unlockUnit(s, k, unitId)),
@@ -650,7 +705,7 @@ export function buildFloorSheet(c: SheetCtx, floorId: string): void {
     w: W - PAD * 2,
     h: 48,
     label: `Open floor for ${formatShort(floor.unlockCost)}`,
-    icon: 'coin',
+    icon: 'cash',
     size: 15,
     dim: store.state.cash < floor.unlockCost,
     onClick: () => {

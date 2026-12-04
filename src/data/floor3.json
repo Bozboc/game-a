@@ -11,7 +11,7 @@
       "id": "F3-R1",
       "x": 0,
       "y": 0,
-      "size": "M",
+      "size": "W",
       "facing": "S",
       "unlockCost": 0,
       "initial": { "status": "empty", "category": null },
@@ -19,9 +19,9 @@
     },
     {
       "id": "F3-R2",
-      "x": 192,
+      "x": 256,
       "y": 0,
-      "size": "M",
+      "size": "S",
       "facing": "S",
       "unlockCost": 60000,
       "initial": { "status": "locked", "category": null },
@@ -190,6 +190,7 @@
     { "key": "plant", "x": 270, "y": 780, "w": 40 },
     { "key": "plant", "x": 440, "y": 780, "w": 40 }
   ],
+  "rentMult": 0.85,
   "foodCourt": true,
   "zones": [{ "kind": "foodcourt", "x": 0, "y": 128, "w": 768, "h": 256, "label": "FOOD COURT" }]
 }

@@ -4,7 +4,7 @@
   "level": 1,
   "unlockCost": 0,
   "width": 768,
-  "height": 978,
+  "height": 980,
   "building": { "w": 768, "h": 860 },
   "units": [
     {
@@ -47,18 +47,9 @@
       "id": "F1-A5",
       "x": 512,
       "y": 0,
-      "size": "S",
+      "size": "W",
       "facing": "S",
       "unlockCost": 8000,
-      "initial": { "status": "locked", "category": null }
-    },
-    {
-      "id": "F1-A6",
-      "x": 640,
-      "y": 0,
-      "size": "S",
-      "facing": "S",
-      "unlockCost": 12000,
       "initial": { "status": "locked", "category": null }
     },
     {
@@ -101,16 +92,16 @@
       "id": "F1-C1",
       "x": 0,
       "y": 356,
-      "size": "M",
+      "size": "S",
       "facing": "S",
       "unlockCost": 20000,
       "initial": { "status": "locked", "category": null }
     },
     {
       "id": "F1-C2",
-      "x": 192,
+      "x": 128,
       "y": 356,
-      "size": "S",
+      "size": "M",
       "facing": "S",
       "unlockCost": 25000,
       "initial": { "status": "locked", "category": null }
@@ -119,16 +110,16 @@
       "id": "F1-C3",
       "x": 448,
       "y": 356,
-      "size": "S",
+      "size": "M",
       "facing": "S",
       "unlockCost": 25000,
       "initial": { "status": "locked", "category": null }
     },
     {
       "id": "F1-C4",
-      "x": 576,
+      "x": 640,
       "y": 356,
-      "size": "M",
+      "size": "S",
       "facing": "S",
       "unlockCost": 30000,
       "initial": { "status": "locked", "category": null }
@@ -190,6 +181,6 @@
     { "key": "plant", "x": 336, "y": 790, "w": 30 },
     { "key": "plant", "x": 392, "y": 790, "w": 30 }
   ],
-  "road": { "y": 888, "height": 90 },
+  "rentMult": 1.0,
   "entrance": { "x": 320, "y": 838, "w": 128, "h": 22 }
 }

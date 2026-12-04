@@ -9,8 +9,7 @@
     "cogs": 0.4,
     "visitSeconds": 6,
     "color": "#E86FA8",
-    "buildCost": 22000,
-    "baseRent": 2800
+    "buildCost": 22000
   },
   {
     "id": "toys",
@@ -22,8 +21,7 @@
     "cogs": 0.45,
     "visitSeconds": 5,
     "color": "#FF9F43",
-    "buildCost": 20000,
-    "baseRent": 2500
+    "buildCost": 20000
   },
   {
     "id": "cafe",
@@ -35,8 +33,7 @@
     "cogs": 0.25,
     "visitSeconds": 3,
     "color": "#A0704B",
-    "buildCost": 25000,
-    "baseRent": 3000
+    "buildCost": 25000
   },
   {
     "id": "electronics",
@@ -48,8 +45,7 @@
     "cogs": 0.7,
     "visitSeconds": 8,
     "color": "#2D9CDB",
-    "buildCost": 90000,
-    "baseRent": 9000
+    "buildCost": 90000
   },
   {
     "id": "restaurant",
@@ -62,7 +58,6 @@
     "visitSeconds": 12,
     "color": "#EB5757",
     "buildCost": 80000,
-    "baseRent": 8000,
     "foodCourtOnly": true,
     "hasCuisine": true
   },
@@ -76,8 +71,7 @@
     "cogs": 0.7,
     "visitSeconds": 10,
     "color": "#27AE60",
-    "buildCost": 200000,
-    "baseRent": 18000
+    "buildCost": 200000
   },
   {
     "id": "gym",
@@ -89,8 +83,7 @@
     "cogs": 0.1,
     "visitSeconds": 8,
     "color": "#9B51E0",
-    "buildCost": 180000,
-    "baseRent": 16000
+    "buildCost": 180000
   },
   {
     "id": "cinema",
@@ -102,8 +95,7 @@
     "cogs": 0.2,
     "visitSeconds": 20,
     "color": "#333F66",
-    "buildCost": 500000,
-    "baseRent": 40000
+    "buildCost": 500000
   },
   {
     "id": "hotel",
@@ -115,7 +107,6 @@
     "cogs": 0.25,
     "visitSeconds": 10,
     "color": "#C79A3B",
-    "buildCost": 800000,
-    "baseRent": 60000
+    "buildCost": 800000
   }
 ]

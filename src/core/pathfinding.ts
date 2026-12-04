@@ -25,9 +25,9 @@ export interface NavGrid {
 /** Where shoppers stand to use a door: clear of the sign band, in front of the door gap. */
 export const DOOR_REACH = 26;
 
-/** Where shoppers come from on a floor: the entrance on the ground floor, the escalator above. */
+/** Where shoppers come from: just outside the entrance on the ground floor, the escalator above. */
 export function spawnPoint(floor: FloorLayout): Point {
-  if (floor.entrance) return { x: floor.entrance.x + floor.entrance.w / 2, y: floor.entrance.y - 34 };
+  if (floor.entrance) return { x: floor.entrance.x + floor.entrance.w / 2, y: floor.building.h + 56 };
   const lift = floor.props.find((p) => p.key === 'escalator');
   if (lift) return { x: lift.x + lift.w / 2, y: lift.y + lift.w / 2 + 30 };
   return { x: floor.width / 2, y: floor.building.h - 60 };

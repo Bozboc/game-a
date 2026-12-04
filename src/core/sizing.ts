@@ -16,10 +16,6 @@ export function sizeMultiplier(category: Pick<CategoryDef, 'minSize'>, size: Uni
   return unitArea(size) / unitArea(category.minSize);
 }
 
-export function rentFor(category: CategoryDef, size: UnitSize): number {
-  return Math.round(category.baseRent * sizeMultiplier(category, size));
-}
-
 export function buildCostFor(category: CategoryDef, size: UnitSize): number {
   return Math.round(category.buildCost * sizeMultiplier(category, size));
 }

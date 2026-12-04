@@ -1,7 +1,11 @@
 import { findCategory, findCuisine, findUnit, placementError } from './catalog';
 import { Rng } from './rng';
 import { itemsOf, makeShopState, roundPrice, staffSkillCost, upgradeCost } from './shop';
-import { buildCostFor, maxStaffFor, rentFor, sizeMultiplier } from './sizing';
+import { leaseTerms } from './location';
+import { cleanName } from './names';
+import { buildCostFor, maxStaffFor, sizeMultiplier } from './sizing';
+import { randomName, randomTenant } from './tenant';
+import type { Tenant } from './tenant';
 import type { Catalog, CategoryDef, CategoryId, GameState, UnitLayout, UnitSize, UnitState } from './types';
 
 /**
@@ -79,24 +83,55 @@ function fitOut(r: Exclude<Fit, { error: CommandResult }>, catalog: Catalog, cat
   Object.assign(r.unit, makeShopState(catalog.shops[category], menu));
 }
 
-/** Lease the unit to a tenant: you receive the advance deposit now and a smaller rent every month. */
+/**
+ * Lease the unit: you get the advance deposit now and the rent every month. The rent depends only on the unit's
+ * location and size. Whoever rents it decides what to sell, so the tenant (shop type, cuisine, name) is random
+ * unless a specific one is passed in.
+ */
 export function leaseUnit(
   state: GameState,
   catalog: Catalog,
   unitId: string,
-  category: CategoryId,
-  cuisine?: string,
+  tenant?: CategoryId | (Pick<Tenant, 'category'> & Partial<Tenant>),
 ): CommandResult {
-  const r = checkFits(state, catalog, unitId, category, cuisine);
+  const found = findUnit(catalog, unitId);
+  const unit = shopUnit(state, unitId);
+  if (!found || !unit) return fail('Unknown unit');
+  if (unit.status !== 'empty') return fail('Unit is not empty');
+  const seed = newSeed(state);
+  const fixed = typeof tenant === 'string' ? { category: tenant } : tenant;
+  const picked = fixed
+    ? { cuisine: undefined, name: undefined, ...fixed }
+    : randomTenant(catalog, found.floor, found.unit, seed);
+  if (!picked) return fail('No tenant fits this unit');
+  const r = checkFits(state, catalog, unitId, picked.category, picked.cuisine);
   if ('error' in r) return r.error;
-  const rent = rentFor(r.cat, r.layout.size);
-  const deposit = rent * catalog.balance.depositMonths;
+  const { rent, deposit } = leaseTerms(catalog, found.floor, found.unit);
   state.cash += deposit;
-  fitOut(r, catalog, category);
+  fitOut(r, catalog, picked.category);
   r.unit.status = 'leased';
-  r.unit.category = category;
-  r.unit.seed = newSeed(state);
+  r.unit.category = picked.category;
+  r.unit.seed = seed;
+  r.unit.name = picked.name ?? randomName(picked.category, picked.cuisine, seed);
   r.unit.lease = { rent, deposit };
+  return OK;
+}
+
+/** Give a shop you own a name of your own. */
+export function renameShop(state: GameState, catalog: Catalog, unitId: string, raw: string): CommandResult {
+  const r = ownedShop(state, catalog, unitId);
+  if (!r) return fail('Not your shop');
+  const name = cleanName(raw);
+  if (!name) return fail('Type a name first');
+  r.unit.name = name;
+  return OK;
+}
+
+/** Roll a new random name for a shop you own. */
+export function shuffleName(state: GameState, catalog: Catalog, unitId: string): CommandResult {
+  const r = ownedShop(state, catalog, unitId);
+  if (!r || !r.unit.category) return fail('Not your shop');
+  r.unit.name = randomName(r.unit.category, r.unit.cuisine, newSeed(state));
   return OK;
 }
 
@@ -124,6 +159,7 @@ export function openShop(
   r.unit.status = 'owned';
   r.unit.category = category;
   r.unit.seed = newSeed(state);
+  r.unit.name = randomName(category, cuisine, r.unit.seed);
   r.unit.lease = undefined;
   const first = catalog.shops[category].staff[0];
   if (first) r.unit.staff[first.id] = { count: 1, level: 1 };
@@ -134,6 +170,7 @@ function clearUnit(unit: UnitState): void {
   unit.status = 'empty';
   unit.category = null;
   unit.cuisine = undefined;
+  unit.name = undefined;
   unit.items = {};
   unit.upgrades = {};
   unit.staff = {};

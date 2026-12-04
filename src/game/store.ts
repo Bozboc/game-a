@@ -8,7 +8,7 @@ export type Sheet = { type: 'unit'; id: string } | { type: 'floor'; id: string }
 export type UnitTab = 'menu' | 'upgrades' | 'staff';
 
 /** Heights (CSS px) of the footer area; the map camera fills the space between the HUD and the footer. */
-export const FOOTER_HOME = 288;
+export const FOOTER_HOME = 226;
 export const FOOTER_UNIT = 372;
 export const FOOTER_FLOOR = 250;
 
@@ -24,7 +24,7 @@ export class GameStore extends Phaser.Events.EventEmitter {
   /** Remembered scroll offsets so lists keep their place when the sheet redraws after a purchase. */
   scroll: Record<string, number> = {};
   /** A restaurant is being set up: the player has chosen lease/build and now picks the cuisine. */
-  pendingCuisine: { unitId: string; category: CategoryId; mode: 'lease' | 'own' } | null = null;
+  pendingCuisine: { unitId: string; category: CategoryId; mode: 'own' } | null = null;
 
   constructor(
     readonly sim: Simulation,

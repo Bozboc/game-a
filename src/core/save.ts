@@ -20,7 +20,7 @@ type Json = Record<string, unknown>;
 /**
  * migrations[n] converts a version-n save into version n+1.
  * v1 → v2: shops gained menus/upgrades/staff and the mall gained floors. Units are cleared so the game
- * re-adds them from the current content (see reconcileState); cash, gems, time and rating carry over.
+ * re-adds them from the current content (see reconcileState); cash, time and rating carry over.
  */
 const migrations: Record<number, (data: Json) => Json> = {
   1: (data) => {
@@ -103,7 +103,6 @@ function isSaveData(x: Json): x is Json & SaveData {
     isObject(s) &&
     typeof s.mallName === 'string' &&
     Number.isFinite(s.cash) &&
-    Number.isFinite(s.gems) &&
     Number.isFinite(s.rating) &&
     Number.isFinite(s.tick) &&
     Number.isFinite(s.rngState) &&

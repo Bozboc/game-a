@@ -33,18 +33,21 @@ describe('lease vs own (the core trade-off)', () => {
   it('leasing pays the advance deposit now (rent × 6 months)', () => {
     const s = fresh(0);
     expect(leaseUnit(s, CATALOG, 'F1-A3', 'cafe')).toEqual({ ok: true });
-    expect(s.cash).toBe(3000 * 6);
+    const lease = U(s, 'F1-A3').lease!;
+    expect(lease.rent).toBeGreaterThan(0);
+    expect(lease.deposit).toBe(lease.rent * 6);
+    expect(s.cash).toBe(lease.deposit);
     expect(U(s, 'F1-A3').status).toBe('leased');
-    expect(U(s, 'F1-A3').lease).toEqual({ rent: 3000, deposit: 18000 });
   });
 
   it('ending a lease early repays the full deposit', () => {
     const s = fresh(0);
     leaseUnit(s, CATALOG, 'F1-A3', 'cafe');
-    s.cash = 5000;
+    const deposit = U(s, 'F1-A3').lease!.deposit;
+    s.cash = deposit - 1;
     const r = endLease(s, CATALOG, 'F1-A3');
     expect(r.ok).toBe(false);
-    s.cash = 20000;
+    s.cash = deposit + 2000;
     expect(endLease(s, CATALOG, 'F1-A3')).toEqual({ ok: true });
     expect(s.cash).toBe(2000);
     expect(U(s, 'F1-A3').status).toBe('empty');
