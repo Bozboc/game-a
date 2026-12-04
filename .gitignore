@@ -13,3 +13,4 @@ ios/
 .claude/settings.local.json
 .env
 .env.*
+.turbo/
