@@ -21,5 +21,13 @@
   "maintenanceRate": 0.02,
   "skillTicketBonus": 0.05,
   "itemAppeal": 0.05,
-  "rentPerS": 3000
+  "rentPerS": 3000,
+  "ratingAppeal": 0.4,
+  "ratingDrift": 0.015,
+  "fairBase": 0.9,
+  "fairQuality": 0.35,
+  "marketDays": 7,
+  "marketRevert": 0.35,
+  "marketShockChance": 0.04,
+  "thinMargin": 0.1
 }

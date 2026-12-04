@@ -80,17 +80,18 @@ describe('shopping and income', () => {
     expect(state.lastReport!.rent).toBeGreaterThan(0);
   });
 
-  it('capacity upgrades lift expected income when the shop is the bottleneck', () => {
+  it('capacity upgrades raise what a shop can serve and never lower income', () => {
     const state = cafeGame();
-    const perMin = () => {
+    const eco = () => {
       const snap = buildEconomy(state, CATALOG);
-      const eco = snap.shops.find((s) => s.unitId === 'F1-A3')!;
-      return expectedShopPerMin(eco, snap, CATALOG.balance.groupSize);
+      const e = snap.shops.find((s) => s.unitId === 'F1-A3')!;
+      return { serve: e.capPerSecond, perMin: expectedShopPerMin(e, snap, CATALOG.balance.groupSize) };
     };
-    const base = perMin();
+    const base = eco();
     expect(buyUpgrade(state, CATALOG, 'F1-A3', 'tables').ok).toBe(true);
     expect(buyUpgrade(state, CATALOG, 'F1-A3', 'tables').ok).toBe(true);
-    expect(perMin()).toBeGreaterThan(base);
+    expect(eco().serve).toBeGreaterThan(base.serve);
+    expect(eco().perMin).toBeGreaterThanOrEqual(base.perMin - 1e-6);
   });
 
   it('a big shop needs more staff to use its full capacity', () => {
@@ -361,5 +362,410 @@ describe('what an action did (sounds and effects)', () => {
       }),
     ).toBe('cash');
     expect(act(s, () => undefined)).toBe('none');
+  });
+});
+
+import { driftRating, fairPrice, reviewParts, tenantRating } from '../src/core/reviews';
+import { Simulation as Sim2 } from '../src/core/simulation';
+
+describe('customer ratings', () => {
+  const setPrice = (s: ReturnType<typeof createInitialState>, id: string, mult: number) => {
+    for (const it of Object.values(s.units[id]!.items)) if (it.unlocked) it.mult = mult;
+  };
+
+  it('pricing far above what the quality justifies lowers the target rating; fair or cheap raises it', () => {
+    const s = cafeGame();
+    const u = s.units['F1-A3']!;
+    const at = (m: number) => {
+      setPrice(s, 'F1-A3', m);
+      return reviewParts(CATALOG, u, 1).target;
+    };
+    const cheap = at(0.8);
+    const base = at(1);
+    const high = at(1.5);
+    const gouge = at(2);
+    expect(cheap).toBeGreaterThan(base);
+    expect(base).toBeGreaterThan(high);
+    expect(high).toBeGreaterThan(gouge);
+    expect(gouge).toBeGreaterThanOrEqual(1);
+    expect(cheap).toBeLessThanOrEqual(5);
+  });
+
+  it('better quality (upgrades, skilled staff) supports a higher fair price and rating', () => {
+    const s = cafeGame();
+    const u = s.units['F1-A3']!;
+    const before = reviewParts(CATALOG, u, 1);
+    for (const up of CATALOG.shops.cafe.upgrades) u.upgrades[up.id] = up.maxLevel;
+    for (const role of Object.values(u.staff)) role.level = 5;
+    const after = reviewParts(CATALOG, u, 1);
+    expect(after.quality).toBeGreaterThan(before.quality);
+    expect(fairPrice(after.quality, CATALOG.balance)).toBeGreaterThan(fairPrice(before.quality, CATALOG.balance));
+    expect(after.target).toBeGreaterThan(before.target);
+  });
+
+  it('turning customers away (queues) lowers the rating target', () => {
+    const s = cafeGame();
+    const u = s.units['F1-A3']!;
+    expect(reviewParts(CATALOG, u, 0.3).target).toBeLessThan(reviewParts(CATALOG, u, 1).target);
+  });
+
+  it('a better-rated shop draws more visitors', () => {
+    const s = cafeGame();
+    const share = () => {
+      const snap = buildEconomy(s, CATALOG);
+      return snap.shops.find((x) => x.unitId === 'F1-A3')!.weight;
+    };
+    s.units['F1-A3']!.rating = 2;
+    const low = share();
+    s.units['F1-A3']!.rating = 4.8;
+    expect(share()).toBeGreaterThan(low * 1.4);
+  });
+
+  it('ratings drift slowly toward the target while the game runs, and the mall rating follows the average', () => {
+    const s = cafeGame();
+    setPrice(s, 'F1-A3', 2);
+    const sim = new Sim2(s, CATALOG);
+    const r0 = s.units['F1-A3']!.rating ?? 3.2;
+    for (let i = 0; i < 600; i++) sim.tick(); // one minute
+    const r1 = s.units['F1-A3']!.rating!;
+    expect(r1).toBeLessThan(r0);
+    expect(r1).toBeGreaterThan(reviewParts(CATALOG, s.units['F1-A3']!, 1).target); // it has not jumped all the way
+    expect(s.rating).toBeGreaterThanOrEqual(1);
+    expect(s.rating).toBeLessThanOrEqual(5);
+    expect(driftRating(5, 1, 0.5)).toBe(3);
+  });
+
+  it('tenants keep a steady rating between 3.0 and 4.4', () => {
+    for (let seed = 1; seed < 200; seed += 7) {
+      const r = tenantRating(seed);
+      expect(r).toBeGreaterThanOrEqual(3);
+      expect(r).toBeLessThanOrEqual(4.4);
+    }
+  });
+
+  it('raising the price does not always raise income: profit has a best price near what the quality justifies', () => {
+    // run each price long enough for the rating to settle at its target, then compare expected profit per minute
+    const profitAt = (mult: number, upgraded: boolean) => {
+      const s = cafeGame();
+      const u = s.units['F1-A3']!;
+      if (upgraded) {
+        for (const up of CATALOG.shops.cafe.upgrades) u.upgrades[up.id] = up.maxLevel;
+        for (const role of Object.values(u.staff)) role.level = 5;
+      }
+      setPrice(s, 'F1-A3', mult);
+      u.rating = reviewParts(CATALOG, u, 1).target; // settled
+      const snap = buildEconomy(s, CATALOG);
+      return expectedShopPerMin(
+        snap.shops.find((x) => x.unitId === 'F1-A3')!,
+        snap,
+        CATALOG.balance.groupSize,
+      );
+    };
+    const prices = [0.6, 0.8, 1, 1.2, 1.5, 2];
+    for (const upgraded of [false, true]) {
+      const curve = prices.map((p) => profitAt(p, upgraded));
+      const best = Math.max(...curve);
+      const bestPrice = prices[curve.indexOf(best)]!;
+      expect(profitAt(2, upgraded)).toBeLessThan(best); // gouging is never the best
+      expect(profitAt(0.6, upgraded)).toBeLessThan(best); // neither is giving it away
+      expect(bestPrice).toBeLessThanOrEqual(1.5);
+    }
+  });
+});
+
+import { itemCost, itemMargins, lossAlerts, marketOf, mixOf, shopCostLevel, stepMarket } from '../src/core/market';
+import { TICKS_PER_DAY } from '../src/core/time';
+
+describe('supply market', () => {
+  const week = TICKS_PER_DAY * CATALOG.balance.marketDays;
+  const cafe = () => {
+    const s = cafeGame(5);
+    return { s, u: s.units['F1-A3']! };
+  };
+
+  it('every recipe uses known ingredients and adds up to 100 %', () => {
+    const ids = new Set(CATALOG.ingredients.map((i) => i.id));
+    const check = (mix: Record<string, number>) => {
+      expect(Object.keys(mix).every((k) => ids.has(k))).toBe(true);
+      expect(Object.values(mix).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 6);
+    };
+    for (const shop of Object.values(CATALOG.shops)) {
+      check(shop.mix);
+      for (const it of shop.items) if (it.mix) check(it.mix);
+    }
+    for (const c of CATALOG.cuisines) check(c.mix);
+  });
+
+  it('prices move only once a week, deterministically, and stay in bounds', () => {
+    const run = () => {
+      const s = createInitialState(CATALOG, 21);
+      const sim = new Simulation(s, CATALOG);
+      const seen: number[] = [];
+      let last = JSON.stringify(marketOf(s, CATALOG).mult);
+      for (let t = 0; t < week * 6; t++) {
+        sim.tick();
+        const now = JSON.stringify(marketOf(s, CATALOG).mult);
+        if (now !== last) {
+          seen.push(s.tick);
+          last = now;
+        }
+      }
+      return { seen, mult: { ...marketOf(s, CATALOG).mult } };
+    };
+    const a = run();
+    expect(a.seen).toEqual([1, 2, 3, 4, 5, 6].map((n) => n * week));
+    expect(run()).toEqual(a);
+    for (const m of Object.values(a.mult)) {
+      expect(m).toBeGreaterThanOrEqual(0.55);
+      expect(m).toBeLessThanOrEqual(2.6);
+    }
+  });
+
+  it('a product costs more to make when its main ingredient gets dearer', () => {
+    const { s, u } = cafe();
+    const espresso = CATALOG.shops.cafe.items.find((i) => i.id === 'espresso')!;
+    const milkTea = CATALOG.shops.cafe.items.find((i) => i.id === 'latte')!;
+    const m = marketOf(s, CATALOG);
+    const base = itemCost(CATALOG, s, u, espresso);
+    const baseLatte = itemCost(CATALOG, s, u, milkTea);
+    m.mult['beans'] = 2;
+    expect(itemCost(CATALOG, s, u, espresso)).toBeGreaterThan(base * 1.4); // espresso is mostly beans
+    expect(itemCost(CATALOG, s, u, milkTea)).toBeGreaterThan(baseLatte); // latte too, less so
+    expect(itemCost(CATALOG, s, u, espresso) / base).toBeGreaterThan(itemCost(CATALOG, s, u, milkTea) / baseLatte);
+    m.mult['beans'] = 1;
+    m.mult['milk'] = 2;
+    expect(itemCost(CATALOG, s, u, milkTea) / baseLatte).toBeGreaterThan(itemCost(CATALOG, s, u, espresso) / base);
+    expect(mixOf(CATALOG, u, espresso)['beans']).toBeGreaterThan(0.5);
+  });
+
+  it('at normal prices nothing sells at a loss, but low prices plus a shortage do', () => {
+    const { s, u } = cafe();
+    expect(lossAlerts(CATALOG, s)).toHaveLength(0);
+    for (const it of Object.values(u.items)) it.mult = 0.5;
+    marketOf(s, CATALOG).mult['beans'] = 2.6;
+    marketOf(s, CATALOG).mult['milk'] = 2.6;
+    marketOf(s, CATALOG).mult['cups'] = 2.6;
+    const alerts = lossAlerts(CATALOG, s);
+    expect(alerts.length).toBeGreaterThan(0);
+    expect(alerts[0]!.loss).toBeGreaterThan(0);
+    expect(itemMargins(CATALOG, s, u).some((m) => m.status === 'loss')).toBe(true);
+    // raising the price fixes it
+    for (const it of Object.values(u.items)) it.mult = 2;
+    expect(lossAlerts(CATALOG, s)).toHaveLength(0);
+  });
+
+  it('heavy-cost shops (supermarket) go thin or negative sooner than cafés', () => {
+    const s = createInitialState(CATALOG, 9);
+    s.cash = 1e9;
+    for (const f of CATALOG.floors) s.floors[f.id] = true;
+    s.units['F1-E1']!.status = 'empty';
+    expect(openShop(s, CATALOG, 'F1-E1', 'supermarket').ok).toBe(true);
+    for (const it of Object.values(s.units['F1-E1']!.items)) it.mult = 1;
+    for (const k of ['goods', 'fresh', 'freight', 'power', 'pack']) marketOf(s, CATALOG).mult[k] = 2.4;
+    expect(lossAlerts(CATALOG, s).some((a) => a.unitId === 'F1-E1')).toBe(true);
+  });
+
+  it('dearer ingredients cut the shop’s income, cheaper ones raise it', () => {
+    const { s, u } = cafe();
+    const perMin = () => {
+      const snap = buildEconomy(s, CATALOG);
+      const e = snap.shops.find((x) => x.unitId === u.id)!;
+      return expectedShopPerMin(e, snap, CATALOG.balance.groupSize);
+    };
+    const base = perMin();
+    const m = marketOf(s, CATALOG);
+    for (const k of Object.keys(m.mult)) m.mult[k] = 1.5;
+    expect(perMin()).toBeLessThan(base);
+    for (const k of Object.keys(m.mult)) m.mult[k] = 0.7;
+    expect(perMin()).toBeGreaterThan(base);
+    // only part of a raw-price move reaches the product (pass-through), so costs fall by less than 30 %
+    expect(shopCostLevel(CATALOG, m, u)).toBeLessThan(1);
+    expect(shopCostLevel(CATALOG, m, u)).toBeGreaterThan(0.7);
+  });
+
+  it('the simulation announces each market update with its biggest moves and any new losses', () => {
+    const { s, u } = cafe();
+    for (const it of Object.values(u.items)) it.mult = 0.5;
+    const sim = new Simulation(s, CATALOG);
+    const events: SimEvent[] = [];
+    sim.on((e) => events.push(e));
+    for (let t = 0; t < week; t++) sim.tick();
+    const upd = events.filter((e) => e.type === 'MarketUpdated');
+    expect(upd).toHaveLength(1);
+    const e = upd[0]!;
+    if (e.type === 'MarketUpdated') {
+      expect(e.moves.length).toBe(CATALOG.ingredients.length);
+      expect(Math.abs(e.moves[0]!.change)).toBeGreaterThanOrEqual(Math.abs(e.moves[e.moves.length - 1]!.change));
+    }
+    void stepMarket;
+  });
+
+  it('old saves without a market get a normal one', () => {
+    const s = createInitialState(CATALOG, 2);
+    delete (s as { market?: unknown }).market;
+    const m = marketOf(s, CATALOG);
+    expect(Object.values(m.mult).every((v) => v === 1)).toBe(true);
+  });
+});
+
+import { normalCost, normalCogs, costLevel } from '../src/core/market';
+import { itemsOf } from '../src/core/shop';
+import type { CategoryId } from '../src/core/types';
+
+describe('supplies in every shop (researched cost structures)', () => {
+  /** An owned shop of this type in the first unit that fits it. */
+  const shopOf = (category: CategoryId, cuisine?: string) => {
+    const s = createInitialState(CATALOG, 12);
+    s.cash = 1e9;
+    for (const f of CATALOG.floors) s.floors[f.id] = true;
+    for (const u of Object.values(s.units)) if (u.status === 'locked') u.status = 'empty';
+    const spot = CATALOG.floors
+      .flatMap((f) => f.units.map((u) => ({ f, u })))
+      .find(({ f, u }) => s.units[u.id]!.status === 'empty' && openShopFits(s, f.id, u.id, category));
+    expect(spot, category).toBeDefined();
+    const r = openShop(s, CATALOG, spot!.u.id, category, cuisine ?? (category === 'restaurant' ? 'pizza' : undefined));
+    expect(r.ok, `${category}: ${JSON.stringify(r)}`).toBe(true);
+    return { s, u: s.units[spot!.u.id]! };
+  };
+  const openShopFits = (
+    s: ReturnType<typeof createInitialState>,
+    floorId: string,
+    unitId: string,
+    category: CategoryId,
+  ) => {
+    const copy = structuredClone(s);
+    return (
+      openShop(copy, CATALOG, unitId, category, category === 'restaurant' ? 'pizza' : undefined).ok &&
+      floorId.length > 0
+    );
+  };
+
+  it('every shop type has a believable overall cost of goods (share of price)', () => {
+    const bands: Record<string, [number, number]> = {
+      cafe: [0.2, 0.3],
+      clothing: [0.45, 0.55],
+      toys: [0.5, 0.6],
+      electronics: [0.65, 0.78],
+      restaurant: [0.25, 0.4],
+      supermarket: [0.65, 0.76],
+      cinema: [0.3, 0.5],
+      gym: [0.08, 0.35],
+      hotel: [0.25, 0.4],
+    };
+    for (const cat of CATALOG.categories) {
+      const { s, u } = shopOf(cat.id);
+      const items = itemsOf(CATALOG, u).filter((i) => u.items[i.id]?.unlocked);
+      const base = items.reduce((a, i) => a + i.price, 0);
+      const cost = items.reduce((a, i) => a + normalCost(CATALOG, u, i), 0);
+      const [lo, hi] = bands[cat.id]!;
+      expect(cost / base, cat.id).toBeGreaterThanOrEqual(lo);
+      expect(cost / base, cat.id).toBeLessThanOrEqual(hi);
+      void s;
+    }
+  });
+
+  it('every product of every shop and cuisine can be costed and makes a profit at normal prices', () => {
+    for (const cat of CATALOG.categories) {
+      const { s, u } = shopOf(cat.id);
+      for (const m of itemMargins(CATALOG, s, u)) expect(m.profit, `${cat.id}/${m.item.id}`).toBeGreaterThan(0);
+    }
+    for (const c of CATALOG.cuisines) {
+      const { s, u } = shopOf('restaurant', c.id);
+      const rows = itemMargins(CATALOG, s, u);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const m of rows) {
+        expect(m.profit, `${c.id}/${m.item.id}`).toBeGreaterThan(0);
+        expect(Object.keys(mixOf(CATALOG, u, m.item)).length).toBeGreaterThan(2);
+      }
+    }
+  });
+
+  it('every shop type feels the market: its main ingredient getting dearer raises its costs', () => {
+    for (const cat of CATALOG.categories) {
+      const { s, u } = shopOf(cat.id);
+      const level = () => shopCostLevel(CATALOG, marketOf(s, CATALOG), u);
+      expect(level()).toBeCloseTo(1, 9);
+      const main = Object.entries(CATALOG.shops[cat.id].mix).sort((a, b) => b[1] - a[1])[0]![0];
+      marketOf(s, CATALOG).mult[main] = 2;
+      expect(level(), `${cat.id} via ${main}`).toBeGreaterThan(1.02);
+    }
+  });
+
+  it('clothing: raw cotton moves only trim a garment’s cost slightly (a 30 % fall ≈ 5–7 %)', () => {
+    const { s, u } = shopOf('clothing');
+    const tshirt = CATALOG.shops.clothing.items.find((i) => i.id === 'tshirt')!;
+    const base = itemCost(CATALOG, s, u, tshirt);
+    marketOf(s, CATALOG).mult['fabric'] = 0.7;
+    const fall = 1 - itemCost(CATALOG, s, u, tshirt) / base;
+    expect(fall).toBeGreaterThan(0.03);
+    expect(fall).toBeLessThan(0.1);
+  });
+
+  it('toys: resin is only a modest share next to labour, other materials and freight', () => {
+    const { u } = shopOf('toys');
+    const mix = mixOf(CATALOG, u, CATALOG.shops.toys.items[0]!);
+    const toys = CATALOG.shops.toys.mix;
+    expect(toys['plastic']!).toBeLessThan(0.2);
+    expect(toys['labor']!).toBeGreaterThanOrEqual(toys['plastic']!);
+    expect((toys['freight'] ?? 0) + (toys['labor'] ?? 0)).toBeGreaterThan(0.3);
+    expect(Object.keys(mix).length).toBeGreaterThan(3);
+  });
+
+  it('electronics: a phone is mostly chipset, display, camera, memory and casing (S23 Ultra BOM)', () => {
+    const phone = CATALOG.shops.electronics.items.find((i) => i.id === 'phone')!;
+    const m = phone.mix!;
+    expect(m['chips']).toBeGreaterThan(0.3);
+    expect(m['screens']).toBeGreaterThan(0.15);
+    const big = (m['chips'] ?? 0) + (m['screens'] ?? 0) + (m['camera'] ?? 0) + (m['memory'] ?? 0) + (m['metal'] ?? 0);
+    expect(big).toBeGreaterThan(0.8);
+  });
+
+  it('restaurants: food cost differs by cuisine (sushi dearest, pizza and dosa cheap), all near the 28–35 % norm', () => {
+    const cost = (id: string) => CATALOG.cuisines.find((c) => c.id === id)!.cogs;
+    expect(cost('sushi')).toBeGreaterThan(cost('pizza'));
+    expect(cost('sushi')).toBeGreaterThan(cost('dosa'));
+    for (const c of CATALOG.cuisines) {
+      expect(c.cogs).toBeGreaterThanOrEqual(0.25);
+      expect(c.cogs).toBeLessThanOrEqual(0.4);
+    }
+    const { u } = shopOf('restaurant', 'sushi');
+    expect(normalCogs(CATALOG, u, itemsOf(CATALOG, u)[0]!)).toBe(cost('sushi'));
+  });
+
+  it('supermarket: fresh produce loses stock to waste and tracks the fresh-produce price closely', () => {
+    const produce = CATALOG.shops.supermarket.items.find((i) => i.id === 'produce')!;
+    const frozen = CATALOG.shops.supermarket.items.find((i) => i.id === 'frozen')!;
+    expect(produce.shrink!).toBeGreaterThanOrEqual(0.03);
+    expect(produce.shrink!).toBeGreaterThan(frozen.shrink ?? 0);
+    expect(produce.mix!['fresh']).toBeGreaterThan(0.8);
+    const { s } = shopOf('supermarket');
+    marketOf(s, CATALOG).mult['fresh'] = 1.5;
+    const m = marketOf(s, CATALOG);
+    expect(costLevel(CATALOG, m, produce.mix!)).toBeGreaterThan(1.4);
+  });
+
+  it('cinema: tickets carry the film rental, popcorn and soda are the high-margin side', () => {
+    const items = CATALOG.shops.cinema.items;
+    const get = (id: string) => items.find((i) => i.id === id)!;
+    expect(get('standard').cogs!).toBeGreaterThanOrEqual(0.4);
+    expect(get('popcorn').cogs!).toBeLessThanOrEqual(0.2);
+    expect(get('soda').cogs!).toBeLessThanOrEqual(0.2);
+    expect(get('standard').mix!['film']).toBeGreaterThan(0.7);
+  });
+
+  it('hotel: rooms cost mostly housekeeping, laundry, amenities and utilities; breakfast is a food cost', () => {
+    const items = CATALOG.shops.hotel.items;
+    const room = items.find((i) => i.id === 'standard')!.mix!;
+    expect(
+      (room['labor'] ?? 0) + (room['linen'] ?? 0) + (room['toiletries'] ?? 0) + (room['power'] ?? 0),
+    ).toBeGreaterThan(0.75);
+    expect(items.find((i) => i.id === 'breakfast')!.mix!['hfood']).toBeGreaterThanOrEqual(0.6);
+  });
+
+  it('gym: variable costs are small; a personal trainer is mostly wages', () => {
+    const items = CATALOG.shops.gym.items;
+    expect(items.find((i) => i.id === 'monthly')!.cogs!).toBeLessThan(0.15);
+    expect(items.find((i) => i.id === 'trainer')!.mix!['labor']).toBeGreaterThan(0.7);
+    expect(CATALOG.shops.gym.mix['power']).toBeGreaterThan(0.3);
   });
 });

@@ -36,6 +36,8 @@ export class MallScene extends Phaser.Scene {
   private fxLayer!: Phaser.GameObjects.Container;
   /** Status of each unit the last time it was drawn, to spot what just changed (built, leased, unlocked). */
   private lastStatus = new Map<string, string>();
+  /** Drawn shops by unit id: a unit is only redrawn when something visible about it changed. */
+  private unitCache = new Map<string, { sig: string; c: Phaser.GameObjects.Container }>();
   private stopVisits?: () => void;
 
   constructor() {
@@ -57,6 +59,7 @@ export class MallScene extends Phaser.Scene {
     this.fxLayer = this.add.container(0, 0);
     this.selectGfx = this.add.graphics();
     this.stopVisits = this.store.sim.on((e) => {
+      if (e.type === 'MarketUpdated') this.redrawUnits();
       if (e.type === 'Visit' && e.amount > 0) audio.sfx('sale');
       if (e.type === 'Visit') this.shoppers.spawnVisit(e, findUnit(this.store.catalog, e.unitId));
     });
@@ -204,6 +207,8 @@ export class MallScene extends Phaser.Scene {
       else add(this.makeImage(p.key, p.x, p.y, p.w));
     }
     this.drawOuterWall(floor.entrance, add);
+    this.unitCache.clear();
+    this.unitLayer.removeAll(true);
     this.redrawUnits();
   }
 
@@ -259,11 +264,21 @@ export class MallScene extends Phaser.Scene {
 
   /** Draw every unit of the current floor from the game state (called after any change). */
   private redrawUnits(): void {
-    this.unitLayer.removeAll(true);
+    const warned = new Set(this.store.alerts().map((a) => a.unitId));
     for (const layout of this.store.floor.units) {
       const state = this.store.state.units[layout.id];
       if (!state) continue;
-      const c = this.drawUnit(layout, state);
+      // prices, staff and upgrades do not change how a shop looks, so most commands redraw nothing
+      const warn = warned.has(layout.id);
+      const sig = [state.status, state.category, state.seed, state.name, state.cuisine, warn].join('|');
+      const cached = this.unitCache.get(layout.id);
+      if (cached?.sig === sig) {
+        this.lastStatus.set(layout.id, state.status);
+        continue;
+      }
+      cached?.c.destroy();
+      const c = this.drawUnit(layout, state, warn);
+      this.unitCache.set(layout.id, { sig, c });
       const before = this.lastStatus.get(layout.id);
       this.lastStatus.set(layout.id, state.status);
       if (before === undefined || before === state.status) continue;
@@ -368,7 +383,7 @@ export class MallScene extends Phaser.Scene {
     this.burst(cx, cy, 8, 60);
   }
 
-  private drawUnit(layout: UnitLayout, state: UnitState): Phaser.GameObjects.Container {
+  private drawUnit(layout: UnitLayout, state: UnitState, warn = false): Phaser.GameObjects.Container {
     const { w, h } = UNIT_SIZE_PX[layout.size];
     const c = this.add.container(layout.x, layout.y);
     this.unitLayer.add(c);
@@ -390,6 +405,7 @@ export class MallScene extends Phaser.Scene {
         '#FFFFFF',
         owned ? 'badge-owned' : 'badge-leased',
       );
+      if (warn) this.warningBadge(c, layout);
       return c;
     }
 
@@ -407,6 +423,26 @@ export class MallScene extends Phaser.Scene {
       if (sign) c.add(sign);
     }
     return c;
+  }
+
+  /** A pulsing warning sign on a shop that sells something at a loss. */
+  private warningBadge(c: Phaser.GameObjects.Container, layout: UnitLayout): void {
+    const { w, h } = UNIT_SIZE_PX[layout.size];
+    const horizontal = layout.facing === 'N' || layout.facing === 'S';
+    const x = horizontal ? 20 : layout.facing === 'E' ? w + FASCIA / 2 : -FASCIA / 2;
+    const y = horizontal ? (layout.facing === 'S' ? h + FASCIA / 2 : -FASCIA / 2) : 20;
+    const img = this.makeImage('badge-warning', x - 13, y - 13, 26);
+    if (!img) return;
+    img.setOrigin(0.5).setPosition(x, y); // pulse around its centre
+    c.add(img);
+    this.tweens.add({
+      targets: img,
+      scale: img.scale * 1.18,
+      duration: 520,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   /**

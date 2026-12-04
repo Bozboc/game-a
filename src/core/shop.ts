@@ -5,10 +5,13 @@ import type {
   Balance,
   Catalog,
   ItemDef,
+  CategoryId,
+  Facing,
   ItemState,
   ShopDef,
   StaffRoleDef,
   StaffState,
+  UnitSize,
   UnitState,
   UpgradeDef,
 } from './types';
@@ -83,6 +86,13 @@ export function makeShopState(
   return { items, upgrades, staff };
 }
 
+/** Average of the player's price multipliers over the unlocked items (1 = base prices). */
+export function priceFactor(unit: UnitState): number {
+  const unlocked = Object.values(unit.items).filter((i) => i.unlocked);
+  if (unlocked.length === 0) return 1;
+  return unlocked.reduce((sum, i) => sum + i.mult, 0) / unlocked.length;
+}
+
 /** Total monthly wage bill of a shop. */
 export function monthlySalaries(shop: ShopDef, unit: UnitState): number {
   let total = 0;
@@ -93,12 +103,31 @@ export function monthlySalaries(shop: ShopDef, unit: UnitState): number {
   return total;
 }
 
+const planCache = new Map<string, ReturnType<typeof generateShopPlan>>();
+
+/** A shop's generated layout never changes, so compute it once (the economy asks for it every second). */
+function cachedPlan(
+  category: CategoryId,
+  size: UnitSize,
+  seed: number,
+  facing: Facing,
+): ReturnType<typeof generateShopPlan> {
+  const key = `${category}|${size}|${seed}|${facing}`;
+  let plan = planCache.get(key);
+  if (!plan) {
+    plan = generateShopPlan(category, size, seed, facing);
+    if (planCache.size > 300) planCache.clear();
+    planCache.set(key, plan);
+  }
+  return plan;
+}
+
 /** Build the pricing context for a placed shop (needs the layout to know its size, facing and generated capacity). */
 export function shopContext(catalog: Catalog, unit: UnitState): ShopCtx | undefined {
   const found = findUnit(catalog, unit.id);
   const cat = findCategory(catalog, unit.category);
   if (!found || !cat || !unit.category) return undefined;
-  const plan = generateShopPlan(unit.category, found.unit.size, unit.seed, found.unit.facing);
+  const plan = cachedPlan(unit.category, found.unit.size, unit.seed, found.unit.facing);
   return {
     mult: sizeMultiplier(cat, found.unit.size),
     capacity: plan.capacity,

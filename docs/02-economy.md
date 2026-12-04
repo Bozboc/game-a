@@ -38,6 +38,52 @@ Leasing is per unit, not per shop type: `rent = rentPerS (3,000) × area ÷ S ar
 Floor multipliers: ground 1.0, floor 2 0.8, floor 3 0.85. Whoever rents the unit picks what to sell, so the tenant is random
 (type, cuisine and name). The per-category rents in the tables below are the old model and only survive in the examples.
 
+## 2d. Customer ratings, price and footfall (Phase 3f)
+
+Real-world basis: a higher review score brings customers (Luca, Harvard Business School: +1 star ≈ +5–9 % revenue for
+independent restaurants; Anderson & Magruder, Berkeley: +½ star made restaurants sell out 19 points more often),
+and raising prices lowers the score (NBER w30810, Yelp restaurants). Customers judge value for money, so quality
+and queues matter too. Game rules (numbers are game-scaled, tunable in `balance.json`):
+
+- `quality` (0–1) = 0.30 staff skill + 0.35 upgrades bought + 0.35 crew size vs. the unit's needs.
+- `fairPrice = 0.9 + 0.35 × quality`; `value` (0–1) rises as the average price falls below the fair price.
+- `service` (0–1) = recent share of customers served rather than turned away.
+- `target rating = 1 + 4 × (0.2 + 0.35·quality + 0.35·value + 0.1·service)`; the shop's rating drifts toward it by 1.5 % per second.
+- Footfall pull = `e^(0.4 × (rating − 3.5))` per shop (about +50 % per star); tenants keep a fixed rating of 3.0–4.4. The mall's stars = the average shop rating.
+- Cost of goods is a fixed amount per customer, so a higher price widens the margin, but buyers fall as `price^-elasticity` (per category) **and** the rating, then footfall, fall. Result: profit has a best price (about 0.8–1.2× for a basic shop, a little higher for a fully upgraded one); gouging and giving away both lose money.
+
+## 2e. Supplies and the weekly market (Phase 3g)
+
+Shops buy ingredients on a market (`src/data/ingredients.json`, 41 items: coffee beans, milk, rice, chicken, chips…). Prices
+are re-set **once a week** (`balance.marketDays` = 7 game-days, 70 s), not every day: each ingredient's level (1 = normal) is
+pulled back toward 1 by 35 % and then moved by a random change of its own volatility (beans 7 %, vegetables 12 %…), plus a
+4 % chance of a shortage spike (beans +80 %, chips +70 %…) or a glut. Levels stay within 0.55–2.6 and are seeded, so they are saved and repeatable.
+
+- A product's **normal cost** is `base price × category COGS`; it is split across its ingredient **mix** (espresso 60 % beans; latte 50 % milk; a biryani 20 % mutton…). Today's cost = normal cost × Σ share × ingredient level.
+- Profit per sale = selling price − today's cost; `loss` when negative, `thin` below 10 % of the price. The shop's cost of goods in the income model uses the same levels, so dearer supplies cut income and cheaper ones raise it.
+- Losses are rare at normal prices (a café's COGS is 25 %), so they show up when a shortage meets low prices, and sooner in heavy-cost shops (supermarket, electronics: COGS 70 %).
+- Alerts: a red ⚠ pill with the count under the income, a pulsing warning sign on the shop front, a red banner and red tiles in the shop's menu, and a toast when the weekly update creates new losses; the alert list has a **Fix** button that opens the shop.
+
+## 2f. Supplies in every shop: research and rules (Phase 3h)
+
+Every product of every shop type (and every restaurant cuisine) now has its own recipe: an ingredient mix, a cost-of-goods
+share, and where relevant waste (shrink). Research behind the numbers (figures are rough, from articles and vendor blogs; each is an input to a tunable game value):
+
+| Shop | What the research says | How it is modelled |
+|---|---|---|
+| Clothing | Fabric is about 50–60 % of a garment's cost, but a 30 % fall in raw cotton trims the garment only ~5–7 %, and retail prices lag commodity moves by months ([McKinsey](https://www.mckinsey.com/capabilities/operations/our-insights/sewing-up-lower-costs-from-falling-commodity-prices), [Cotton Incorporated](https://www.cottoninc.com/wp-content/uploads/2015/12/Pass-Through_Handout.pdf)); retail uses a ~2× keystone markup | cost of goods 50 %; fabric 45–50 % of the mix; each ingredient has a **pass-through** (cotton 0.3, leather 0.5) so raw-price moves reach the product only partly; wages and freight are ingredients too |
+| Toys | Resin is a modest share (~15 %); labour (~20 %) and other materials/packaging matter as much, and freight is volatile; retail gross margin ~30–50 % | cost of goods 55 %; mix = labour .20, plastic .15, freight .15, packaging .15…; products (plush, blocks, puzzles, RC cars, board games) each have their own mix |
+| Electronics | A phone's parts: chipset & modem ~35 %, display ~18 %, camera ~14 %, memory ~11 %, casing ~8 % ([Counterpoint via GSMArena](https://m.gsmarena.com/the_samsung_galaxy_s23_ultra_bill_of_materials_is_just_469-news-58734.php)); retailers run thin margins | cost of goods 70 %; phone mix copies those shares; earbuds, watches, tablets, laptops and TVs have their own; memory is the most volatile part |
+| Restaurants | Food cost is ~28–35 % of sales (NRA median 32 %); pizza/Italian run lower, sushi/steak/seafood higher ([DoorDash](https://merchants.doordash.com/en-nz/blog/food-cost-percentage), [Spoton](https://www.spoton.com/blog/breaking-down-food-cost-for-restaurant-owners/)) | cost of goods by cuisine: dosa 26 %, pizza 27 %, noodles 28 %, biryani 30 %, burger 31 %, fried chicken 33 %, sushi 38 %; every dish has a recipe (mutton biryani is 38 % mutton, a margherita 30 % flour and 30 % cheese); drinks cost less |
+| Supermarket | Gross margin is thin; produce loses 3–8 % to shrink ([McKinsey](https://www.mckinsey.com/business-functions/marketing-and-sales/our-insights/fresh-take-on-food-retailing), [IFPA](https://www.freshproduce.com/siteassets/files/reports/retail/23produce-benchmark-data.pdf)) | per-product cost of goods (produce 62 %, dairy 74 %, bakery 55 %…); **shrink** adds 2–8 % to the cost of fresh products; produce tracks the fresh-produce price almost 1:1 |
+| Cinema | Studios take 20–55 % of ticket sales; concessions run ~80–85 % margin ([CNN](https://money.cnn.com/2002/03/08/smbusiness/q_movies/), [Fortune](https://fortune.com/2015/02/18/movie-theaters-concessions/)) | tickets cost 50 % (film licence 75–85 % of that); popcorn 15 %, combo 20 %, soda 12 % |
+| Hotel | Cost per occupied room is mostly housekeeping, laundry, amenities and utilities; food is accounted separately ([Mews](https://mews.com/en/blog/cost-per-occupied-room), [SiteMinder](https://www.siteminder.com/r/cpor/)) | rooms cost 30 %: wages .30–.35, linen .22, power .15, toiletries .13–.18; breakfast 40 % food; spa mostly wages; pickup mostly fuel and driver |
+| Gym | Payroll (32–45 %) and rent (10–15 %) dominate; utilities ~5 % ([Zenoti](https://www.zenoti.com/thecheckin/fitness/gym-profit-margins-revenue-streams), [Vagaro](https://www.vagaro.com/learn/gym-profit-margins-what-to-expect-how-to-improve)) | wages and rent are already separate monthly costs, so the product costs are small (membership 8 %, day pass 12 %, personal trainer 50 % wages); power is the biggest ingredient |
+
+Gaps: no source gave per-dish costs for biryani, fried chicken or sushi (sushi is only "dearer"), leather shares, retail
+electronics margins, or hotel F&B cost %, so those are informed guesses; wholesale price volatility numbers are also game-scaled.
+`avgTicket` of clothing, toys, restaurant, cinema, gym and hotel was re-scaled so a shop earns about what it did before.
+
 ## 2b. Size scaling
 
 `mult = unitArea ÷ area of the smallest unit the shop is designed for` (café S×1, M×1.5, L×2.25, XL×4; supermarket L×1, XL×1.78).
@@ -62,15 +108,15 @@ profit               = revenue × (1 − COGS) − salaries − maintenance
 
 | Category | avgTicket | conversion | COGS | visit (s) | base staff |
 |---|---|---|---|---|---|
-| Clothing | 60 | 35 % | 40 % | 6 | 1 cashier |
-| Toys | 45 | 30 % | 45 % | 5 | 1 cashier |
+| Clothing | 72 | 35 % | 50 % | 6 | 1 cashier |
+| Toys | 55 | 30 % | 55 % | 5 | 1 cashier |
 | Café | 15 | 60 % | 25 % | 3 | 1 barista |
 | Electronics | 400 | 8 % | 70 % | 8 | 1 cashier + 1 sales |
-| Restaurant | 80 | 40 % | 35 % | 12 | 1 cook + 1 cashier |
+| Restaurant | 76 | 40 % | 32 % (26–38 % by cuisine) | 12 | 1 cook + 1 cashier |
 | Supermarket | 90 | 70 % | 75 % | 10 | 2 cashiers |
-| Gym | 300 / member / month | — | 10 % | — | 1 trainer |
-| Cinema | 25 | 50 % | 20 % | 20 | 2 staff |
-| Hotel | 900 / room-night | occupancy 40–95 % | 25 % | — | housekeeping |
+| Gym | 360 / member / month | — | 8–50 % by product | — | 1 trainer |
+| Cinema | 95 | 50 % | 50 % tickets, 12–20 % concessions | 20 | 2 staff |
+| Hotel | 960 / room-night | occupancy 40–95 % | 30–40 % | — | housekeeping |
 
 ## 4. Costs & growth curves
 

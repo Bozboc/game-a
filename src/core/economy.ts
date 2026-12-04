@@ -1,6 +1,9 @@
 import { findCategory, findCuisine, findUnit } from './catalog';
 import type { Rng } from './rng';
-import { monthlySalaries, shopContext, upgradeValue } from './shop';
+import { marketOf, shopCostRatio } from './market';
+import type { Market } from './market';
+import { monthlySalaries, priceFactor, shopContext, upgradeValue } from './shop';
+import { driftRating, ratingPull, reviewParts, START_RATING, tenantRating } from './reviews';
 import { buildCostFor } from './sizing';
 import { TICKS_PER_SECOND } from './time';
 import type { Catalog, CategoryId, GameState, Ledger, UnitState } from './types';
@@ -21,9 +24,13 @@ export interface ShopEco {
   weight: number;
   /** Share of a visiting group that buys (after price demand), 0..1. */
   buyShare: number;
-  /** Profit-before-wages per customer who buys: ticket × (1 − COGS). */
+  /** Profit before wages per customer who buys: what they pay minus the goods' cost. */
   ticket: number;
-  cogs: number;
+  /** What a buying customer pays, and what the goods cost (fixed per customer, so a higher price widens the margin). */
+  grossPerCustomer: number;
+  cogsPerCustomer: number;
+  /** Customer rating now (owned shops earn theirs; a tenant's is fixed). */
+  rating: number;
   /** Customers per second the shop can serve (capacity, service speed, staffing). 0 = closed. */
   capPerSecond: number;
   heads: number;
@@ -42,13 +49,6 @@ export function emptyLedger(month: number): Ledger {
   return { month, sales: 0, cogs: 0, rent: 0, salaries: 0, maintenance: 0, visits: 0, buyers: 0, turnedAway: 0 };
 }
 
-/** Average of the player's price multipliers over the unlocked items (1 = base prices). */
-export function priceFactor(unit: UnitState): number {
-  const unlocked = Object.values(unit.items).filter((i) => i.unlocked);
-  if (unlocked.length === 0) return 1;
-  return unlocked.reduce((sum, i) => sum + i.mult, 0) / unlocked.length;
-}
-
 function staffTotals(unit: UnitState): { heads: number; avgSkill: number } {
   let heads = 0;
   let skill = 0;
@@ -60,7 +60,7 @@ function staffTotals(unit: UnitState): { heads: number; avgSkill: number } {
 }
 
 /** Work out how one shop earns, from its state and upgrades. Undefined for units that hold no shop. */
-export function shopEco(catalog: Catalog, unit: UnitState): ShopEco | undefined {
+export function shopEco(catalog: Catalog, unit: UnitState, market?: Market): ShopEco | undefined {
   if ((unit.status !== 'owned' && unit.status !== 'leased') || !unit.category) return undefined;
   const found = findUnit(catalog, unit.id);
   const cat = findCategory(catalog, unit.category);
@@ -86,22 +86,27 @@ export function shopEco(catalog: Catalog, unit: UnitState): ShopEco | undefined 
   const crew = Math.min(1, heads / Math.max(1, Math.round(ctx.mult))); // big shops need more people
   const price = priceFactor(unit);
   const cuisine = findCuisine(catalog, unit.cuisine);
+  const rating = owned ? (unit.rating ?? START_RATING) : tenantRating(unit.seed);
 
-  let weight = Math.sqrt(ctx.mult);
+  let weight = Math.sqrt(ctx.mult) * ratingPull(rating, b);
   if (owned) {
     weight *=
       (cuisine?.appeal ?? 1) * (1 + appeal) * (1 + b.itemAppeal * Math.max(0, unlockedItems - 1)) * (staffed ? 1 : 0.3);
   }
-  const ticket =
-    cat.avgTicket * (cuisine?.ticketMult ?? 1) * price * (1 + b.skillTicketBonus * (avgSkill - 1)) * (1 - cat.cogs);
+  const basket = cat.avgTicket * (cuisine?.ticketMult ?? 1) * (1 + b.skillTicketBonus * (avgSkill - 1));
+  const grossPerCustomer = basket * price;
+  // goods cost per customer: the shop's own mix of products at today's ingredient prices (waste included)
+  const cogsPerCustomer = basket * (market ? shopCostRatio(catalog, market, unit).now : cat.cogs);
   return {
     unitId: unit.id,
     floorId: found.floor.id,
     owned,
     weight,
-    buyShare: Math.min(1, cat.conversion * Math.pow(price, -b.priceElasticity)),
-    ticket,
-    cogs: cat.cogs,
+    buyShare: Math.min(1, cat.conversion * Math.pow(price, -(cat.elasticity ?? b.priceElasticity))),
+    ticket: grossPerCustomer - cogsPerCustomer,
+    grossPerCustomer,
+    cogsPerCustomer,
+    rating,
     capPerSecond: owned && staffed ? (capacity / cat.visitSeconds) * speed * crew : 0,
     heads,
     capacity,
@@ -113,8 +118,9 @@ export function shopEco(catalog: Catalog, unit: UnitState): ShopEco | undefined 
 export function buildEconomy(state: GameState, catalog: Catalog): EconomySnapshot {
   const b = catalog.balance;
   const shops: ShopEco[] = [];
+  const market = marketOf(state, catalog);
   for (const unit of Object.values(state.units)) {
-    const eco = shopEco(catalog, unit);
+    const eco = shopEco(catalog, unit, market);
     if (eco && state.floors[eco.floorId]) shops.push(eco);
   }
   const anchors = shops.filter((s) => {
@@ -207,6 +213,7 @@ export function shopTick(
   snap: EconomySnapshot,
   tokens: Tokens,
   rng: Rng,
+  service: Record<string, number> = {},
 ): VisitInfo[] {
   const visits: VisitInfo[] = [];
   const { groupSize } = catalog.balance;
@@ -235,8 +242,11 @@ export function shopTick(
       state.ledger.visits += 1;
       if (served > 0) state.ledger.buyers += served;
       state.ledger.turnedAway += wanted - served;
-      const gross = (served * shop.ticket) / (1 - shop.cogs);
-      amount = served * shop.ticket;
+      // how well the shop coped with this crowd feeds its next reviews (queues and turned-away customers hurt)
+      const sample = wanted > 0 ? served / wanted : 1;
+      service[shop.unitId] = (service[shop.unitId] ?? 1) + (sample - (service[shop.unitId] ?? 1)) * 0.2;
+      const gross = served * shop.grossPerCustomer;
+      amount = gross - served * shop.cogsPerCustomer;
       state.ledger.sales += gross;
       state.ledger.cogs += gross - amount;
       state.cash += amount;
@@ -244,6 +254,28 @@ export function shopTick(
     visits.push({ unitId: shop.unitId, floorId: shop.floorId, owned: shop.owned, amount });
   }
   return visits;
+}
+
+/**
+ * Once a second: owned shops' ratings drift toward what customers think (price against quality, queues), and the
+ * mall's star rating follows the average of all shop ratings. `service` is each shop's recent share of customers served.
+ */
+export function updateRatings(state: GameState, catalog: Catalog, service: Record<string, number>): void {
+  let sum = 0;
+  let n = 0;
+  for (const unit of Object.values(state.units)) {
+    if (!unit.category) continue;
+    if (unit.status === 'owned') {
+      const parts = reviewParts(catalog, unit, service[unit.id] ?? 1);
+      unit.rating = driftRating(unit.rating ?? START_RATING, parts.target, catalog.balance.ratingDrift);
+      sum += unit.rating;
+      n++;
+    } else if (unit.status === 'leased') {
+      sum += tenantRating(unit.seed);
+      n++;
+    }
+  }
+  if (n > 0) state.rating = Math.min(5, Math.max(1, Math.round(sum / n)));
 }
 
 /** End of a game-month: collect rent, pay wages and upkeep, archive the month's ledger and start a new one. */

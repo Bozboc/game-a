@@ -4,24 +4,26 @@
     "name": "Clothing",
     "minSize": "S",
     "model": "retail",
-    "avgTicket": 60,
+    "avgTicket": 72,
     "conversion": 0.35,
-    "cogs": 0.4,
+    "cogs": 0.5,
     "visitSeconds": 6,
     "color": "#E86FA8",
-    "buildCost": 22000
+    "buildCost": 22000,
+    "elasticity": 1.5
   },
   {
     "id": "toys",
     "name": "Toys",
     "minSize": "S",
     "model": "retail",
-    "avgTicket": 45,
+    "avgTicket": 55,
     "conversion": 0.3,
-    "cogs": 0.45,
+    "cogs": 0.55,
     "visitSeconds": 5,
     "color": "#FF9F43",
-    "buildCost": 20000
+    "buildCost": 20000,
+    "elasticity": 1.4
   },
   {
     "id": "cafe",
@@ -33,7 +35,8 @@
     "cogs": 0.25,
     "visitSeconds": 3,
     "color": "#A0704B",
-    "buildCost": 25000
+    "buildCost": 25000,
+    "elasticity": 1.3
   },
   {
     "id": "electronics",
@@ -45,19 +48,21 @@
     "cogs": 0.7,
     "visitSeconds": 8,
     "color": "#2D9CDB",
-    "buildCost": 90000
+    "buildCost": 90000,
+    "elasticity": 1.8
   },
   {
     "id": "restaurant",
     "name": "Restaurant",
     "minSize": "M",
     "model": "retail",
-    "avgTicket": 80,
+    "avgTicket": 76,
     "conversion": 0.4,
-    "cogs": 0.35,
+    "cogs": 0.32,
     "visitSeconds": 12,
     "color": "#EB5757",
     "buildCost": 80000,
+    "elasticity": 1.2,
     "foodCourtOnly": true,
     "hasCuisine": true
   },
@@ -71,42 +76,46 @@
     "cogs": 0.7,
     "visitSeconds": 10,
     "color": "#27AE60",
-    "buildCost": 200000
+    "buildCost": 200000,
+    "elasticity": 1.1
   },
   {
     "id": "gym",
     "name": "Gym",
     "minSize": "L",
     "model": "membership",
-    "avgTicket": 300,
+    "avgTicket": 360,
     "conversion": 0.1,
     "cogs": 0.1,
     "visitSeconds": 8,
     "color": "#9B51E0",
-    "buildCost": 180000
+    "buildCost": 180000,
+    "elasticity": 1.2
   },
   {
     "id": "cinema",
     "name": "Cinema",
     "minSize": "XL",
     "model": "retail",
-    "avgTicket": 70,
+    "avgTicket": 95,
     "conversion": 0.5,
     "cogs": 0.2,
     "visitSeconds": 20,
     "color": "#333F66",
-    "buildCost": 500000
+    "buildCost": 500000,
+    "elasticity": 1.3
   },
   {
     "id": "hotel",
     "name": "Hotel",
     "minSize": "XL",
     "model": "rooms",
-    "avgTicket": 900,
+    "avgTicket": 960,
     "conversion": 0.4,
     "cogs": 0.25,
     "visitSeconds": 10,
     "color": "#C79A3B",
-    "buildCost": 800000
+    "buildCost": 800000,
+    "elasticity": 1.2
   }
 ]

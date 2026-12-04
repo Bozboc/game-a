@@ -13,15 +13,15 @@ SIZE = {"S": (128, 128), "M": (192, 128), "W": (256, 128), "L": (192, 192), "XL"
 # ------------------------------------------------------------------ categories
 # id, name, minSize, model, avgTicket, conversion, cogs, visitSeconds, color, buildCost
 CATEGORIES = [
-    ("clothing", "Clothing", "S", "retail", 60, 0.35, 0.40, 6, "#E86FA8", 22000),
-    ("toys", "Toys", "S", "retail", 45, 0.30, 0.45, 5, "#FF9F43", 20000),
+    ("clothing", "Clothing", "S", "retail", 72, 0.35, 0.5, 6, "#E86FA8", 22000),
+    ("toys", "Toys", "S", "retail", 55, 0.30, 0.55, 5, "#FF9F43", 20000),
     ("cafe", "Café", "S", "retail", 15, 0.60, 0.25, 3, "#A0704B", 25000),
     ("electronics", "Electronics", "M", "retail", 400, 0.14, 0.70, 8, "#2D9CDB", 90000),
-    ("restaurant", "Restaurant", "M", "retail", 80, 0.40, 0.35, 12, "#EB5757", 80000),
+    ("restaurant", "Restaurant", "M", "retail", 76, 0.40, 0.32, 12, "#EB5757", 80000),
     ("supermarket", "Supermarket", "L", "retail", 130, 0.70, 0.70, 10, "#27AE60", 200000),
-    ("gym", "Gym", "L", "membership", 300, 0.10, 0.10, 8, "#9B51E0", 180000),
-    ("cinema", "Cinema", "XL", "retail", 70, 0.50, 0.20, 20, "#333F66", 500000),
-    ("hotel", "Hotel", "XL", "rooms", 900, 0.40, 0.25, 10, "#C79A3B", 800000),
+    ("gym", "Gym", "L", "membership", 360, 0.10, 0.10, 8, "#9B51E0", 180000),
+    ("cinema", "Cinema", "XL", "retail", 95, 0.50, 0.20, 20, "#333F66", 500000),
+    ("hotel", "Hotel", "XL", "rooms", 960, 0.40, 0.25, 10, "#C79A3B", 800000),
 ]
 
 # ----------------------------------------------------------------------- shops
@@ -103,12 +103,218 @@ SHOPS = {
         staff=[("reception", "Receptionist", 1500, 1200, 3, 2200), ("housekeeper", "Housekeeper", 1000, 800, 5, 1500), ("bellhop", "Bellhop", 900, 700, 2, 1300), ("manager", "Manager", 3500, 3000, 1, 4500)]),
 }
 
+# ------------------------------------------------------------------ supplies
+# Shops buy ingredients on a market whose prices move every week (src/core/market.ts).
+# Researched cost structures (see docs/02-economy.md section 2e): fabric is ~50-60 % of a garment's cost but raw
+# cotton passes through weakly (McKinsey); resin is a modest share of a toy next to labour, other materials and freight;
+# a phone's parts are chipset ~35 %, display ~18 %, camera ~14 %, memory ~11 %, casing ~8 % (Counterpoint, S23 Ultra);
+# restaurant food cost is ~28-35 % of sales, higher for sushi/steak (NRA); grocery produce loses 3-8 % to shrink (McKinsey);
+# a cinema's film rental is 20-55 % of ticket sales while concessions cost ~15-20 %; a hotel room's cost is mostly
+# housekeeping, laundry, amenities and utilities (CPOR); a gym's variable costs are mainly power and upkeep.
+# id, name, unit, base price per unit, weekly volatility, shortage-spike size, pass-through (how much of a raw-price move reaches the product)
+INGREDIENTS = [
+    ("beans", "Coffee beans", "kg", 18, 0.07, 0.8, 0.8), ("milk", "Milk", "L", 1.1, 0.04, 0.35, 0.9),
+    ("sugar", "Sugar & syrup", "kg", 1.6, 0.04, 0.3, 0.8), ("cups", "Cups & lids", "100", 6, 0.02, 0.2, 0.6),
+    ("water", "Water & utilities", "unit", 1, 0.03, 0.3, 1.0), ("cocoa", "Cocoa", "kg", 8, 0.07, 0.6, 0.8),
+    ("pastry", "Pastry supplies", "kg", 3.5, 0.05, 0.3, 0.8),
+    ("rice", "Rice", "kg", 1.4, 0.04, 0.3, 0.85), ("chicken", "Chicken", "kg", 4.5, 0.08, 0.35, 0.9),
+    ("mutton", "Mutton", "kg", 11, 0.06, 0.3, 0.9), ("beef", "Beef", "kg", 9, 0.07, 0.3, 0.9),
+    ("fish", "Seafood", "kg", 14, 0.10, 0.4, 0.9), ("veg", "Vegetables", "kg", 1.5, 0.12, 0.5, 0.9),
+    ("flour", "Flour & dough", "kg", 0.9, 0.04, 0.3, 0.85), ("cheese", "Cheese", "kg", 7, 0.06, 0.35, 0.9),
+    ("spices", "Spices", "kg", 14, 0.06, 0.5, 0.8), ("oil", "Cooking oil", "L", 2.2, 0.07, 0.4, 0.85),
+    ("noodles", "Noodles", "kg", 1.8, 0.04, 0.25, 0.8), ("lentils", "Lentils & batter", "kg", 1.6, 0.05, 0.3, 0.8),
+    ("pack", "Packaging", "100", 5, 0.02, 0.2, 0.6), ("paper", "Paper & board", "kg", 1.1, 0.05, 0.3, 0.7),
+    ("fabric", "Cotton & fabric", "m", 6, 0.05, 0.3, 0.3), ("trims", "Thread & trims", "kg", 3, 0.04, 0.25, 0.6),
+    ("dye", "Dye & finishing", "L", 4, 0.04, 0.25, 0.6), ("leather", "Leather", "m", 14, 0.06, 0.35, 0.5),
+    ("plastic", "Plastic resin", "kg", 1.8, 0.06, 0.4, 0.5), ("stuffing", "Stuffing", "kg", 2, 0.04, 0.25, 0.6),
+    ("paint", "Paint", "L", 5, 0.04, 0.25, 0.6),
+    ("chips", "Processor chips", "unit", 25, 0.10, 0.7, 0.7), ("memory", "Memory chips", "unit", 14, 0.12, 0.7, 0.8),
+    ("screens", "Screens", "unit", 30, 0.08, 0.5, 0.6), ("camera", "Camera modules", "unit", 18, 0.06, 0.4, 0.7),
+    ("battery", "Batteries", "unit", 9, 0.07, 0.5, 0.7), ("metal", "Metal & casings", "kg", 3, 0.05, 0.3, 0.6),
+    ("goods", "Wholesale goods", "unit", 1, 0.04, 0.3, 0.9), ("fresh", "Fresh produce", "kg", 1.2, 0.10, 0.5, 1.0),
+    ("power", "Electricity", "kWh", 0.14, 0.06, 0.4, 1.0), ("clean", "Cleaning supplies", "unit", 2, 0.03, 0.2, 0.7),
+    ("parts", "Equipment parts", "unit", 20, 0.05, 0.3, 0.6), ("film", "Film licences", "unit", 30, 0.03, 0.2, 0.3),
+    ("snacks", "Snacks & cola", "unit", 1.2, 0.05, 0.3, 0.8), ("linen", "Linen & towels", "unit", 5, 0.03, 0.2, 0.6),
+    ("toiletries", "Toiletries", "unit", 1.5, 0.03, 0.2, 0.7), ("hfood", "Hotel food", "unit", 2.5, 0.05, 0.3, 0.85),
+    ("labor", "Staff wages", "hr", 6, 0.012, 0.1, 1.0), ("freight", "Freight & shipping", "carton", 3, 0.08, 0.6, 1.0),
+    ("fuel", "Fuel", "L", 1.3, 0.08, 0.5, 1.0),
+]
+
+
+def norm(mix):
+    """Weights to shares that add up to exactly 1."""
+    total = sum(mix.values())
+    return {k: round(v / total, 4) for k, v in mix.items()}
+
+
+# Default mix of a shop type (used by products without their own).
+MIX = {
+    "cafe": {"beans": .3, "milk": .25, "sugar": .1, "cups": .15, "water": .1, "pastry": .1},
+    "clothing": {"fabric": .45, "trims": .12, "dye": .1, "labor": .18, "pack": .07, "freight": .08},
+    "toys": {"labor": .2, "plastic": .15, "stuffing": .1, "paint": .08, "metal": .1, "chips": .07, "pack": .15, "freight": .15},
+    "electronics": {"chips": .3, "screens": .2, "memory": .1, "camera": .08, "battery": .08, "metal": .08, "labor": .06, "pack": .04, "freight": .06},
+    "restaurant": {"veg": .25, "chicken": .2, "rice": .15, "oil": .1, "spices": .1, "pack": .2},
+    "supermarket": {"goods": .5, "fresh": .2, "pack": .1, "freight": .1, "power": .1},
+    "gym": {"power": .45, "parts": .25, "clean": .15, "linen": .1, "water": .05},
+    "cinema": {"film": .5, "snacks": .3, "power": .2},
+    "hotel": {"labor": .3, "linen": .2, "power": .15, "toiletries": .12, "clean": .1, "hfood": .13},
+}
+
+# Product-specific mixes (weights are normalised) and, where it differs from the shop type, cost of goods and shrink.
+ITEM_MIX = {
+    "cafe": {
+        "espresso": {"beans": .6, "water": .12, "cups": .28},
+        "americano": {"beans": .45, "water": .3, "cups": .25},
+        "cappuccino": {"beans": .3, "milk": .4, "cups": .2, "water": .1},
+        "latte": {"beans": .25, "milk": .5, "cups": .15, "sugar": .1},
+        "mocha": {"beans": .2, "milk": .3, "cocoa": .25, "cups": .15, "sugar": .1},
+        "coldbrew": {"beans": .5, "water": .15, "sugar": .1, "cups": .25},
+    },
+    "clothing": {
+        "tshirt": {"fabric": .5, "trims": .12, "dye": .13, "labor": .15, "pack": .05, "freight": .05},
+        "jeans": {"fabric": .45, "trims": .12, "dye": .15, "labor": .15, "pack": .05, "freight": .08},
+        "dress": {"fabric": .5, "trims": .15, "dye": .1, "labor": .15, "pack": .05, "freight": .05},
+        "jacket": {"leather": .35, "fabric": .2, "trims": .12, "labor": .18, "pack": .05, "freight": .1},
+        "sneakers": {"leather": .2, "plastic": .25, "fabric": .15, "labor": .15, "pack": .1, "freight": .15},
+        "handbag": {"leather": .45, "trims": .15, "dye": .05, "labor": .18, "pack": .07, "freight": .1},
+    },
+    "toys": {
+        "plush": {"stuffing": .25, "fabric": .25, "labor": .2, "pack": .1, "freight": .2},
+        "blocks": {"plastic": .4, "labor": .15, "pack": .2, "freight": .15, "paint": .1},
+        "figure": {"plastic": .3, "paint": .2, "labor": .2, "pack": .15, "freight": .15},
+        "puzzle": {"paper": .4, "labor": .15, "pack": .25, "freight": .2},
+        "rccar": {"chips": .2, "battery": .2, "plastic": .2, "labor": .15, "pack": .1, "freight": .15},
+        "boardgame": {"paper": .35, "plastic": .1, "labor": .15, "pack": .2, "freight": .2},
+    },
+    "electronics": {
+        "earbuds": {"chips": .3, "battery": .2, "plastic": .2, "pack": .1, "labor": .1, "freight": .1},
+        "phone": {"chips": .35, "screens": .18, "camera": .14, "memory": .11, "metal": .08, "battery": .05, "labor": .06, "pack": .03},
+        "smartwatch": {"screens": .25, "chips": .3, "battery": .12, "metal": .1, "labor": .08, "pack": .05, "freight": .1},
+        "tablet": {"screens": .3, "chips": .25, "memory": .12, "battery": .12, "metal": .1, "labor": .05, "pack": .03, "freight": .03},
+        "laptop": {"chips": .3, "memory": .15, "screens": .15, "battery": .1, "metal": .1, "labor": .06, "pack": .04, "freight": .1},
+        "tv": {"screens": .5, "chips": .15, "metal": .1, "plastic": .08, "pack": .07, "labor": .05, "freight": .05},
+    },
+    "supermarket": {
+        "produce": {"fresh": .85, "pack": .08, "power": .04, "labor": .03},
+        "dairy": {"milk": .6, "pack": .12, "power": .1, "goods": .08, "freight": .1},
+        "bakery": {"flour": .45, "sugar": .1, "pastry": .15, "power": .1, "labor": .1, "pack": .1},
+        "snacks": {"goods": .6, "pack": .15, "freight": .15, "sugar": .1},
+        "drinks": {"goods": .6, "water": .1, "pack": .15, "freight": .15},
+        "frozen": {"goods": .55, "power": .2, "pack": .1, "freight": .15},
+    },
+    "gym": {
+        "daypass": {"power": .4, "clean": .25, "linen": .15, "parts": .15, "water": .05},
+        "monthly": {"power": .4, "parts": .3, "clean": .15, "linen": .1, "water": .05},
+        "yoga": {"labor": .5, "power": .2, "clean": .15, "linen": .15},
+        "trainer": {"labor": .85, "power": .1, "clean": .05},
+        "sauna": {"power": .55, "water": .2, "clean": .1, "linen": .15},
+        "locker": {"clean": .6, "parts": .4},
+    },
+    "cinema": {
+        "standard": {"film": .85, "power": .1, "labor": .05},
+        "threed": {"film": .8, "power": .12, "parts": .05, "labor": .03},
+        "vip": {"film": .75, "power": .1, "hfood": .1, "labor": .05},
+        "popcorn": {"snacks": .65, "pack": .15, "power": .1, "labor": .1},
+        "combo": {"snacks": .6, "pack": .2, "power": .1, "labor": .1},
+        "soda": {"snacks": .55, "pack": .3, "water": .15},
+    },
+    "hotel": {
+        "standard": {"labor": .35, "linen": .22, "power": .15, "toiletries": .13, "clean": .1, "water": .05},
+        "deluxe": {"labor": .33, "linen": .22, "power": .15, "toiletries": .15, "clean": .1, "water": .05},
+        "suite": {"labor": .3, "linen": .22, "power": .16, "toiletries": .18, "clean": .09, "water": .05},
+        "breakfast": {"hfood": .7, "power": .1, "labor": .2},
+        "spa": {"labor": .55, "toiletries": .2, "power": .15, "water": .1},
+        "pickup": {"fuel": .5, "labor": .4, "parts": .1},
+    },
+}
+# Cost of goods as a share of price where a product differs from its shop type, and shrink (spoiled or unsold stock).
+ITEM_COGS = {
+    ("supermarket", "produce"): 0.62, ("supermarket", "dairy"): 0.74, ("supermarket", "bakery"): 0.55,
+    ("supermarket", "snacks"): 0.65, ("supermarket", "drinks"): 0.75, ("supermarket", "frozen"): 0.7,
+    ("cinema", "standard"): 0.5, ("cinema", "threed"): 0.5, ("cinema", "vip"): 0.5,   # film rental is 20-55 % of tickets
+    ("cinema", "popcorn"): 0.15, ("cinema", "combo"): 0.2, ("cinema", "soda"): 0.12,  # concessions run ~80-85 % margin
+    ("gym", "daypass"): 0.12, ("gym", "monthly"): 0.08, ("gym", "yoga"): 0.3, ("gym", "trainer"): 0.5,
+    ("gym", "sauna"): 0.2, ("gym", "locker"): 0.1,
+    ("hotel", "standard"): 0.3, ("hotel", "deluxe"): 0.3, ("hotel", "suite"): 0.3,
+    ("hotel", "breakfast"): 0.4, ("hotel", "spa"): 0.3, ("hotel", "pickup"): 0.4,
+}
+ITEM_SHRINK = {
+    ("supermarket", "produce"): 0.06, ("supermarket", "dairy"): 0.03, ("supermarket", "bakery"): 0.08,
+    ("supermarket", "frozen"): 0.02, ("hotel", "breakfast"): 0.05, ("cafe", "espresso"): 0.0,
+}
+CUISINE_COGS = {  # food cost: pizza and dosa are cheap to make, sushi and chicken dearer (NRA: median 32 %)
+    "biryani": 0.30, "friedchicken": 0.33, "pizza": 0.27, "burger": 0.31, "noodles": 0.28, "dosa": 0.26, "sushi": 0.38,
+}
+CUISINE_MIX = {
+    "biryani": {"rice": .3, "mutton": .2, "chicken": .2, "spices": .15, "oil": .05, "pack": .1},
+    "friedchicken": {"chicken": .5, "oil": .2, "flour": .1, "spices": .05, "pack": .15},
+    "pizza": {"flour": .3, "cheese": .3, "veg": .15, "oil": .05, "pack": .2},
+    "burger": {"beef": .35, "flour": .2, "veg": .1, "cheese": .1, "oil": .05, "pack": .2},
+    "noodles": {"noodles": .3, "veg": .2, "chicken": .15, "oil": .1, "spices": .1, "pack": .15},
+    "dosa": {"lentils": .35, "rice": .2, "veg": .15, "oil": .1, "spices": .05, "pack": .15},
+    "sushi": {"fish": .4, "rice": .2, "veg": .1, "spices": .05, "pack": .25},
+}
+CUISINE_ITEM_MIX = {
+    "chickenbiryani": {"rice": .3, "chicken": .3, "spices": .12, "oil": .08, "veg": .08, "pack": .12},
+    "muttonbiryani": {"rice": .28, "mutton": .38, "spices": .12, "oil": .08, "pack": .14},
+    "vegbiryani": {"rice": .38, "veg": .28, "spices": .12, "oil": .1, "pack": .12},
+    "raita": {"milk": .55, "veg": .15, "spices": .1, "pack": .2},
+    "kebab": {"mutton": .45, "spices": .15, "oil": .1, "pack": .15, "power": .15},
+    "gulabjamun": {"milk": .35, "sugar": .3, "flour": .1, "oil": .1, "pack": .15},
+    "wings": {"chicken": .5, "flour": .1, "oil": .2, "spices": .06, "pack": .14},
+    "bucket": {"chicken": .55, "flour": .1, "oil": .17, "spices": .06, "pack": .12},
+    "chickburger": {"chicken": .35, "flour": .2, "oil": .12, "veg": .1, "pack": .15, "cheese": .08},
+    "fries": {"veg": .4, "oil": .25, "pack": .2, "spices": .05, "power": .1},
+    "tenders": {"chicken": .55, "flour": .12, "oil": .15, "spices": .08, "pack": .1},
+    "cola": {"snacks": .6, "cups": .2, "pack": .1, "water": .1},
+    "margherita": {"flour": .3, "cheese": .3, "veg": .15, "oil": .05, "pack": .15, "power": .05},
+    "pepperoni": {"flour": .25, "cheese": .28, "beef": .2, "oil": .04, "pack": .15, "power": .08},
+    "veggie": {"flour": .28, "cheese": .25, "veg": .27, "oil": .05, "pack": .15},
+    "garlicbread": {"flour": .45, "oil": .15, "cheese": .1, "spices": .08, "pack": .15, "power": .07},
+    "pasta": {"flour": .35, "cheese": .2, "veg": .15, "oil": .1, "pack": .12, "spices": .08},
+    "tiramisu": {"cheese": .3, "milk": .2, "sugar": .15, "cocoa": .15, "pack": .1, "flour": .1},
+    "classic": {"beef": .38, "flour": .2, "veg": .12, "cheese": .06, "oil": .04, "pack": .2},
+    "cheese": {"beef": .35, "flour": .18, "cheese": .15, "veg": .1, "pack": .2, "oil": .02},
+    "double": {"beef": .5, "flour": .15, "cheese": .12, "veg": .06, "pack": .17},
+    "burgerfries": {"veg": .4, "oil": .25, "pack": .2, "spices": .05, "power": .1},
+    "shake": {"milk": .45, "sugar": .2, "cups": .15, "cocoa": .1, "pack": .1},
+    "rings": {"veg": .3, "flour": .25, "oil": .25, "pack": .15, "spices": .05},
+    "chowmein": {"noodles": .3, "veg": .22, "chicken": .12, "oil": .1, "spices": .1, "pack": .16},
+    "ramen": {"noodles": .28, "chicken": .22, "veg": .1, "oil": .08, "spices": .12, "pack": .2},
+    "friedrice": {"rice": .35, "veg": .2, "chicken": .12, "oil": .1, "spices": .08, "pack": .15},
+    "dumplings": {"flour": .3, "veg": .2, "chicken": .2, "oil": .08, "pack": .16, "spices": .06},
+    "springrolls": {"flour": .25, "veg": .3, "oil": .22, "pack": .15, "spices": .08},
+    "manchurian": {"veg": .3, "flour": .12, "chicken": .2, "oil": .12, "spices": .1, "pack": .16},
+    "masaladosa": {"lentils": .35, "rice": .2, "veg": .2, "oil": .1, "spices": .05, "pack": .1},
+    "idli": {"lentils": .4, "rice": .3, "veg": .05, "oil": .05, "spices": .05, "pack": .15},
+    "vada": {"lentils": .5, "oil": .2, "spices": .08, "veg": .05, "pack": .17},
+    "filtercoffee": {"beans": .3, "milk": .4, "sugar": .1, "cups": .15, "water": .05},
+    "thali": {"rice": .22, "lentils": .18, "veg": .25, "milk": .1, "oil": .08, "spices": .07, "pack": .1},
+    "uttapam": {"lentils": .38, "rice": .2, "veg": .2, "oil": .1, "pack": .12},
+    "salmonroll": {"fish": .45, "rice": .2, "veg": .05, "pack": .2, "spices": .05, "oil": .05},
+    "nigiri": {"fish": .55, "rice": .18, "pack": .17, "spices": .05, "veg": .05},
+    "miso": {"lentils": .2, "veg": .2, "fish": .2, "pack": .2, "spices": .1, "water": .1},
+    "tempura": {"fish": .3, "flour": .2, "oil": .25, "veg": .1, "pack": .15},
+    "bento": {"fish": .3, "rice": .2, "chicken": .1, "veg": .12, "pack": .2, "spices": .08},
+    "matcha": {"milk": .4, "sugar": .2, "cups": .2, "pack": .1, "spices": .1},
+}
+CUISINE_ITEM_COGS = {"cola": 0.2, "filtercoffee": 0.22, "shake": 0.25, "raita": 0.3, "matcha": 0.3}
+
+
+def ingredients_json():
+    return [dict(id=i, name=n, unit=u, base=b, volatility=v, shock=sh, passThrough=pt) for i, n, u, b, v, sh, pt in INGREDIENTS]
+
 
 def shops_json():
     out = {}
     for cat, s in SHOPS.items():
         out[cat] = {
-            "items": [dict(id=i, name=n, price=p, unlockCost=u) for i, n, p, u in s["items"]],
+            "items": [dict(id=i, name=n, price=p, unlockCost=u,
+                           **({"mix": norm(ITEM_MIX[cat][i])} if i in ITEM_MIX.get(cat, {}) else {}),
+                           **({"cogs": ITEM_COGS[(cat, i)]} if (cat, i) in ITEM_COGS else {}),
+                           **({"shrink": ITEM_SHRINK[(cat, i)]} if ITEM_SHRINK.get((cat, i)) else {}))
+                      for i, n, p, u in s["items"]],
+            "mix": norm(MIX[cat]),
             "upgrades": [dict(id=i, name=n, stat=st, base=b, step=sp, mode=m, digits=d, unit=un, baseCost=c, maxLevel=ml)
                          for i, n, st, b, sp, m, d, un, c, ml in s["upgrades"]],
             "staff": [dict(id=i, name=n, hireCost=h, salary=sl, maxCount=mc, upgradeCost=uc) for i, n, h, sl, mc, uc in s["staff"]],
@@ -117,9 +323,16 @@ def shops_json():
     return out
 
 
+# How strongly demand falls as prices rise (customers lost per 1 % price rise): necessities are less elastic.
+ELASTICITY = {"clothing": 1.5, "toys": 1.4, "cafe": 1.3, "electronics": 1.8, "restaurant": 1.2,
+              "supermarket": 1.1, "gym": 1.2, "cinema": 1.3, "hotel": 1.2}
+
+
 def categories_json():
     keys = ["id", "name", "minSize", "model", "avgTicket", "conversion", "cogs", "visitSeconds", "color", "buildCost"]
     out = [dict(zip(keys, row)) for row in CATEGORIES]
+    for c in out:
+        c["elasticity"] = ELASTICITY[c["id"]]
     for c in out:
         if c["id"] == "restaurant":
             c["foodCourtOnly"] = True  # real restaurants only open in the food court
@@ -155,8 +368,10 @@ CUISINES = [
 
 
 def cuisines_json():
-    return [dict(id=i, name=n, color=c, ticketMult=t, appeal=a,
-                 items=[dict(id=ii, name=nn, price=pp, unlockCost=uu) for ii, nn, pp, uu in items])
+    return [dict(id=i, name=n, color=c, ticketMult=t, appeal=a, mix=norm(CUISINE_MIX[i]), cogs=CUISINE_COGS[i],
+                 items=[dict(id=ii, name=nn, price=pp, unlockCost=uu, mix=norm(CUISINE_ITEM_MIX[ii]),
+                            **({"cogs": CUISINE_ITEM_COGS[ii]} if ii in CUISINE_ITEM_COGS else {}))
+                       for ii, nn, pp, uu in items])
             for i, n, c, t, a, items in CUISINES]
 
 
@@ -296,6 +511,7 @@ if __name__ == "__main__":
     write("categories.json", categories_json())
     write("shops.json", shops_json())
     write("cuisines.json", cuisines_json())
+    write("ingredients.json", ingredients_json())
     write("floor1.json", F1)
     write("floor2.json", F2)
     write("floor3.json", F3)

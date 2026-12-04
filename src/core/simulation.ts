@@ -1,5 +1,7 @@
-import { buildEconomy, incomePerMinute, settleMonth, shopTick } from './economy';
+import { buildEconomy, incomePerMinute, settleMonth, shopTick, updateRatings } from './economy';
 import type { EconomySnapshot, Tokens, VisitInfo } from './economy';
+import { lossAlerts, stepMarket } from './market';
+import type { PriceMove } from './market';
 import { Rng } from './rng';
 import { dayOf, monthOf, TICKS_PER_DAY, TICKS_PER_MONTH, TICKS_PER_SECOND } from './time';
 import type { Catalog, GameState, Ledger } from './types';
@@ -7,6 +9,7 @@ import type { Catalog, GameState, Ledger } from './types';
 export type SimEvent =
   | { type: 'DayEnded'; day: number; month: number }
   | { type: 'MonthEnded'; month: number; report: Ledger }
+  | { type: 'MarketUpdated'; moves: PriceMove[]; newLosses: number }
   | ({ type: 'Visit' } & VisitInfo);
 export type SimListener = (event: SimEvent) => void;
 
@@ -25,6 +28,8 @@ export class Simulation {
 
   private snap: EconomySnapshot | null = null;
   private tokens: Tokens = {};
+  /** Each owned shop's recent share of customers served (1 = nobody turned away). Runtime only. */
+  readonly service: Record<string, number> = {};
   /** Steady-state income per minute (sales profit + rent − wages − upkeep), refreshed once a second. */
   incomePerMin = 0;
 
@@ -74,9 +79,15 @@ export class Simulation {
     const s = this.state;
     s.tick += 1;
 
+    if (this.catalog && s.tick % (TICKS_PER_DAY * this.catalog.balance.marketDays) === 0)
+      this.updateMarket(this.catalog);
     if (this.catalog && this.snap) {
-      if (s.tick % TICKS_PER_SECOND === 0) this.refreshEconomy();
-      for (const v of shopTick(s, this.catalog, this.snap, this.tokens, this.rng)) this.emit({ type: 'Visit', ...v });
+      if (s.tick % TICKS_PER_SECOND === 0) {
+        updateRatings(s, this.catalog, this.service);
+        this.refreshEconomy();
+      }
+      for (const v of shopTick(s, this.catalog, this.snap, this.tokens, this.rng, this.service))
+        this.emit({ type: 'Visit', ...v });
     }
     s.rngState = this.rng.state;
 
@@ -88,6 +99,15 @@ export class Simulation {
       if (report) this.refreshEconomy();
       this.emit({ type: 'MonthEnded', month: monthOf(s.tick - 1), report: report ?? s.ledger });
     }
+  }
+
+  /** A new market period: ingredient prices move, and the player hears about products that now sell at a loss. */
+  private updateMarket(catalog: Catalog): void {
+    const before = new Set(lossAlerts(catalog, this.state).map((a) => `${a.unitId}/${a.itemId}`));
+    const moves = stepMarket(this.state, catalog, this.rng);
+    this.refreshEconomy();
+    const newLosses = lossAlerts(catalog, this.state).filter((a) => !before.has(`${a.unitId}/${a.itemId}`)).length;
+    this.emit({ type: 'MarketUpdated', moves, newLosses });
   }
 
   private emit(event: SimEvent): void {

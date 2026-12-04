@@ -91,6 +91,27 @@ Status: ✅ done · 🔄 in progress · ⬜ todo
 - ✅ **Icons instead of words** on the shop fronts: green shop badge = owned, gold key = leased, red price tag = for rent, padlock = closed, plus a hanging "for rent" sign inside empty units
 - ⬜ Not verified by ear (no speakers in the test setup): please check the mix and volume on a phone; Playables audio gating and a separate volume slider come later
 
+## Phase 3f — Ratings, pricing realism, tighter menu tiles ✅ (owner request, Dec 2026)
+- ✅ **Customer ratings**: each owned shop has a 1–5★ rating that drifts toward what customers think: price against quality (staff skill, upgrades, crew), and queues. Higher rating = more footfall (`e^(0.4·(rating−3.5))` per shop); tenants keep a fixed 3.0–4.4★; the mall's stars follow the average
+- ✅ **Prices no longer always pay**: cost of goods is now fixed per customer (a higher price widens the margin), buyers fall with a per-category elasticity, and gouging also lowers the rating and then footfall, so every shop has a best price (tested); sources and numbers in `docs/02-economy.md` §2d
+- ✅ Menu tiles: no "% of base", price status dot (blue cheap · green fair · orange high · red gouging), price and − / + closer together, tile 98 px tall; new **Customer rating** card (stars, trend arrow, Quality / Value / Service bars and a plain hint)
+- ✅ Performance: shop layouts are cached, and only shops whose look changed are redrawn (pricing, staff and upgrades redraw nothing)
+- ⬜ Ideas: per-dish ratings, review snippets, reputation events
+
+## Phase 3g — Supplies and the weekly market ✅ (owner request, Dec 2026)
+- ✅ Ingredients with weekly price moves (`src/core/market.ts`, data in `ingredients.json`); every product has an ingredient mix (café items individually, restaurants by cuisine, other shops by type)
+- ✅ Product cost follows the market; income uses it; per-item profit shown on the menu tiles (+profit each / LOSS)
+- ✅ New **SUPPLY** tab per shop: ingredient prices, change since last week (▲ red / ▼ green), next update countdown, "your costs ±x %"
+- ✅ Loss alerts: HUD ⚠ pill and list with Fix buttons, map warning badge, banner in the menu, toast and sound on the weekly update
+- ⬜ Ideas: forward contracts (lock a price for several weeks), bulk-buy discounts, supplier choice, market news headlines
+
+## Phase 3h — Supplies researched and applied to every shop ✅ (owner request, Dec 2026)
+- ✅ Web research on cost structures (garments, toys, phones, restaurants, groceries, cinema, hotels, gyms) → `docs/02-economy.md` §2f with sources and the gaps
+- ✅ Every product of every shop type has its own ingredient mix (clothing, toys, electronics, supermarket, gym, cinema, hotel, all 7 cuisines' 42 dishes) plus new ingredients: wages, freight, fuel, paper, cameras, memory
+- ✅ **Pass-through**: only part of a raw-price move reaches a product (cotton 0.3, leather 0.5, film licences 0.3, food 0.8–0.9)
+- ✅ **Cost of goods per product** (cinema tickets 50 % vs popcorn 15 %; produce 62 %…), **per cuisine** (26–38 %), and **shrink** for fresh stock
+- ✅ 94 tests, including a check that every product of every shop and cuisine has a valid mix, makes a profit at normal prices, and that every shop type reacts to its main ingredient
+
 ## Phase 3 (original checklist)
 - ⬜ GameState, fixed-tick loop, seeded RNG, time (day/month)
 - ⬜ Waypoint graph + A* + shopper movement

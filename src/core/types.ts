@@ -31,6 +31,8 @@ export interface CategoryDef {
   color: string;
   /** One-off cost to build and fit out the shop yourself. */
   buildCost: number;
+  /** Customers lost per 1 % price rise (necessities are lower). */
+  elasticity: number;
   /** Real restaurants only open on a food-court floor. */
   foodCourtOnly?: boolean;
   /** The owner picks a cuisine (biryani, pizza…) when building or leasing. */
@@ -47,7 +49,29 @@ export interface Cuisine {
   /** Pull on shoppers relative to other restaurants. */
   appeal: number;
   items: ItemDef[];
+  /** What the kitchen buys. */
+  mix: Mix;
+  /** Food cost: the share of price spent on ingredients (pizza 27 %, sushi 38 %). */
+  cogs: number;
 }
+
+/** Something shops buy. Its price on the market moves every week around `base`. */
+export interface Ingredient {
+  id: string;
+  name: string;
+  unit: string;
+  /** Typical price per unit. */
+  base: number;
+  /** How much the price typically moves in a week (fraction). */
+  volatility: number;
+  /** Size of a rare shortage spike (fraction). */
+  shock: number;
+  /** How much of a price move reaches the products made from it (raw cotton is a small part of a shirt's price: 0.3). */
+  passThrough: number;
+}
+
+/** Share of a product's cost that each ingredient accounts for (sums to 1). */
+export type Mix = Record<string, number>;
 
 /** Something the shop sells (a coffee, a T-shirt, a room type…). Price is the base price; the player scales it. */
 export interface ItemDef {
@@ -56,6 +80,12 @@ export interface ItemDef {
   price: number;
   /** 0 = available from the start. */
   unlockCost: number;
+  /** What it is made from; defaults to the shop's (or cuisine's) mix. */
+  mix?: Mix;
+  /** Cost of goods as a share of price, if it differs from the shop type's (cinema tickets vs popcorn). */
+  cogs?: number;
+  /** Share of stock lost to spoilage and waste, added to the cost (fresh produce 6 %). */
+  shrink?: number;
 }
 
 /** A shop upgrade with levels. value(level) = base + step×level (mode "add") or base × step^level (mode "mul"). */
@@ -88,6 +118,8 @@ export interface ShopDef {
   staff: StaffRoleDef[];
   /** Id of the upgrade that is this shop's capacity (seats, display space, machines…); its base comes from the layout. */
   capacityUpgrade: string;
+  /** Default ingredient mix of the shop type. */
+  mix: Mix;
 }
 
 /** Side of a unit that opens onto the concourse (where the door and sign are). */
@@ -162,14 +194,29 @@ export interface Balance {
   anchorBonus: number;
   shopCountBonus: number;
   anchors: CategoryId[];
-  /** Demand falls as price^-priceElasticity. */
+  /** Fallback demand elasticity if a category has none. */
   priceElasticity: number;
+  /** Footfall change per star of shop rating: pull = e^(ratingAppeal × (rating − 3.5)). */
+  ratingAppeal: number;
+  /** Share of the gap between a shop's rating and its target that closes each second. */
+  ratingDrift: number;
+  /** What customers consider a fair price: fairBase + fairQuality × quality (1 = the base prices). */
+  fairBase: number;
+  fairQuality: number;
   /** Monthly upkeep as a share of build cost. */
   maintenanceRate: number;
   /** Ticket bonus per average staff star above 1. */
   skillTicketBonus: number;
   /** Appeal bonus per extra unlocked menu item. */
   itemAppeal: number;
+  /** Ingredient prices are re-set every this many game-days (7 = weekly). */
+  marketDays: number;
+  /** Share of the gap to the normal price that closes each period. */
+  marketRevert: number;
+  /** Chance per ingredient per period of a shortage spike. */
+  marketShockChance: number;
+  /** A product earning less than this share of its price is flagged as thin. */
+  thinMargin: number;
 }
 
 /** Everything the commands need to know about the game's content. Built from JSON in src/data. */
@@ -177,6 +224,7 @@ export interface Catalog {
   categories: CategoryDef[];
   shops: Record<CategoryId, ShopDef>;
   cuisines: Cuisine[];
+  ingredients: Ingredient[];
   floors: FloorLayout[];
   balance: Balance;
 }
@@ -202,6 +250,8 @@ export interface UnitState {
   level: number;
   /** Seed for this shop's generated interior; fixed when the shop is placed, so it looks the same every time. */
   seed: number;
+  /** Average customer rating, 1–5 (owned shops drift toward what customers think of price, quality and queues). */
+  rating?: number;
   /** The shop's name on its sign: a tenant's random name, or the owner's own. */
   name?: string;
   /** Restaurants only: what the kitchen serves. */
@@ -243,4 +293,6 @@ export interface GameState {
   lastReport: Ledger | null;
   /** Sound options (absent in older saves = both on). */
   settings?: { music: boolean; sfx: boolean };
+  /** Ingredient price levels (1 = normal) now and in the period before; absent in older saves. */
+  market?: { period: number; mult: Record<string, number>; prev: Record<string, number> };
 }

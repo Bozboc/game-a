@@ -5,13 +5,52 @@
     "color": "#D9822B",
     "ticketMult": 1.1,
     "appeal": 1.1,
+    "mix": { "rice": 0.3, "mutton": 0.2, "chicken": 0.2, "spices": 0.15, "oil": 0.05, "pack": 0.1 },
+    "cogs": 0.3,
     "items": [
-      { "id": "chickenbiryani", "name": "Chicken Biryani", "price": 14, "unlockCost": 0 },
-      { "id": "muttonbiryani", "name": "Mutton Biryani", "price": 18, "unlockCost": 0 },
-      { "id": "vegbiryani", "name": "Veg Biryani", "price": 10, "unlockCost": 0 },
-      { "id": "raita", "name": "Raita", "price": 3, "unlockCost": 0 },
-      { "id": "kebab", "name": "Seekh Kebab", "price": 9, "unlockCost": 3000 },
-      { "id": "gulabjamun", "name": "Gulab Jamun", "price": 5, "unlockCost": 6000 }
+      {
+        "id": "chickenbiryani",
+        "name": "Chicken Biryani",
+        "price": 14,
+        "unlockCost": 0,
+        "mix": { "rice": 0.3, "chicken": 0.3, "spices": 0.12, "oil": 0.08, "veg": 0.08, "pack": 0.12 }
+      },
+      {
+        "id": "muttonbiryani",
+        "name": "Mutton Biryani",
+        "price": 18,
+        "unlockCost": 0,
+        "mix": { "rice": 0.28, "mutton": 0.38, "spices": 0.12, "oil": 0.08, "pack": 0.14 }
+      },
+      {
+        "id": "vegbiryani",
+        "name": "Veg Biryani",
+        "price": 10,
+        "unlockCost": 0,
+        "mix": { "rice": 0.38, "veg": 0.28, "spices": 0.12, "oil": 0.1, "pack": 0.12 }
+      },
+      {
+        "id": "raita",
+        "name": "Raita",
+        "price": 3,
+        "unlockCost": 0,
+        "mix": { "milk": 0.55, "veg": 0.15, "spices": 0.1, "pack": 0.2 },
+        "cogs": 0.3
+      },
+      {
+        "id": "kebab",
+        "name": "Seekh Kebab",
+        "price": 9,
+        "unlockCost": 3000,
+        "mix": { "mutton": 0.45, "spices": 0.15, "oil": 0.1, "pack": 0.15, "power": 0.15 }
+      },
+      {
+        "id": "gulabjamun",
+        "name": "Gulab Jamun",
+        "price": 5,
+        "unlockCost": 6000,
+        "mix": { "milk": 0.35, "sugar": 0.3, "flour": 0.1, "oil": 0.1, "pack": 0.15 }
+      }
     ]
   },
   {
@@ -20,13 +59,52 @@
     "color": "#E4572E",
     "ticketMult": 0.85,
     "appeal": 1.2,
+    "mix": { "chicken": 0.5, "oil": 0.2, "flour": 0.1, "spices": 0.05, "pack": 0.15 },
+    "cogs": 0.33,
     "items": [
-      { "id": "wings", "name": "Crispy Wings", "price": 9, "unlockCost": 0 },
-      { "id": "bucket", "name": "Chicken Bucket", "price": 22, "unlockCost": 0 },
-      { "id": "chickburger", "name": "Chicken Burger", "price": 8, "unlockCost": 0 },
-      { "id": "fries", "name": "Fries", "price": 4, "unlockCost": 0 },
-      { "id": "tenders", "name": "Spicy Tenders", "price": 12, "unlockCost": 3000 },
-      { "id": "cola", "name": "Cola", "price": 3, "unlockCost": 0 }
+      {
+        "id": "wings",
+        "name": "Crispy Wings",
+        "price": 9,
+        "unlockCost": 0,
+        "mix": { "chicken": 0.5, "flour": 0.1, "oil": 0.2, "spices": 0.06, "pack": 0.14 }
+      },
+      {
+        "id": "bucket",
+        "name": "Chicken Bucket",
+        "price": 22,
+        "unlockCost": 0,
+        "mix": { "chicken": 0.55, "flour": 0.1, "oil": 0.17, "spices": 0.06, "pack": 0.12 }
+      },
+      {
+        "id": "chickburger",
+        "name": "Chicken Burger",
+        "price": 8,
+        "unlockCost": 0,
+        "mix": { "chicken": 0.35, "flour": 0.2, "oil": 0.12, "veg": 0.1, "pack": 0.15, "cheese": 0.08 }
+      },
+      {
+        "id": "fries",
+        "name": "Fries",
+        "price": 4,
+        "unlockCost": 0,
+        "mix": { "veg": 0.4, "oil": 0.25, "pack": 0.2, "spices": 0.05, "power": 0.1 }
+      },
+      {
+        "id": "tenders",
+        "name": "Spicy Tenders",
+        "price": 12,
+        "unlockCost": 3000,
+        "mix": { "chicken": 0.55, "flour": 0.12, "oil": 0.15, "spices": 0.08, "pack": 0.1 }
+      },
+      {
+        "id": "cola",
+        "name": "Cola",
+        "price": 3,
+        "unlockCost": 0,
+        "mix": { "snacks": 0.6, "cups": 0.2, "pack": 0.1, "water": 0.1 },
+        "cogs": 0.2
+      }
     ]
   },
   {
@@ -35,13 +113,51 @@
     "color": "#D64545",
     "ticketMult": 1.0,
     "appeal": 1.1,
+    "mix": { "flour": 0.3, "cheese": 0.3, "veg": 0.15, "oil": 0.05, "pack": 0.2 },
+    "cogs": 0.27,
     "items": [
-      { "id": "margherita", "name": "Margherita", "price": 12, "unlockCost": 0 },
-      { "id": "pepperoni", "name": "Pepperoni", "price": 15, "unlockCost": 0 },
-      { "id": "veggie", "name": "Veggie Supreme", "price": 14, "unlockCost": 0 },
-      { "id": "garlicbread", "name": "Garlic Bread", "price": 5, "unlockCost": 0 },
-      { "id": "pasta", "name": "Pasta", "price": 13, "unlockCost": 3000 },
-      { "id": "tiramisu", "name": "Tiramisu", "price": 7, "unlockCost": 6000 }
+      {
+        "id": "margherita",
+        "name": "Margherita",
+        "price": 12,
+        "unlockCost": 0,
+        "mix": { "flour": 0.3, "cheese": 0.3, "veg": 0.15, "oil": 0.05, "pack": 0.15, "power": 0.05 }
+      },
+      {
+        "id": "pepperoni",
+        "name": "Pepperoni",
+        "price": 15,
+        "unlockCost": 0,
+        "mix": { "flour": 0.25, "cheese": 0.28, "beef": 0.2, "oil": 0.04, "pack": 0.15, "power": 0.08 }
+      },
+      {
+        "id": "veggie",
+        "name": "Veggie Supreme",
+        "price": 14,
+        "unlockCost": 0,
+        "mix": { "flour": 0.28, "cheese": 0.25, "veg": 0.27, "oil": 0.05, "pack": 0.15 }
+      },
+      {
+        "id": "garlicbread",
+        "name": "Garlic Bread",
+        "price": 5,
+        "unlockCost": 0,
+        "mix": { "flour": 0.45, "oil": 0.15, "cheese": 0.1, "spices": 0.08, "pack": 0.15, "power": 0.07 }
+      },
+      {
+        "id": "pasta",
+        "name": "Pasta",
+        "price": 13,
+        "unlockCost": 3000,
+        "mix": { "flour": 0.35, "cheese": 0.2, "veg": 0.15, "oil": 0.1, "pack": 0.12, "spices": 0.08 }
+      },
+      {
+        "id": "tiramisu",
+        "name": "Tiramisu",
+        "price": 7,
+        "unlockCost": 6000,
+        "mix": { "cheese": 0.3, "milk": 0.2, "sugar": 0.15, "cocoa": 0.15, "pack": 0.1, "flour": 0.1 }
+      }
     ]
   },
   {
@@ -50,13 +166,52 @@
     "color": "#F2A93B",
     "ticketMult": 0.85,
     "appeal": 1.15,
+    "mix": { "beef": 0.35, "flour": 0.2, "veg": 0.1, "cheese": 0.1, "oil": 0.05, "pack": 0.2 },
+    "cogs": 0.31,
     "items": [
-      { "id": "classic", "name": "Classic Burger", "price": 9, "unlockCost": 0 },
-      { "id": "cheese", "name": "Cheese Burger", "price": 10, "unlockCost": 0 },
-      { "id": "double", "name": "Double Patty", "price": 14, "unlockCost": 0 },
-      { "id": "burgerfries", "name": "Fries", "price": 4, "unlockCost": 0 },
-      { "id": "shake", "name": "Milkshake", "price": 6, "unlockCost": 3000 },
-      { "id": "rings", "name": "Onion Rings", "price": 5, "unlockCost": 3000 }
+      {
+        "id": "classic",
+        "name": "Classic Burger",
+        "price": 9,
+        "unlockCost": 0,
+        "mix": { "beef": 0.38, "flour": 0.2, "veg": 0.12, "cheese": 0.06, "oil": 0.04, "pack": 0.2 }
+      },
+      {
+        "id": "cheese",
+        "name": "Cheese Burger",
+        "price": 10,
+        "unlockCost": 0,
+        "mix": { "beef": 0.35, "flour": 0.18, "cheese": 0.15, "veg": 0.1, "pack": 0.2, "oil": 0.02 }
+      },
+      {
+        "id": "double",
+        "name": "Double Patty",
+        "price": 14,
+        "unlockCost": 0,
+        "mix": { "beef": 0.5, "flour": 0.15, "cheese": 0.12, "veg": 0.06, "pack": 0.17 }
+      },
+      {
+        "id": "burgerfries",
+        "name": "Fries",
+        "price": 4,
+        "unlockCost": 0,
+        "mix": { "veg": 0.4, "oil": 0.25, "pack": 0.2, "spices": 0.05, "power": 0.1 }
+      },
+      {
+        "id": "shake",
+        "name": "Milkshake",
+        "price": 6,
+        "unlockCost": 3000,
+        "mix": { "milk": 0.45, "sugar": 0.2, "cups": 0.15, "cocoa": 0.1, "pack": 0.1 },
+        "cogs": 0.25
+      },
+      {
+        "id": "rings",
+        "name": "Onion Rings",
+        "price": 5,
+        "unlockCost": 3000,
+        "mix": { "veg": 0.3, "flour": 0.25, "oil": 0.25, "pack": 0.15, "spices": 0.05 }
+      }
     ]
   },
   {
@@ -65,13 +220,51 @@
     "color": "#C23B3B",
     "ticketMult": 0.95,
     "appeal": 1.0,
+    "mix": { "noodles": 0.3, "veg": 0.2, "chicken": 0.15, "oil": 0.1, "spices": 0.1, "pack": 0.15 },
+    "cogs": 0.28,
     "items": [
-      { "id": "chowmein", "name": "Chow Mein", "price": 9, "unlockCost": 0 },
-      { "id": "ramen", "name": "Ramen", "price": 12, "unlockCost": 0 },
-      { "id": "friedrice", "name": "Fried Rice", "price": 8, "unlockCost": 0 },
-      { "id": "dumplings", "name": "Dumplings", "price": 7, "unlockCost": 0 },
-      { "id": "springrolls", "name": "Spring Rolls", "price": 5, "unlockCost": 3000 },
-      { "id": "manchurian", "name": "Manchurian", "price": 10, "unlockCost": 6000 }
+      {
+        "id": "chowmein",
+        "name": "Chow Mein",
+        "price": 9,
+        "unlockCost": 0,
+        "mix": { "noodles": 0.3, "veg": 0.22, "chicken": 0.12, "oil": 0.1, "spices": 0.1, "pack": 0.16 }
+      },
+      {
+        "id": "ramen",
+        "name": "Ramen",
+        "price": 12,
+        "unlockCost": 0,
+        "mix": { "noodles": 0.28, "chicken": 0.22, "veg": 0.1, "oil": 0.08, "spices": 0.12, "pack": 0.2 }
+      },
+      {
+        "id": "friedrice",
+        "name": "Fried Rice",
+        "price": 8,
+        "unlockCost": 0,
+        "mix": { "rice": 0.35, "veg": 0.2, "chicken": 0.12, "oil": 0.1, "spices": 0.08, "pack": 0.15 }
+      },
+      {
+        "id": "dumplings",
+        "name": "Dumplings",
+        "price": 7,
+        "unlockCost": 0,
+        "mix": { "flour": 0.3, "veg": 0.2, "chicken": 0.2, "oil": 0.08, "pack": 0.16, "spices": 0.06 }
+      },
+      {
+        "id": "springrolls",
+        "name": "Spring Rolls",
+        "price": 5,
+        "unlockCost": 3000,
+        "mix": { "flour": 0.25, "veg": 0.3, "oil": 0.22, "pack": 0.15, "spices": 0.08 }
+      },
+      {
+        "id": "manchurian",
+        "name": "Manchurian",
+        "price": 10,
+        "unlockCost": 6000,
+        "mix": { "veg": 0.3, "flour": 0.12, "chicken": 0.2, "oil": 0.12, "spices": 0.1, "pack": 0.16 }
+      }
     ]
   },
   {
@@ -80,13 +273,52 @@
     "color": "#6BA43A",
     "ticketMult": 0.8,
     "appeal": 1.0,
+    "mix": { "lentils": 0.35, "rice": 0.2, "veg": 0.15, "oil": 0.1, "spices": 0.05, "pack": 0.15 },
+    "cogs": 0.26,
     "items": [
-      { "id": "masaladosa", "name": "Masala Dosa", "price": 6, "unlockCost": 0 },
-      { "id": "idli", "name": "Idli Sambar", "price": 5, "unlockCost": 0 },
-      { "id": "vada", "name": "Medu Vada", "price": 4, "unlockCost": 0 },
-      { "id": "filtercoffee", "name": "Filter Coffee", "price": 2, "unlockCost": 0 },
-      { "id": "thali", "name": "Full Thali", "price": 12, "unlockCost": 3000 },
-      { "id": "uttapam", "name": "Uttapam", "price": 6, "unlockCost": 3000 }
+      {
+        "id": "masaladosa",
+        "name": "Masala Dosa",
+        "price": 6,
+        "unlockCost": 0,
+        "mix": { "lentils": 0.35, "rice": 0.2, "veg": 0.2, "oil": 0.1, "spices": 0.05, "pack": 0.1 }
+      },
+      {
+        "id": "idli",
+        "name": "Idli Sambar",
+        "price": 5,
+        "unlockCost": 0,
+        "mix": { "lentils": 0.4, "rice": 0.3, "veg": 0.05, "oil": 0.05, "spices": 0.05, "pack": 0.15 }
+      },
+      {
+        "id": "vada",
+        "name": "Medu Vada",
+        "price": 4,
+        "unlockCost": 0,
+        "mix": { "lentils": 0.5, "oil": 0.2, "spices": 0.08, "veg": 0.05, "pack": 0.17 }
+      },
+      {
+        "id": "filtercoffee",
+        "name": "Filter Coffee",
+        "price": 2,
+        "unlockCost": 0,
+        "mix": { "beans": 0.3, "milk": 0.4, "sugar": 0.1, "cups": 0.15, "water": 0.05 },
+        "cogs": 0.22
+      },
+      {
+        "id": "thali",
+        "name": "Full Thali",
+        "price": 12,
+        "unlockCost": 3000,
+        "mix": { "rice": 0.22, "lentils": 0.18, "veg": 0.25, "milk": 0.1, "oil": 0.08, "spices": 0.07, "pack": 0.1 }
+      },
+      {
+        "id": "uttapam",
+        "name": "Uttapam",
+        "price": 6,
+        "unlockCost": 3000,
+        "mix": { "lentils": 0.38, "rice": 0.2, "veg": 0.2, "oil": 0.1, "pack": 0.12 }
+      }
     ]
   },
   {
@@ -95,13 +327,52 @@
     "color": "#2D6A9F",
     "ticketMult": 1.5,
     "appeal": 0.9,
+    "mix": { "fish": 0.4, "rice": 0.2, "veg": 0.1, "spices": 0.05, "pack": 0.25 },
+    "cogs": 0.38,
     "items": [
-      { "id": "salmonroll", "name": "Salmon Roll", "price": 14, "unlockCost": 0 },
-      { "id": "nigiri", "name": "Nigiri Set", "price": 18, "unlockCost": 0 },
-      { "id": "miso", "name": "Miso Soup", "price": 4, "unlockCost": 0 },
-      { "id": "tempura", "name": "Tempura", "price": 10, "unlockCost": 3000 },
-      { "id": "bento", "name": "Bento Box", "price": 22, "unlockCost": 6000 },
-      { "id": "matcha", "name": "Matcha Ice Cream", "price": 6, "unlockCost": 6000 }
+      {
+        "id": "salmonroll",
+        "name": "Salmon Roll",
+        "price": 14,
+        "unlockCost": 0,
+        "mix": { "fish": 0.45, "rice": 0.2, "veg": 0.05, "pack": 0.2, "spices": 0.05, "oil": 0.05 }
+      },
+      {
+        "id": "nigiri",
+        "name": "Nigiri Set",
+        "price": 18,
+        "unlockCost": 0,
+        "mix": { "fish": 0.55, "rice": 0.18, "pack": 0.17, "spices": 0.05, "veg": 0.05 }
+      },
+      {
+        "id": "miso",
+        "name": "Miso Soup",
+        "price": 4,
+        "unlockCost": 0,
+        "mix": { "lentils": 0.2, "veg": 0.2, "fish": 0.2, "pack": 0.2, "spices": 0.1, "water": 0.1 }
+      },
+      {
+        "id": "tempura",
+        "name": "Tempura",
+        "price": 10,
+        "unlockCost": 3000,
+        "mix": { "fish": 0.3, "flour": 0.2, "oil": 0.25, "veg": 0.1, "pack": 0.15 }
+      },
+      {
+        "id": "bento",
+        "name": "Bento Box",
+        "price": 22,
+        "unlockCost": 6000,
+        "mix": { "fish": 0.3, "rice": 0.2, "chicken": 0.1, "veg": 0.12, "pack": 0.2, "spices": 0.08 }
+      },
+      {
+        "id": "matcha",
+        "name": "Matcha Ice Cream",
+        "price": 6,
+        "unlockCost": 6000,
+        "mix": { "milk": 0.4, "sugar": 0.2, "cups": 0.2, "pack": 0.1, "spices": 0.1 },
+        "cogs": 0.3
+      }
     ]
   }
 ]

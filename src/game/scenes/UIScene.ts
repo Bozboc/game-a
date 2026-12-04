@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { formatShort } from '../../core/format';
+import { formatPrice } from '../../core/shop';
 import type { Ledger } from '../../core/types';
 import { dayOf, monthOf, secondsToMonthEnd } from '../../core/time';
 import { audio } from '../audio';
@@ -36,9 +37,11 @@ export class UIScene extends Phaser.Scene {
   private reportText?: Phaser.GameObjects.Text;
   private disposers: (() => void)[] = [];
   private settingsRoot!: Container;
+  private alertRoot!: Container;
+  private alertsOpen = false;
   private settingsOpen = false;
   private footerKey = '';
-  private dirty = { top: false, floors: false, footer: false, settings: false };
+  private dirty = { top: false, floors: false, footer: false, settings: false, alerts: false };
 
   constructor() {
     super('UI');
@@ -54,13 +57,14 @@ export class UIScene extends Phaser.Scene {
     this.footerRoot = this.add.container(0, 0);
     this.toastBox = this.add.container(0, 0).setAlpha(0);
     this.settingsRoot = this.add.container(0, 0);
-    this.root.add([this.topRoot, this.floorRoot, this.footerRoot, this.settingsRoot, this.toastBox]);
+    this.alertRoot = this.add.container(0, 0);
+    this.root.add([this.topRoot, this.floorRoot, this.footerRoot, this.alertRoot, this.settingsRoot, this.toastBox]);
     this.buildToast();
     this.buildAll();
 
     const mark = (what: Partial<typeof this.dirty>) => () => Object.assign(this.dirty, what);
     const handlers: [string, (...a: never[]) => void][] = [
-      ['state', mark({ floors: true, footer: true })],
+      ['state', mark({ floors: true, footer: true, alerts: true })],
       ['sheet', mark({ floors: true, footer: true })],
       ['tab', mark({ footer: true })],
       ['settings', mark({ settings: true })],
@@ -71,6 +75,17 @@ export class UIScene extends Phaser.Scene {
     ];
     for (const [event, fn] of handlers) this.store.on(event, fn as (...a: unknown[]) => void);
     const stopSim = this.store.sim.on((e) => {
+      if (e.type === 'MarketUpdated') {
+        this.dirty.alerts = true;
+        this.dirty.footer = true;
+        const big = e.moves.filter((m) => Math.abs(m.change) >= 0.06).slice(0, 2);
+        const text = big.map((m) => `${m.name} ${m.change > 0 ? '+' : ''}${Math.round(m.change * 100)}%`).join(' · ');
+        if (e.newLosses > 0) {
+          audio.sfx('alert');
+          this.toast(`${e.newLosses} product${e.newLosses > 1 ? 's' : ''} now sell at a loss`);
+        } else if (text) this.toast(`Supplies: ${text}`);
+        return;
+      }
       if (e.type !== 'MonthEnded') return;
       const net = e.report.sales - e.report.cogs + e.report.rent - e.report.salaries - e.report.maintenance;
       audio.sfx('month');
@@ -91,6 +106,7 @@ export class UIScene extends Phaser.Scene {
     if (this.dirty.floors) this.buildFloors();
     if (this.dirty.footer) this.buildFooter();
     if (this.dirty.settings) this.buildSettings();
+    if (this.dirty.alerts) this.buildAlerts();
 
     const { state } = this.store.sim;
     this.cashText?.setText(formatShort(state.cash));
@@ -154,6 +170,7 @@ export class UIScene extends Phaser.Scene {
     this.buildFloors();
     this.buildFooter();
     this.buildSettings();
+    this.buildAlerts();
   }
 
   private buildToast(): void {
@@ -164,6 +181,82 @@ export class UIScene extends Phaser.Scene {
   private runDisposers(): void {
     for (const d of this.disposers) d();
     this.disposers = [];
+  }
+
+  /** Red warning pill (under the income) when products sell at a loss; tap for the list and jump to the shop. */
+  private buildAlerts(): void {
+    this.dirty.alerts = false;
+    const { ui, store } = this;
+    const { W, H } = this.size();
+    const a = this.alertRoot;
+    a.removeAll(true);
+    const list = store.alerts();
+    if (list.length === 0) {
+      this.alertsOpen = false;
+      return;
+    }
+    const pw = 66;
+    const px = W - 54 - 8 - 118; // aligned under the income pill
+    ui.rect(a, px, 59.5, pw, 30, 15, COLORS.ink, 0.14);
+    ui.rect(a, px, 57, pw, 30, 15, 0xfdecec, 0.97, [2, 0xe5484d]);
+    ui.icon(a, 'badge-warning', px + 17, 72, 22);
+    ui.text(a, px + 32, 72, String(list.length), 15, 900, '#B53438');
+    const z = this.add.zone(px, 57, pw, 30).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    z.on('pointerup', () => {
+      audio.sfx('tap');
+      this.alertsOpen = !this.alertsOpen;
+      this.dirty.alerts = true;
+    });
+    a.add(z);
+    if (!this.alertsOpen) return;
+
+    const close = this.add.zone(0, 0, W, H).setOrigin(0, 0).setInteractive();
+    close.on('pointerup', () => {
+      this.alertsOpen = false;
+      this.dirty.alerts = true;
+    });
+    a.addAt(close, 0);
+    const shown = list.slice(0, 5);
+    const rowH = 46;
+    const cw = Math.min(W - 20, 330);
+    const cx = W - cw - 10;
+    const cy = 96;
+    const ch = 40 + shown.length * rowH + (list.length > shown.length ? 22 : 8);
+    ui.rect(a, cx, cy + 3, cw, ch, 18, COLORS.ink, 0.16);
+    ui.rect(a, cx, cy, cw, ch, 18, 0xffffff, 0.98);
+    ui.blocker(a, cx, cy, cw, ch);
+    ui.text(a, cx + 16, cy + 20, 'SELLING AT A LOSS', 11, 900, '#B53438');
+    shown.forEach((al, i) => {
+      const y = cy + 40 + i * rowH;
+      ui.rect(a, cx + 10, y, cw - 20, rowH - 6, 12, 0xfdf3f3);
+      ui.text(a, cx + 20, y + 12, `${al.item} · ${al.shop}`, 12, 800, COLORS.inkCss);
+      ui.text(
+        a,
+        cx + 20,
+        y + 28,
+        `sells ${formatPrice(al.price)} · costs ${formatPrice(al.cost)} · loses ${formatPrice(al.loss)}`,
+        10.5,
+        700,
+        COLORS.muted,
+      );
+      ui.button(a, {
+        x: cx + cw - 46,
+        y: y + (rowH - 6) / 2,
+        w: 62,
+        h: 26,
+        label: 'Fix',
+        size: 12,
+        radius: 10,
+        onClick: () => {
+          this.alertsOpen = false;
+          this.dirty.alerts = true;
+          store.openMenu(al.unitId);
+        },
+      });
+    });
+    if (list.length > shown.length) {
+      ui.text(a, cx + 16, cy + ch - 12, `+${list.length - shown.length} more`, 10.5, 800, COLORS.muted);
+    }
   }
 
   /** Small sound settings card that drops down from the gear button. */

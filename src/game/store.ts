@@ -2,13 +2,15 @@ import Phaser from 'phaser';
 import { classify, snapshot } from '../core/changes';
 import type { Change } from '../core/changes';
 import type { CommandResult } from '../core/commands';
+import { lossAlerts } from '../core/market';
+import type { LossAlert } from '../core/market';
 import type { Simulation } from '../core/simulation';
 import { audio } from './audio';
 import type { Catalog, CategoryId, FloorLayout, GameState } from '../core/types';
 
 /** What the bottom sheet is showing. null = the home overview. */
 export type Sheet = { type: 'unit'; id: string } | { type: 'floor'; id: string } | null;
-export type UnitTab = 'menu' | 'upgrades' | 'staff';
+export type UnitTab = 'menu' | 'supply' | 'upgrades' | 'staff';
 
 /** Heights (CSS px) of the footer area; the map camera fills the space between the HUD and the footer. */
 export const FOOTER_HOME = 226;
@@ -85,6 +87,18 @@ export class GameStore extends Phaser.Events.EventEmitter {
   pickCuisine(pending: GameStore['pendingCuisine']): void {
     this.pendingCuisine = pending;
     this.emit('tab');
+  }
+
+  /** Products of your shops that currently sell below cost. */
+  alerts(): LossAlert[] {
+    return lossAlerts(this.catalog, this.state);
+  }
+
+  /** Open a shop's menu tab (used by the alert list). */
+  openMenu(unitId: string): void {
+    const found = this.catalog.floors.find((f) => f.units.some((u) => u.id === unitId));
+    if (found && found.id !== this.floorId) this.selectFloor(found.id);
+    this.openUnit(unitId);
   }
 
   setTab(tab: UnitTab): void {

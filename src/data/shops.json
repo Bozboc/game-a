@@ -1,13 +1,50 @@
 {
   "cafe": {
     "items": [
-      { "id": "espresso", "name": "Espresso", "price": 3, "unlockCost": 0 },
-      { "id": "americano", "name": "Americano", "price": 3.5, "unlockCost": 0 },
-      { "id": "cappuccino", "name": "Cappuccino", "price": 4.5, "unlockCost": 0 },
-      { "id": "latte", "name": "Latte", "price": 5, "unlockCost": 0 },
-      { "id": "mocha", "name": "Mocha", "price": 5.5, "unlockCost": 3000 },
-      { "id": "coldbrew", "name": "Cold Brew", "price": 6, "unlockCost": 6000 }
+      {
+        "id": "espresso",
+        "name": "Espresso",
+        "price": 3,
+        "unlockCost": 0,
+        "mix": { "beans": 0.6, "water": 0.12, "cups": 0.28 }
+      },
+      {
+        "id": "americano",
+        "name": "Americano",
+        "price": 3.5,
+        "unlockCost": 0,
+        "mix": { "beans": 0.45, "water": 0.3, "cups": 0.25 }
+      },
+      {
+        "id": "cappuccino",
+        "name": "Cappuccino",
+        "price": 4.5,
+        "unlockCost": 0,
+        "mix": { "beans": 0.3, "milk": 0.4, "cups": 0.2, "water": 0.1 }
+      },
+      {
+        "id": "latte",
+        "name": "Latte",
+        "price": 5,
+        "unlockCost": 0,
+        "mix": { "beans": 0.25, "milk": 0.5, "cups": 0.15, "sugar": 0.1 }
+      },
+      {
+        "id": "mocha",
+        "name": "Mocha",
+        "price": 5.5,
+        "unlockCost": 3000,
+        "mix": { "beans": 0.2, "milk": 0.3, "cocoa": 0.25, "cups": 0.15, "sugar": 0.1 }
+      },
+      {
+        "id": "coldbrew",
+        "name": "Cold Brew",
+        "price": 6,
+        "unlockCost": 6000,
+        "mix": { "beans": 0.5, "water": 0.15, "sugar": 0.1, "cups": 0.25 }
+      }
     ],
+    "mix": { "beans": 0.3, "milk": 0.25, "sugar": 0.1, "cups": 0.15, "water": 0.1, "pastry": 0.1 },
     "upgrades": [
       {
         "id": "tables",
@@ -67,13 +104,50 @@
   },
   "clothing": {
     "items": [
-      { "id": "tshirt", "name": "T-Shirt", "price": 20, "unlockCost": 0 },
-      { "id": "jeans", "name": "Jeans", "price": 45, "unlockCost": 0 },
-      { "id": "dress", "name": "Dress", "price": 60, "unlockCost": 0 },
-      { "id": "jacket", "name": "Jacket", "price": 90, "unlockCost": 3000 },
-      { "id": "sneakers", "name": "Sneakers", "price": 80, "unlockCost": 6000 },
-      { "id": "handbag", "name": "Handbag", "price": 110, "unlockCost": 10000 }
+      {
+        "id": "tshirt",
+        "name": "T-Shirt",
+        "price": 20,
+        "unlockCost": 0,
+        "mix": { "fabric": 0.5, "trims": 0.12, "dye": 0.13, "labor": 0.15, "pack": 0.05, "freight": 0.05 }
+      },
+      {
+        "id": "jeans",
+        "name": "Jeans",
+        "price": 45,
+        "unlockCost": 0,
+        "mix": { "fabric": 0.45, "trims": 0.12, "dye": 0.15, "labor": 0.15, "pack": 0.05, "freight": 0.08 }
+      },
+      {
+        "id": "dress",
+        "name": "Dress",
+        "price": 60,
+        "unlockCost": 0,
+        "mix": { "fabric": 0.5, "trims": 0.15, "dye": 0.1, "labor": 0.15, "pack": 0.05, "freight": 0.05 }
+      },
+      {
+        "id": "jacket",
+        "name": "Jacket",
+        "price": 90,
+        "unlockCost": 3000,
+        "mix": { "leather": 0.35, "fabric": 0.2, "trims": 0.12, "labor": 0.18, "pack": 0.05, "freight": 0.1 }
+      },
+      {
+        "id": "sneakers",
+        "name": "Sneakers",
+        "price": 80,
+        "unlockCost": 6000,
+        "mix": { "leather": 0.2, "plastic": 0.25, "fabric": 0.15, "labor": 0.15, "pack": 0.1, "freight": 0.15 }
+      },
+      {
+        "id": "handbag",
+        "name": "Handbag",
+        "price": 110,
+        "unlockCost": 10000,
+        "mix": { "leather": 0.45, "trims": 0.15, "dye": 0.05, "labor": 0.18, "pack": 0.07, "freight": 0.1 }
+      }
     ],
+    "mix": { "fabric": 0.45, "trims": 0.12, "dye": 0.1, "labor": 0.18, "pack": 0.07, "freight": 0.08 },
     "upgrades": [
       {
         "id": "racks",
@@ -140,13 +214,59 @@
   },
   "toys": {
     "items": [
-      { "id": "plush", "name": "Plush Toy", "price": 12, "unlockCost": 0 },
-      { "id": "blocks", "name": "Building Blocks", "price": 25, "unlockCost": 0 },
-      { "id": "figure", "name": "Action Figure", "price": 18, "unlockCost": 0 },
-      { "id": "puzzle", "name": "Puzzle", "price": 15, "unlockCost": 0 },
-      { "id": "rccar", "name": "RC Car", "price": 40, "unlockCost": 4000 },
-      { "id": "boardgame", "name": "Board Game", "price": 30, "unlockCost": 6000 }
+      {
+        "id": "plush",
+        "name": "Plush Toy",
+        "price": 12,
+        "unlockCost": 0,
+        "mix": { "stuffing": 0.25, "fabric": 0.25, "labor": 0.2, "pack": 0.1, "freight": 0.2 }
+      },
+      {
+        "id": "blocks",
+        "name": "Building Blocks",
+        "price": 25,
+        "unlockCost": 0,
+        "mix": { "plastic": 0.4, "labor": 0.15, "pack": 0.2, "freight": 0.15, "paint": 0.1 }
+      },
+      {
+        "id": "figure",
+        "name": "Action Figure",
+        "price": 18,
+        "unlockCost": 0,
+        "mix": { "plastic": 0.3, "paint": 0.2, "labor": 0.2, "pack": 0.15, "freight": 0.15 }
+      },
+      {
+        "id": "puzzle",
+        "name": "Puzzle",
+        "price": 15,
+        "unlockCost": 0,
+        "mix": { "paper": 0.4, "labor": 0.15, "pack": 0.25, "freight": 0.2 }
+      },
+      {
+        "id": "rccar",
+        "name": "RC Car",
+        "price": 40,
+        "unlockCost": 4000,
+        "mix": { "chips": 0.2, "battery": 0.2, "plastic": 0.2, "labor": 0.15, "pack": 0.1, "freight": 0.15 }
+      },
+      {
+        "id": "boardgame",
+        "name": "Board Game",
+        "price": 30,
+        "unlockCost": 6000,
+        "mix": { "paper": 0.35, "plastic": 0.1, "labor": 0.15, "pack": 0.2, "freight": 0.2 }
+      }
     ],
+    "mix": {
+      "labor": 0.2,
+      "plastic": 0.15,
+      "stuffing": 0.1,
+      "paint": 0.08,
+      "metal": 0.1,
+      "chips": 0.07,
+      "pack": 0.15,
+      "freight": 0.15
+    },
     "upgrades": [
       {
         "id": "shelves",
@@ -205,13 +325,103 @@
   },
   "electronics": {
     "items": [
-      { "id": "earbuds", "name": "Earbuds", "price": 60, "unlockCost": 0 },
-      { "id": "phone", "name": "Phone", "price": 450, "unlockCost": 0 },
-      { "id": "smartwatch", "name": "Smartwatch", "price": 220, "unlockCost": 0 },
-      { "id": "tablet", "name": "Tablet", "price": 380, "unlockCost": 8000 },
-      { "id": "laptop", "name": "Laptop", "price": 900, "unlockCost": 15000 },
-      { "id": "tv", "name": "Smart TV", "price": 700, "unlockCost": 20000 }
+      {
+        "id": "earbuds",
+        "name": "Earbuds",
+        "price": 60,
+        "unlockCost": 0,
+        "mix": { "chips": 0.3, "battery": 0.2, "plastic": 0.2, "pack": 0.1, "labor": 0.1, "freight": 0.1 }
+      },
+      {
+        "id": "phone",
+        "name": "Phone",
+        "price": 450,
+        "unlockCost": 0,
+        "mix": {
+          "chips": 0.35,
+          "screens": 0.18,
+          "camera": 0.14,
+          "memory": 0.11,
+          "metal": 0.08,
+          "battery": 0.05,
+          "labor": 0.06,
+          "pack": 0.03
+        }
+      },
+      {
+        "id": "smartwatch",
+        "name": "Smartwatch",
+        "price": 220,
+        "unlockCost": 0,
+        "mix": {
+          "screens": 0.25,
+          "chips": 0.3,
+          "battery": 0.12,
+          "metal": 0.1,
+          "labor": 0.08,
+          "pack": 0.05,
+          "freight": 0.1
+        }
+      },
+      {
+        "id": "tablet",
+        "name": "Tablet",
+        "price": 380,
+        "unlockCost": 8000,
+        "mix": {
+          "screens": 0.3,
+          "chips": 0.25,
+          "memory": 0.12,
+          "battery": 0.12,
+          "metal": 0.1,
+          "labor": 0.05,
+          "pack": 0.03,
+          "freight": 0.03
+        }
+      },
+      {
+        "id": "laptop",
+        "name": "Laptop",
+        "price": 900,
+        "unlockCost": 15000,
+        "mix": {
+          "chips": 0.3,
+          "memory": 0.15,
+          "screens": 0.15,
+          "battery": 0.1,
+          "metal": 0.1,
+          "labor": 0.06,
+          "pack": 0.04,
+          "freight": 0.1
+        }
+      },
+      {
+        "id": "tv",
+        "name": "Smart TV",
+        "price": 700,
+        "unlockCost": 20000,
+        "mix": {
+          "screens": 0.5,
+          "chips": 0.15,
+          "metal": 0.1,
+          "plastic": 0.08,
+          "pack": 0.07,
+          "labor": 0.05,
+          "freight": 0.05
+        }
+      }
     ],
+    "mix": {
+      "chips": 0.3,
+      "screens": 0.2,
+      "memory": 0.1,
+      "camera": 0.08,
+      "battery": 0.08,
+      "metal": 0.08,
+      "labor": 0.06,
+      "pack": 0.04,
+      "freight": 0.06
+    },
     "upgrades": [
       {
         "id": "tables",
@@ -279,6 +489,7 @@
       { "id": "dessert", "name": "Dessert", "price": 8, "unlockCost": 3000 },
       { "id": "softdrink", "name": "Soft Drink", "price": 3, "unlockCost": 0 }
     ],
+    "mix": { "veg": 0.25, "chicken": 0.2, "rice": 0.15, "oil": 0.1, "spices": 0.1, "pack": 0.2 },
     "upgrades": [
       {
         "id": "tables",
@@ -339,13 +550,60 @@
   },
   "supermarket": {
     "items": [
-      { "id": "produce", "name": "Fruit & Veg", "price": 6, "unlockCost": 0 },
-      { "id": "dairy", "name": "Dairy", "price": 5, "unlockCost": 0 },
-      { "id": "bakery", "name": "Bakery", "price": 4, "unlockCost": 0 },
-      { "id": "snacks", "name": "Snacks", "price": 3, "unlockCost": 0 },
-      { "id": "drinks", "name": "Drinks", "price": 3, "unlockCost": 5000 },
-      { "id": "frozen", "name": "Frozen Food", "price": 8, "unlockCost": 9000 }
+      {
+        "id": "produce",
+        "name": "Fruit & Veg",
+        "price": 6,
+        "unlockCost": 0,
+        "mix": { "fresh": 0.85, "pack": 0.08, "power": 0.04, "labor": 0.03 },
+        "cogs": 0.62,
+        "shrink": 0.06
+      },
+      {
+        "id": "dairy",
+        "name": "Dairy",
+        "price": 5,
+        "unlockCost": 0,
+        "mix": { "milk": 0.6, "pack": 0.12, "power": 0.1, "goods": 0.08, "freight": 0.1 },
+        "cogs": 0.74,
+        "shrink": 0.03
+      },
+      {
+        "id": "bakery",
+        "name": "Bakery",
+        "price": 4,
+        "unlockCost": 0,
+        "mix": { "flour": 0.45, "sugar": 0.1, "pastry": 0.15, "power": 0.1, "labor": 0.1, "pack": 0.1 },
+        "cogs": 0.55,
+        "shrink": 0.08
+      },
+      {
+        "id": "snacks",
+        "name": "Snacks",
+        "price": 3,
+        "unlockCost": 0,
+        "mix": { "goods": 0.6, "pack": 0.15, "freight": 0.15, "sugar": 0.1 },
+        "cogs": 0.65
+      },
+      {
+        "id": "drinks",
+        "name": "Drinks",
+        "price": 3,
+        "unlockCost": 5000,
+        "mix": { "goods": 0.6, "water": 0.1, "pack": 0.15, "freight": 0.15 },
+        "cogs": 0.75
+      },
+      {
+        "id": "frozen",
+        "name": "Frozen Food",
+        "price": 8,
+        "unlockCost": 9000,
+        "mix": { "goods": 0.55, "power": 0.2, "pack": 0.1, "freight": 0.15 },
+        "cogs": 0.7,
+        "shrink": 0.02
+      }
     ],
+    "mix": { "goods": 0.5, "fresh": 0.2, "pack": 0.1, "freight": 0.1, "power": 0.1 },
     "upgrades": [
       {
         "id": "shelves",
@@ -405,13 +663,56 @@
   },
   "gym": {
     "items": [
-      { "id": "daypass", "name": "Day Pass", "price": 10, "unlockCost": 0 },
-      { "id": "monthly", "name": "Monthly Plan", "price": 45, "unlockCost": 0 },
-      { "id": "yoga", "name": "Yoga Class", "price": 15, "unlockCost": 3000 },
-      { "id": "trainer", "name": "Personal Trainer", "price": 40, "unlockCost": 8000 },
-      { "id": "sauna", "name": "Sauna", "price": 12, "unlockCost": 12000 },
-      { "id": "locker", "name": "Locker", "price": 3, "unlockCost": 0 }
+      {
+        "id": "daypass",
+        "name": "Day Pass",
+        "price": 10,
+        "unlockCost": 0,
+        "mix": { "power": 0.4, "clean": 0.25, "linen": 0.15, "parts": 0.15, "water": 0.05 },
+        "cogs": 0.12
+      },
+      {
+        "id": "monthly",
+        "name": "Monthly Plan",
+        "price": 45,
+        "unlockCost": 0,
+        "mix": { "power": 0.4, "parts": 0.3, "clean": 0.15, "linen": 0.1, "water": 0.05 },
+        "cogs": 0.08
+      },
+      {
+        "id": "yoga",
+        "name": "Yoga Class",
+        "price": 15,
+        "unlockCost": 3000,
+        "mix": { "labor": 0.5, "power": 0.2, "clean": 0.15, "linen": 0.15 },
+        "cogs": 0.3
+      },
+      {
+        "id": "trainer",
+        "name": "Personal Trainer",
+        "price": 40,
+        "unlockCost": 8000,
+        "mix": { "labor": 0.85, "power": 0.1, "clean": 0.05 },
+        "cogs": 0.5
+      },
+      {
+        "id": "sauna",
+        "name": "Sauna",
+        "price": 12,
+        "unlockCost": 12000,
+        "mix": { "power": 0.55, "water": 0.2, "clean": 0.1, "linen": 0.15 },
+        "cogs": 0.2
+      },
+      {
+        "id": "locker",
+        "name": "Locker",
+        "price": 3,
+        "unlockCost": 0,
+        "mix": { "clean": 0.6, "parts": 0.4 },
+        "cogs": 0.1
+      }
     ],
+    "mix": { "power": 0.45, "parts": 0.25, "clean": 0.15, "linen": 0.1, "water": 0.05 },
     "upgrades": [
       {
         "id": "treadmills",
@@ -471,13 +772,56 @@
   },
   "cinema": {
     "items": [
-      { "id": "standard", "name": "Standard Ticket", "price": 12, "unlockCost": 0 },
-      { "id": "threed", "name": "3D Ticket", "price": 16, "unlockCost": 0 },
-      { "id": "vip", "name": "VIP Seat", "price": 24, "unlockCost": 20000 },
-      { "id": "popcorn", "name": "Popcorn", "price": 6, "unlockCost": 0 },
-      { "id": "combo", "name": "Combo Meal", "price": 11, "unlockCost": 6000 },
-      { "id": "soda", "name": "Soda", "price": 4, "unlockCost": 0 }
+      {
+        "id": "standard",
+        "name": "Standard Ticket",
+        "price": 12,
+        "unlockCost": 0,
+        "mix": { "film": 0.85, "power": 0.1, "labor": 0.05 },
+        "cogs": 0.5
+      },
+      {
+        "id": "threed",
+        "name": "3D Ticket",
+        "price": 16,
+        "unlockCost": 0,
+        "mix": { "film": 0.8, "power": 0.12, "parts": 0.05, "labor": 0.03 },
+        "cogs": 0.5
+      },
+      {
+        "id": "vip",
+        "name": "VIP Seat",
+        "price": 24,
+        "unlockCost": 20000,
+        "mix": { "film": 0.75, "power": 0.1, "hfood": 0.1, "labor": 0.05 },
+        "cogs": 0.5
+      },
+      {
+        "id": "popcorn",
+        "name": "Popcorn",
+        "price": 6,
+        "unlockCost": 0,
+        "mix": { "snacks": 0.65, "pack": 0.15, "power": 0.1, "labor": 0.1 },
+        "cogs": 0.15
+      },
+      {
+        "id": "combo",
+        "name": "Combo Meal",
+        "price": 11,
+        "unlockCost": 6000,
+        "mix": { "snacks": 0.6, "pack": 0.2, "power": 0.1, "labor": 0.1 },
+        "cogs": 0.2
+      },
+      {
+        "id": "soda",
+        "name": "Soda",
+        "price": 4,
+        "unlockCost": 0,
+        "mix": { "snacks": 0.55, "pack": 0.3, "water": 0.15 },
+        "cogs": 0.12
+      }
     ],
+    "mix": { "film": 0.5, "snacks": 0.3, "power": 0.2 },
     "upgrades": [
       {
         "id": "seats",
@@ -552,13 +896,57 @@
   },
   "hotel": {
     "items": [
-      { "id": "standard", "name": "Standard Room", "price": 90, "unlockCost": 0 },
-      { "id": "deluxe", "name": "Deluxe Room", "price": 140, "unlockCost": 20000 },
-      { "id": "suite", "name": "Suite", "price": 260, "unlockCost": 50000 },
-      { "id": "breakfast", "name": "Breakfast", "price": 12, "unlockCost": 0 },
-      { "id": "spa", "name": "Spa", "price": 60, "unlockCost": 30000 },
-      { "id": "pickup", "name": "Airport Pickup", "price": 25, "unlockCost": 8000 }
+      {
+        "id": "standard",
+        "name": "Standard Room",
+        "price": 90,
+        "unlockCost": 0,
+        "mix": { "labor": 0.35, "linen": 0.22, "power": 0.15, "toiletries": 0.13, "clean": 0.1, "water": 0.05 },
+        "cogs": 0.3
+      },
+      {
+        "id": "deluxe",
+        "name": "Deluxe Room",
+        "price": 140,
+        "unlockCost": 20000,
+        "mix": { "labor": 0.33, "linen": 0.22, "power": 0.15, "toiletries": 0.15, "clean": 0.1, "water": 0.05 },
+        "cogs": 0.3
+      },
+      {
+        "id": "suite",
+        "name": "Suite",
+        "price": 260,
+        "unlockCost": 50000,
+        "mix": { "labor": 0.3, "linen": 0.22, "power": 0.16, "toiletries": 0.18, "clean": 0.09, "water": 0.05 },
+        "cogs": 0.3
+      },
+      {
+        "id": "breakfast",
+        "name": "Breakfast",
+        "price": 12,
+        "unlockCost": 0,
+        "mix": { "hfood": 0.7, "power": 0.1, "labor": 0.2 },
+        "cogs": 0.4,
+        "shrink": 0.05
+      },
+      {
+        "id": "spa",
+        "name": "Spa",
+        "price": 60,
+        "unlockCost": 30000,
+        "mix": { "labor": 0.55, "toiletries": 0.2, "power": 0.15, "water": 0.1 },
+        "cogs": 0.3
+      },
+      {
+        "id": "pickup",
+        "name": "Airport Pickup",
+        "price": 25,
+        "unlockCost": 8000,
+        "mix": { "fuel": 0.5, "labor": 0.4, "parts": 0.1 },
+        "cogs": 0.4
+      }
     ],
+    "mix": { "labor": 0.3, "linen": 0.2, "power": 0.15, "toiletries": 0.12, "clean": 0.1, "hfood": 0.13 },
     "upgrades": [
       {
         "id": "rooms",

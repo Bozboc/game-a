@@ -17,6 +17,7 @@ import {
   upgradeStaff,
 } from '../../core/commands';
 import { formatShort } from '../../core/format';
+import { TICKS_PER_DAY } from '../../core/time';
 import {
   formatPrice,
   formatUpgradeValue,
@@ -30,7 +31,11 @@ import {
 import type { ShopCtx } from '../../core/shop';
 import { maxStaffFor, sizeMultiplier } from '../../core/sizing';
 import { leaseTerms } from '../../core/location';
+import { itemCost, itemMargins, marketOf, mixOf, shopCostLevel } from '../../core/market';
+import { priceStatusOf, reviewParts, tenantRating } from '../../core/reviews';
+import type { PriceStatus } from '../../core/reviews';
 import type {
+  Catalog,
   CategoryDef,
   FloorLayout,
   ItemDef,
@@ -136,11 +141,12 @@ function rowNode(c: SheetCtx, rw: number, height: number): Container {
 function tabs(c: SheetCtx, y: number): void {
   const items: [UnitTab, string][] = [
     ['menu', 'MENU'],
+    ['supply', 'SUPPLY'],
     ['upgrades', 'UPGRADES'],
     ['staff', 'STAFF'],
   ];
-  const gap = 6;
-  const w = (c.W - PAD * 2 - gap * 2) / 3;
+  const gap = 5;
+  const w = (c.W - PAD * 2 - gap * 3) / 4;
   items.forEach(([key, label], i) => {
     const on = c.store.tab === key;
     c.ui.button(c.parent, {
@@ -149,7 +155,7 @@ function tabs(c: SheetCtx, y: number): void {
       w,
       h: 34,
       label,
-      size: 12.5,
+      size: 11,
       radius: 12,
       fill: on ? COLORS.tabOn : COLORS.tabOff,
       shadow: on ? 0xb9cdeb : 0xd2d9e8,
@@ -239,9 +245,18 @@ function ownedBody(c: SheetCtx, unit: UnitState, cat: CategoryDef, ctx: ShopCtx 
   };
   if (c.store.tab === 'menu') {
     add(nameRow(c, rw, unit));
+    add(ratingRow(c, rw, unit));
+    const losing = itemMargins(c.store.catalog, c.store.state, unit).filter((m) => m.status === 'loss').length;
+    if (losing > 0) add(lossRow(c, rw, losing));
     tiles(
       itemsOf(c.store.catalog, unit).map((item) => (tw: number) => menuTile(c, tw, unit.id, item, unit, cat)),
       TILE_MENU,
+    );
+  } else if (c.store.tab === 'supply') {
+    add(supplyHeader(c, rw, unit));
+    tiles(
+      usedIngredients(c.store.catalog, unit).map((id) => (tw: number) => ingredientTile(c, tw, id)),
+      TILE_SUPPLY,
     );
   } else if (c.store.tab === 'upgrades') {
     tiles(
@@ -301,7 +316,8 @@ function nameRow(c: SheetCtx, rw: number, unit: UnitState): ListRow {
   return { node, height: h, buttons: [rename, shuffle] };
 }
 
-const TILE_MENU = 124;
+const TILE_MENU = 104;
+const TILE_SUPPLY = 100;
 const TILE_UPGRADE = 150;
 const TILE_STAFF = 168;
 const TILE_BUILD = 118;
@@ -316,50 +332,68 @@ const wrapped = (t: Phaser.GameObjects.Text, w: number): Phaser.GameObjects.Text
   return t;
 };
 
-function menuTile(c: SheetCtx, tw: number, unitId: string, def: ItemDef, unit: UnitState, cat: CategoryDef): ListRow {
+const STATUS_DOT: Record<PriceStatus, number> = { cheap: 0x3a55d6, fair: 0x2ebd6b, high: 0xf2a33d, gouging: 0xe5484d };
+
+/** One dish or product: its name, a dot showing how the price looks to customers, and − price + to change it. */
+function menuTile(c: SheetCtx, tw: number, unitId: string, def: ItemDef, unit: UnitState, _cat: CategoryDef): ListRow {
   const { ui, store } = c;
   const node = tileNode(c, tw, TILE_MENU);
   const st = unit.items[def.id];
   const unlocked = !!st?.unlocked;
   const buttons: UiButton[] = [];
-  ui.rect(node, 9, 12, 8, 8, 4, hex(cat.color), unlocked ? 1 : 0.35);
-  wrapped(ui.text(node, 22, 8, def.name, 12, 800, unlocked ? COLORS.inkCss : COLORS.muted, [0, 0]), tw - 30);
+  const name = ui.text(node, 10, 15, def.name, 12, 800, unlocked ? COLORS.inkCss : COLORS.muted, [0, 0.5]);
+  const room = tw - 30;
+  if (name.width > room) name.setScale(room / name.width);
 
   if (unlocked && st) {
-    ui.text(node, tw / 2, 58, formatPrice(itemPrice(def, st)), 19, 900, COLORS.inkCss, [0.5, 0.5], 'center');
+    const parts = reviewParts(store.catalog, unit, store.sim.service[unit.id] ?? 1);
+    const status = priceStatusOf(st.mult, parts.fairPrice);
+    ui.rect(node, tw - 17, 10, 9, 9, 4.5, STATUS_DOT[status]);
+    const bw = 28;
+    ui.text(node, tw / 2, 40, formatPrice(itemPrice(def, st)), 20, 900, COLORS.inkCss, [0.5, 0.5], 'center');
+    // profit per sale after today's ingredient costs
+    const profit = itemPrice(def, st) - itemCost(store.catalog, store.state, unit, def);
+    const losing = profit < 0;
+    const thin = !losing && profit < itemPrice(def, st) * store.catalog.balance.thinMargin;
     ui.text(
       node,
       tw / 2,
-      78,
-      `${Math.round(st.mult * 100)}% of ${formatPrice(def.price)}`,
-      10,
-      800,
-      COLORS.muted,
+      59,
+      losing ? `LOSS ${formatPrice(-profit)}` : `+${formatPrice(profit)} each`,
+      10.5,
+      900,
+      losing ? '#E5484D' : thin ? '#C98516' : '#2EBD6B',
       [0.5, 0.5],
       'center',
     );
+    if (losing) {
+      const edge = ui.scene.add
+        .graphics()
+        .lineStyle(2.5, 0xe5484d)
+        .strokeRoundedRect(1, 1, tw - 2, TILE_MENU - 8, 14);
+      node.add(edge);
+    }
     const step = (dir: 1 | -1, label: string, x: number): UiButton =>
       ui.button(node, {
         x,
-        y: 98,
-        w: (tw - 24) / 2,
-        h: 28,
+        y: 82,
+        w: bw + 14,
+        h: 26,
         label,
-        size: 19,
-        radius: 10,
+        size: 18,
+        radius: 9,
         ...GREY_BTN,
         onClick: () => store.run((s, k) => adjustPrice(s, k, unitId, def.id, dir)),
       });
-    const bw = (tw - 24) / 2;
-    buttons.push(step(-1, '−', 8 + bw / 2), step(1, '+', tw - 8 - bw / 2));
+    buttons.push(step(-1, '−', 10 + (bw + 14) / 2), step(1, '+', tw - 10 - (bw + 14) / 2));
   } else {
-    ui.text(node, tw / 2, 62, 'Locked', 11, 800, COLORS.muted, [0.5, 0.5], 'center');
+    ui.icon(node, 'icon-lock', tw / 2, 46, 24);
     buttons.push(
       ui.button(node, {
         x: tw / 2,
-        y: 98,
-        w: tw - 16,
-        h: 28,
+        y: 82,
+        w: tw - 20,
+        h: 26,
         label: formatShort(def.unlockCost),
         icon: 'cash',
         size: 12,
@@ -369,6 +403,132 @@ function menuTile(c: SheetCtx, tw: number, unitId: string, def: ItemDef, unit: U
     );
   }
   return { node, height: TILE_MENU, buttons };
+}
+
+/** Customer rating card: stars now, where it is heading, and the three things customers judge. */
+function ratingRow(c: SheetCtx, rw: number, unit: UnitState): ListRow {
+  const { ui, store } = c;
+  const h = 96;
+  const node = rowNode(c, rw, h);
+  const parts = reviewParts(store.catalog, unit, store.sim.service[unit.id] ?? 1);
+  const trend = parts.target - parts.rating;
+  const arrow = trend > 0.05 ? '▲' : trend < -0.05 ? '▼' : '●';
+  const arrowColor = trend > 0.05 ? '#2EBD6B' : trend < -0.05 ? '#E5484D' : '#8A94A6';
+  ui.text(node, 14, 18, 'CUSTOMER RATING', 9.5, 900, COLORS.muted);
+  ui.text(node, 14, 46, `★ ${parts.rating.toFixed(1)}`, 24, 900, '#C98516');
+  ui.text(node, 104, 46, arrow, 13, 900, arrowColor, [0, 0.5]);
+  const bars: [string, number, number][] = [
+    ['Quality', parts.quality, 0x3a55d6],
+    ['Value', parts.value, 0x2ebd6b],
+    ['Service', parts.service, 0xf2a33d],
+  ];
+  const bx = rw - 150;
+  bars.forEach(([label, v, color], i) => {
+    const y = 20 + i * 17;
+    ui.text(node, bx, y, label, 10, 800, COLORS.muted, [0, 0.5]);
+    ui.rect(node, bx + 52, y - 3.5, 86, 7, 3.5, 0xe3e8f2);
+    if (v > 0.02) ui.rect(node, bx + 52, y - 3.5, Math.max(7, 86 * v), 7, 3.5, color);
+  });
+  const hint =
+    parts.priceStatus === 'gouging' || parts.priceStatus === 'high'
+      ? 'Prices are high for this quality: ratings are falling.'
+      : parts.service < 0.75
+        ? 'Customers are being turned away: add seats or staff.'
+        : parts.priceStatus === 'cheap'
+          ? 'Great value: ratings are rising, but you earn less per sale.'
+          : 'Customers think your prices are fair.';
+  const t = ui.text(node, 14, 77, hint, 10.5, 700, COLORS.muted, [0, 0.5]);
+  t.setWordWrapWidth(rw - 28);
+  return { node, height: h, buttons: [] };
+}
+
+/** Red banner on the menu tab when some products cost more to make than they sell for. */
+function lossRow(c: SheetCtx, rw: number, count: number): ListRow {
+  const { ui } = c;
+  const h = 52;
+  const node = c.ui.scene.add.container(0, 0);
+  ui.rect(node, 0, 0, rw, h - 6, 14, 0xfdecec, 1, [2, 0xf3b4b6]);
+  ui.icon(node, 'badge-warning', 24, (h - 6) / 2, 26);
+  ui.text(node, 46, 14, `${count} product${count > 1 ? 's' : ''} selling at a loss`, 12.5, 900, '#B53438', [0, 0.5]);
+  const t = ui.text(
+    node,
+    46,
+    31,
+    'Ingredients got dearer: raise the red prices, or wait for the market.',
+    10,
+    700,
+    '#8A4A4C',
+    [0, 0.5],
+  );
+  t.setWordWrapWidth(rw - 60);
+  return { node, height: h, buttons: [] };
+}
+
+/** Ingredients this shop actually uses, the costliest first. */
+function usedIngredients(catalog: Catalog, unit: UnitState): string[] {
+  const weight = new Map<string, number>();
+  for (const item of itemsOf(catalog, unit)) {
+    if (!unit.items[item.id]?.unlocked) continue;
+    for (const [id, share] of Object.entries(mixOf(catalog, unit, item))) {
+      weight.set(id, (weight.get(id) ?? 0) + share * item.price);
+    }
+  }
+  return [...weight.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+}
+
+function supplyHeader(c: SheetCtx, rw: number, unit: UnitState): ListRow {
+  const { ui, store } = c;
+  const h = 62;
+  const node = rowNode(c, rw, h);
+  const period = TICKS_PER_DAY * store.catalog.balance.marketDays;
+  const days = Math.max(1, Math.ceil((period - (store.state.tick % period)) / TICKS_PER_DAY));
+  const level = shopCostLevel(store.catalog, marketOf(store.state, store.catalog), unit);
+  const pct = Math.round((level - 1) * 100);
+  const color = pct > 2 ? '#E5484D' : pct < -2 ? '#2EBD6B' : '#5E6A88';
+  ui.text(node, 14, 17, 'Ingredient prices change every week', 12.5, 900, COLORS.inkCss, [0, 0.5]);
+  ui.text(node, 14, 38, `Next update in ${days} day${days > 1 ? 's' : ''}`, 10.5, 700, COLORS.muted, [0, 0.5]);
+  ui.text(
+    node,
+    rw - 14,
+    38,
+    pct === 0 ? 'Costs normal' : `Your costs ${pct > 0 ? '+' : ''}${pct}%`,
+    11.5,
+    900,
+    color,
+    [1, 0.5],
+    'right',
+  );
+  return { node, height: h, buttons: [] };
+}
+
+function ingredientTile(c: SheetCtx, tw: number, id: string): ListRow {
+  const { ui, store } = c;
+  const node = tileNode(c, tw, TILE_SUPPLY);
+  const ing = store.catalog.ingredients.find((i) => i.id === id);
+  const market = marketOf(store.state, store.catalog);
+  if (!ing) return { node, height: TILE_SUPPLY, buttons: [] };
+  const level = market.mult[id] ?? 1;
+  const change = level / (market.prev[id] ?? level) - 1;
+  const name = ui.text(node, 10, 14, ing.name, 11.5, 800, COLORS.inkCss, [0, 0.5]);
+  if (name.width > tw - 18) name.setScale((tw - 18) / name.width);
+  ui.text(node, tw / 2, 42, formatPrice(ing.base * level), 19, 900, COLORS.inkCss, [0.5, 0.5], 'center');
+  ui.text(node, tw / 2, 60, `per ${ing.unit}`, 10, 700, COLORS.muted, [0.5, 0.5], 'center');
+  const up = change > 0.005;
+  const down = change < -0.005;
+  const chipColor = up ? 0xfdecec : down ? 0xe3f6ea : 0xeef1f7;
+  ui.rect(node, tw / 2 - 30, 71, 60, 18, 9, chipColor);
+  ui.text(
+    node,
+    tw / 2,
+    80,
+    up || down ? `${up ? '▲' : '▼'} ${Math.abs(Math.round(change * 100))}%` : '● steady',
+    10.5,
+    900,
+    up ? '#E5484D' : down ? '#2EBD6B' : '#8A94A6',
+    [0.5, 0.5],
+    'center',
+  );
+  return { node, height: TILE_SUPPLY, buttons: [] };
 }
 
 function upgradeTile(c: SheetCtx, tw: number, unit: UnitState, def: UpgradeDef, ctx: ShopCtx | undefined): ListRow {
@@ -525,6 +685,7 @@ function leasedBody(c: SheetCtx, unit: UnitState, cat: CategoryDef | undefined):
     900,
     COLORS.inkCss,
   );
+  ui.text(card, W - PAD - 16, y + 24, `★ ${tenantRating(unit.seed).toFixed(1)}`, 14, 900, '#C98516', [1, 0.5], 'right');
   ui.text(card, PAD + 16, y + 52, 'Rent you receive each month', 12.5, 700, COLORS.muted);
   ui.text(card, W - PAD - 16, y + 52, `+${formatShort(lease?.rent ?? 0)}`, 15, 900, COLORS.green, [1, 0.5], 'right');
   ui.text(card, PAD + 16, y + 80, 'Advance deposit (already paid to you)', 12.5, 700, COLORS.muted);
