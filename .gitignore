@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-yt/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Capacitor native projects are generated; decide later whether to commit them
+android/
+ios/
+# local Claude Code settings may contain permissions/secrets
+.claude/settings.local.json
+.env
+.env.*

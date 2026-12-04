@@ -1,0 +1,107 @@
+[
+  {
+    "id": "biryani",
+    "name": "Biryani House",
+    "color": "#D9822B",
+    "ticketMult": 1.1,
+    "appeal": 1.1,
+    "items": [
+      { "id": "chickenbiryani", "name": "Chicken Biryani", "price": 14, "unlockCost": 0 },
+      { "id": "muttonbiryani", "name": "Mutton Biryani", "price": 18, "unlockCost": 0 },
+      { "id": "vegbiryani", "name": "Veg Biryani", "price": 10, "unlockCost": 0 },
+      { "id": "raita", "name": "Raita", "price": 3, "unlockCost": 0 },
+      { "id": "kebab", "name": "Seekh Kebab", "price": 9, "unlockCost": 3000 },
+      { "id": "gulabjamun", "name": "Gulab Jamun", "price": 5, "unlockCost": 6000 }
+    ]
+  },
+  {
+    "id": "friedchicken",
+    "name": "Fried Chicken",
+    "color": "#E4572E",
+    "ticketMult": 0.85,
+    "appeal": 1.2,
+    "items": [
+      { "id": "wings", "name": "Crispy Wings", "price": 9, "unlockCost": 0 },
+      { "id": "bucket", "name": "Chicken Bucket", "price": 22, "unlockCost": 0 },
+      { "id": "chickburger", "name": "Chicken Burger", "price": 8, "unlockCost": 0 },
+      { "id": "fries", "name": "Fries", "price": 4, "unlockCost": 0 },
+      { "id": "tenders", "name": "Spicy Tenders", "price": 12, "unlockCost": 3000 },
+      { "id": "cola", "name": "Cola", "price": 3, "unlockCost": 0 }
+    ]
+  },
+  {
+    "id": "pizza",
+    "name": "Pizzeria",
+    "color": "#D64545",
+    "ticketMult": 1.0,
+    "appeal": 1.1,
+    "items": [
+      { "id": "margherita", "name": "Margherita", "price": 12, "unlockCost": 0 },
+      { "id": "pepperoni", "name": "Pepperoni", "price": 15, "unlockCost": 0 },
+      { "id": "veggie", "name": "Veggie Supreme", "price": 14, "unlockCost": 0 },
+      { "id": "garlicbread", "name": "Garlic Bread", "price": 5, "unlockCost": 0 },
+      { "id": "pasta", "name": "Pasta", "price": 13, "unlockCost": 3000 },
+      { "id": "tiramisu", "name": "Tiramisu", "price": 7, "unlockCost": 6000 }
+    ]
+  },
+  {
+    "id": "burger",
+    "name": "Burger Joint",
+    "color": "#F2A93B",
+    "ticketMult": 0.85,
+    "appeal": 1.15,
+    "items": [
+      { "id": "classic", "name": "Classic Burger", "price": 9, "unlockCost": 0 },
+      { "id": "cheese", "name": "Cheese Burger", "price": 10, "unlockCost": 0 },
+      { "id": "double", "name": "Double Patty", "price": 14, "unlockCost": 0 },
+      { "id": "burgerfries", "name": "Fries", "price": 4, "unlockCost": 0 },
+      { "id": "shake", "name": "Milkshake", "price": 6, "unlockCost": 3000 },
+      { "id": "rings", "name": "Onion Rings", "price": 5, "unlockCost": 3000 }
+    ]
+  },
+  {
+    "id": "noodles",
+    "name": "Noodle Bar",
+    "color": "#C23B3B",
+    "ticketMult": 0.95,
+    "appeal": 1.0,
+    "items": [
+      { "id": "chowmein", "name": "Chow Mein", "price": 9, "unlockCost": 0 },
+      { "id": "ramen", "name": "Ramen", "price": 12, "unlockCost": 0 },
+      { "id": "friedrice", "name": "Fried Rice", "price": 8, "unlockCost": 0 },
+      { "id": "dumplings", "name": "Dumplings", "price": 7, "unlockCost": 0 },
+      { "id": "springrolls", "name": "Spring Rolls", "price": 5, "unlockCost": 3000 },
+      { "id": "manchurian", "name": "Manchurian", "price": 10, "unlockCost": 6000 }
+    ]
+  },
+  {
+    "id": "dosa",
+    "name": "South Indian",
+    "color": "#6BA43A",
+    "ticketMult": 0.8,
+    "appeal": 1.0,
+    "items": [
+      { "id": "masaladosa", "name": "Masala Dosa", "price": 6, "unlockCost": 0 },
+      { "id": "idli", "name": "Idli Sambar", "price": 5, "unlockCost": 0 },
+      { "id": "vada", "name": "Medu Vada", "price": 4, "unlockCost": 0 },
+      { "id": "filtercoffee", "name": "Filter Coffee", "price": 2, "unlockCost": 0 },
+      { "id": "thali", "name": "Full Thali", "price": 12, "unlockCost": 3000 },
+      { "id": "uttapam", "name": "Uttapam", "price": 6, "unlockCost": 3000 }
+    ]
+  },
+  {
+    "id": "sushi",
+    "name": "Sushi Bar",
+    "color": "#2D6A9F",
+    "ticketMult": 1.5,
+    "appeal": 0.9,
+    "items": [
+      { "id": "salmonroll", "name": "Salmon Roll", "price": 14, "unlockCost": 0 },
+      { "id": "nigiri", "name": "Nigiri Set", "price": 18, "unlockCost": 0 },
+      { "id": "miso", "name": "Miso Soup", "price": 4, "unlockCost": 0 },
+      { "id": "tempura", "name": "Tempura", "price": 10, "unlockCost": 3000 },
+      { "id": "bento", "name": "Bento Box", "price": 22, "unlockCost": 6000 },
+      { "id": "matcha", "name": "Matcha Ice Cream", "price": 6, "unlockCost": 6000 }
+    ]
+  }
+]

@@ -1,0 +1,106 @@
+# 00 — Master Task List & Roadmap
+
+Status: ✅ done · 🔄 in progress · ⬜ todo
+
+## Phase 0 — Planning & documentation
+- ✅ Choose stack (TypeScript + Phaser + Vite + Capacitor)
+- ✅ Game design document → [01-game-design.md](01-game-design.md)
+- ✅ Economy & balancing model → [02-economy.md](02-economy.md)
+- ✅ Visual design principles & tokens → [03-design-principles.md](03-design-principles.md)
+- ✅ Technical architecture → [04-technical-architecture.md](04-technical-architecture.md)
+- ✅ Asset sources & pipeline → [05-assets.md](05-assets.md)
+- ✅ YouTube Playables feasibility → [06-youtube-playables.md](06-youtube-playables.md)
+- ✅ Project Claude agents (`.claude/agents/`) + `CLAUDE.md`
+- ⬜ Review docs, decide final game name, currency symbol (₹ / $ / coins)
+
+## Phase 1 — Visual prototype (paper → screen)
+- ✅ Mock-up of floor 1 map at phone size → `mockups/floor1.html` (source: `floor1.src.html`; rebuild with `python tools/inline_mockup.py`)
+- ✅ 10 core SVG props in `assets-src/props/` (café, clothing, toys, electronics, locked unit, plant, fountain, bench, bus, key tag)
+- ✅ UI mock-up: top bar, bottom sheet, unit sheet (Lease / Own) — click a unit in the mock-up to open it
+- ✅ Style revision v2 (zones + purple labels, footer panels, blue buy buttons, new coin/gem/bus/plant, nav icons) — see design-principles §2b
+- ✅ Animation analysis of reference recording → [07-animation-spec.md](07-animation-spec.md)
+- ✅ Animated the mock-up: walking shoppers with service rings, income pops, coin burst to counter, spend coins, upgrade chevrons, card flash, press ripple, bonus signpost, tabs/nav, Lease/Build actions (verified in the browser pane: layout, upgrade tap, no console errors)
+- ✅ Layout fix: map drawn at 86 % with clear spacing, bus on its own road above the footer, footer panels stacked (no overlap), queue posts removed, row 2 shifted so the entrance glass is clear
+- ✅ Visually verified v2 mock-up in the browser pane
+- ✅ Remaining props drawn (generator: `tools/gen_props.py`): restaurant, supermarket, gym, cinema, hotel units; escalator, restroom, info desk, ATM, kids area, bench; 4 shopper tokens + 5 staff tokens. Gallery: `mockups/props-gallery.html` (rebuild: `python tools/inline_mockup.py props-gallery`)
+- ⬜ Optional art still to come: parking/car sprites, restroom/ATM variants, rooftop/hotel upper-floor art, app icon + splash
+- ⬜ Review the look with the owner and lock the style before Phase 2
+
+## Phase 2 — Project setup ✅
+- ✅ `git init` (branch `main`, nothing committed yet), Vite 8 + TypeScript 5.9 + Phaser 4.2.1, ESLint 10 (core-purity rules), Prettier, Vitest 5
+- ✅ Folder layout per architecture doc (`src/core`, `src/data`, `src/game`, `src/platform`, `tests`)
+- ✅ Core: seeded Rng, fixed-tick Simulation (found and fixed a float-rounding bug via test), versioned save + parser, number formatting, state from data — 13 tests
+- ✅ Data-driven: `mall-floor1.json` (layout, waypoint graph), `categories.json`, `balance.json`
+- ✅ Scenes: Boot → Preload (font + all SVGs, progress bar) → Mall (map) + UI (HUD, footer, nav; placeholder panels)
+- ✅ Camera: drag pan, wheel + pinch zoom, clamped to map, tap detection (tap a unit → toast); devicePixelRatio-aware (≤2×)
+- ✅ Web SaveAdapter (localStorage) + autosave every 30 s + save on tab hide
+- ✅ Verified in browser at phone size (375×812): renders, zoom/pan/tap work, no console errors; build ≈ 365 KB gzip JS
+- ⬜ Not yet: commit (waiting for owner), Capacitor, Playables adapters, real-device test (Phase 6)
+- ⬜ Known: preview pane throttles to ~1–30 fps when hidden — measure real fps on a device
+
+## Phase 2b — Big map, shop sheets, floors ✅ (owner request, Dec 2026)
+- ✅ Big scrollable map: floors are 800 px wide (14 units on floor 1, 8 each on floors 2–3); starts at a readable 1.0 zoom, drag to pan, wheel/pinch to zoom out to the whole floor
+- ✅ Tap a shop → bottom sheet with tabs **MENU** (price per item with −/+ and % of base; locked items cost to unlock), **UPGRADES** (e.g. café: Tables & Chairs, Espresso Machine, Pastry Display, Décor; each shop type has its own), **STAFF** (hire / train skill, monthly wages), plus *Close shop (40 % refund)*
+- ✅ Tap an empty unit → choose a shop type and **Lease (+advance deposit)** or **Build (cost + first hire)**; leased unit shows rent, deposit and *End lease (repay deposit)*; locked unit can be unlocked for cash
+- ✅ Floor selector (3 floors, locked floors open for cash: F2 150K, F3 600K), floor name in the HUD, per-floor overview
+- ✅ All rules are pure commands in `src/core/commands.ts` (32 tests); save format v2 with a v1→v2 migration and `reconcileState` (new content appears in old saves)
+- ✅ Data: `tools/gen_data.py` generates floors, categories (build cost, rent) and `shops.json` (menus, upgrades, staff for all 9 shop types)
+- ⬜ Not yet: the numbers do not earn income yet (sales, rent, wages, month settlement = Phase 3); Home nav buttons only show hints; shop prices don't affect demand yet
+
+## Phase 2c — Real mall look, unique shops, size scaling ✅ (owner request, Dec 2026)
+- ✅ **Every shop is unique**: when a shop is placed it gets a seed (saved) and its interior is generated from it — counter style (back / L-shaped / island), table shapes and count, chairs, machines on counters, shelf rows, racks, fitting rooms, play pits, checkout lanes, cinema seating, hotel rooms… plus floor pattern (plain / checker / stripes). Generator: `src/core/shopgen.ts` (pure, 11 tests: deterministic, ≥12 distinct layouts per 30 seeds, stays inside walls, door clear, bigger = more furniture)
+- ✅ **Big space = big rent = big capacity**: multiplier = unit area ÷ the smallest unit the shop type is designed for (café S×1, M×1.5, L×2.25, XL×4). Rent, deposit, build cost, upgrade costs and staff limits scale with it; the capacity upgrade (seats / shelves / machines / rooms) starts from the shop's generated layout and grows faster per level in bigger units (avg café seats: S 5.5 · M 12 · L 23 · XL 50)
+- ✅ **Mall look**: one hall with a thick outer wall, tiled concourse, shops flush against each other with shared walls, a door gap, a storefront sign (name + OWNED/LEASED) on the concourse side; empty units show "TO LET", locked ones are shuttered with a price; round atrium carpet under the fountain; pavement + road outside
+- ✅ **No lane lines**: removed the waypoint graph. Shoppers may walk anywhere that is not inside a shop; only each shop's door point matters (`doorPoint()` in `src/core/layout.ts`). Phase 3 will use grid pathfinding over the open floor
+- ✅ Save format v3 (v2→v3 migration adds a seed to every shop); 43 tests
+- ⬜ Next (Phase 3): sales driven by capacity, prices, staff; rent/wages/month settlement; shoppers walking freely to doors; leased tenants' shops could also get their own look/brand
+
+## Phase 3 — Core simulation ✅ (Dec 2026)
+- ✅ Money model `src/core/economy.ts`: shoppers arrive (Poisson, footfall × rating × anchors × shop count), pick a shop by appeal, owned shops sell what conversion, price demand, staff crew and capacity allow; leased shops only draw visitors and pay rent
+- ✅ Month settlement: rent in, wages + upkeep (2 % of build cost) out, ledger archived (`lastReport`); cash may go negative (soft overdraft)
+- ✅ Income/min on the HUD is the steady-state expectation (sales + rent − wages − upkeep); home panel shows payday countdown and last month's report; toast on month close
+- ✅ Grid A\* pathfinding over the open concourse (`src/core/pathfinding.ts`) and walking shoppers with income pops (`src/game/ShopperLayer.ts`, cap 40 on screen)
+- ✅ Save format v4 (ledger); 55 tests incl. settlement, staffing, capacity, price demand, determinism, path never enters a shop
+- ⬜ Still open: mall rating from queues/happiness, staff morale, offline earnings, balancing simulator CLI (`tools/sim.ts`), per-category balance pass (starting numbers only)
+
+## Phase 3b — Mall architecture, food court, cuisines ✅ (owner request, Dec 2026)
+- ✅ Floor plans follow real mall principles: double-loaded concourses (two shop rows back to back, one facing north and one south), a central cross passage, an atrium with the fountain and escalator, anchors (big L units) in the corners, small shops flanking the entrance lobby and facing it. Floors are 768 px wide; plan generator in `tools/gen_data.py`
+- ✅ Floor 3 is the **Food Court**: restaurant stalls face a shared seating hall with tables and chairs (`diningset` props, solid for pathfinding); cinema and hotel anchor the south end
+- ✅ Restaurants only open on the food-court floor (`foodCourtOnly`, `placementError()`); the food-court stalls take only restaurants and cafés (`unit.only`); cafés go anywhere. Old saves: shops that break the rules are evicted with a refund in `reconcileState`
+- ✅ Restaurants pick a **cuisine** when built or leased (2-step picker): Biryani, Fried Chicken, Pizza, Burger, Noodles, South Indian, Sushi — each has its own menu, ticket multiplier and pull on shoppers (`src/data/cuisines.json`); the shop sign and title show the cuisine
+- ✅ Fixed: opening a sheet crashed the HUD update (stale month text)
+- ⬜ Ideas: outdoor café tables in front of shops on other floors, cuisine variety bonus, restaurant interiors that depend on cuisine
+
+## Phase 3 (original checklist)
+- ⬜ GameState, fixed-tick loop, seeded RNG, time (day/month)
+- ⬜ Waypoint graph + A* + shopper movement
+- ⬜ Units: lock/unlock, lease (deposit in, rent monthly, terminate = repay), own (build, sell)
+- ⬜ Shops: revenue model, queue, capacity, COGS
+- ⬜ Staff: hire from candidates, salary, morale
+- ⬜ Month settlement + profit report
+- ⬜ Mall rating & footfall
+- ⬜ Unit tests + headless balancing simulator (`tools/sim.ts`)
+
+## Phase 4 — Playable vertical slice (Floor 1)
+- ⬜ Render map, units, shoppers, money pops
+- ⬜ Bottom sheet upgrades (Mall / Shops / Staff tabs)
+- ⬜ Unit sheet: Lease vs Own comparison card
+- ⬜ Save/load (localStorage) + offline earnings
+- ⬜ Tutorial (first 3 minutes)
+- ⬜ Playtest & balance pass #1
+
+## Phase 5 — Content
+- ⬜ All 9 categories, Floors 2–3, amenities, anchor stores, hotel
+- ⬜ Quests/milestones, gems, mall rating stars
+- ⬜ Audio (music + SFX toggles), settings, credits screen
+- ⬜ Balance pass #2
+
+## Phase 6 — Platforms
+- ⬜ Web release (itch.io / GitHub Pages)
+- ⬜ Capacitor Android: Preferences save, back button, app lifecycle, icons/splash → Play Store internal test
+- ⬜ Capacitor iOS (needs a Mac + Apple developer account) → TestFlight
+- ⬜ Playables build: SDK adapters (save, pause, audio, gameReady), bundle-size check, no external calls → apply & certify
+
+## Phase 7 — Post-launch (optional)
+- ⬜ Events, prestige / new city, more floors
+- ⬜ Monetization decision (rewarded ads / IAP) — check each platform's rules first
