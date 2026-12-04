@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { bankOf, totalDebt } from '../../core/bank';
 import { formatShort } from '../../core/format';
 import { formatPrice } from '../../core/shop';
 import type { Ledger } from '../../core/types';
@@ -8,7 +9,7 @@ import { COLORS, FLOORS_TOP, SERVICES_KEY } from '../config';
 import type { Services } from '../config';
 import type { GameStore } from '../store';
 import { Ui } from '../ui/kit';
-import { buildFloorSheet, buildUnitSheet } from '../ui/sheets';
+import { buildBankSheet, buildFloorSheet, buildUnitSheet } from '../ui/sheets';
 import type { SheetCtx } from '../ui/sheets';
 import type { MallScene } from './MallScene';
 
@@ -31,6 +32,7 @@ export class UIScene extends Phaser.Scene {
   private toastText!: Phaser.GameObjects.Text;
   private toastTween?: Phaser.Tweens.Tween;
   private cashText?: Phaser.GameObjects.Text;
+  private bankText?: Phaser.GameObjects.Text;
   private incomeText?: Phaser.GameObjects.Text;
   private debugText?: Phaser.GameObjects.Text;
   private monthText?: Phaser.GameObjects.Text;
@@ -87,7 +89,13 @@ export class UIScene extends Phaser.Scene {
         return;
       }
       if (e.type !== 'MonthEnded') return;
-      const net = e.report.sales - e.report.cogs + e.report.rent - e.report.salaries - e.report.maintenance;
+      const net =
+        e.report.sales -
+        e.report.cogs +
+        e.report.rent -
+        e.report.salaries -
+        e.report.maintenance -
+        (e.report.bank ?? 0);
       audio.sfx('month');
       this.toast(`Month ${e.report.month} closed: ${net >= 0 ? '+' : ''}${formatShort(net)}`);
     });
@@ -110,6 +118,9 @@ export class UIScene extends Phaser.Scene {
 
     const { state } = this.store.sim;
     this.cashText?.setText(formatShort(state.cash));
+    const debt = totalDebt(bankOf(state, this.store.catalog.balance));
+    this.bankText?.setText(debt > 0 ? `Debt ${formatShort(debt)}` : 'Bank');
+    this.bankText?.setColor(debt > 0 || state.cash < 0 ? COLORS.red : COLORS.inkCss);
     this.incomeText?.setText(`${formatShort(this.store.sim.incomePerMin)}/min`);
     this.incomeText?.setColor(this.store.sim.incomePerMin < 0 ? COLORS.red : COLORS.green);
     this.monthText?.setText(
@@ -352,6 +363,18 @@ export class UIScene extends Phaser.Scene {
     name.setPosition(24, 74);
     rating.setPosition(24 + name.width + 8, 74);
     t.add([name, rating]);
+
+    // the bank (under the mall name): debt shows in red once you have borrowed
+    this.floatingPill(t, 10, 94, 112, 28);
+    ui.icon(t, 'icon-bank', 26, 108, 20);
+    this.bankText = ui.text(t, 42, 108, 'Bank', 12.5, 900, COLORS.inkCss);
+    const bank = this.add.zone(10, 94, 112, 28).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    bank.on('pointerup', () => {
+      audio.sfx('tap');
+      if (store.sheet?.type === 'bank') store.closeSheet();
+      else store.openBank();
+    });
+    t.add(bank);
   }
 
   /** Vertical floor buttons on the left of the map: highest floor on top, like a lift panel. */
@@ -396,7 +419,7 @@ export class UIScene extends Phaser.Scene {
     c.removeAll(true);
     const top = H - store.footerHeight;
     // the bottom area slides up when a different sheet opens (not on every refresh of the same one)
-    const key = store.sheet ? `${store.sheet.type}:${store.sheet.id}` : 'home';
+    const key = store.sheet ? `${store.sheet.type}:${'id' in store.sheet ? store.sheet.id : ''}` : 'home';
     if (this.footerKey && key !== this.footerKey) {
       this.tweens.killTweensOf(c);
       c.setY(40).setAlpha(0.3);
@@ -408,6 +431,7 @@ export class UIScene extends Phaser.Scene {
     const sheet = store.sheet;
     if (sheet?.type === 'unit') buildUnitSheet(ctx, sheet.id);
     else if (sheet?.type === 'floor') buildFloorSheet(ctx, sheet.id);
+    else if (sheet?.type === 'bank') buildBankSheet(ctx);
     else this.buildHome(ctx);
 
     this.toastBox.setPosition(W / 2, top - 28);
@@ -456,6 +480,6 @@ export class UIScene extends Phaser.Scene {
 function reportLine(last: Ledger | null, now: Ledger): string {
   if (!last)
     return `Sales so far this month: ${formatShort(now.sales - now.cogs)} profit. Rent and wages settle on payday.`;
-  const net = last.sales - last.cogs + last.rent - last.salaries - last.maintenance;
-  return `Last month (${last.month}): sales ${formatShort(last.sales - last.cogs)} · rent ${formatShort(last.rent)} · wages -${formatShort(last.salaries)} · upkeep -${formatShort(last.maintenance)} · net ${net >= 0 ? '+' : ''}${formatShort(net)}`;
+  const net = last.sales - last.cogs + last.rent - last.salaries - last.maintenance - (last.bank ?? 0);
+  return `Last month (${last.month}): sales ${formatShort(last.sales - last.cogs)} · rent ${formatShort(last.rent)} · wages -${formatShort(last.salaries)} · upkeep -${formatShort(last.maintenance)}${last.bank ? ` · bank -${formatShort(last.bank)}` : ''} · net ${net >= 0 ? '+' : ''}${formatShort(net)}`;
 }

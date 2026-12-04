@@ -10,13 +10,17 @@ import {
   openShop,
   openShopCost,
   renameShop,
+  repayLoan,
+  takeLoan,
   shuffleName,
   unlockFloor,
   unlockItem,
   unlockUnit,
   upgradeStaff,
 } from '../../core/commands';
+import { availableCredit, bankOf, borrowLimit, creditLabel, monthlyDue, offerFor, totalDebt } from '../../core/bank';
 import { formatShort } from '../../core/format';
+import { monthsOf, quitCost, tenantPenalty } from '../../core/leases';
 import { TICKS_PER_DAY } from '../../core/time';
 import {
   formatPrice,
@@ -42,6 +46,7 @@ import type {
   CategoryDef,
   FloorLayout,
   ItemDef,
+  Loan,
   UnitLayout,
   ShopDef,
   StaffRoleDef,
@@ -700,7 +705,8 @@ function leasedBody(c: SheetCtx, unit: UnitState, cat: CategoryDef | undefined):
   const y = top + 92;
   const card = ui.scene.add.container(0, 0);
   parent.add(card);
-  ui.rect(card, PAD, y, W - PAD * 2, 126, 16, COLORS.card, 1, [2, COLORS.cardLine]);
+  const cardH = 164;
+  ui.rect(card, PAD, y, W - PAD * 2, cardH, 16, COLORS.card, 1, [2, COLORS.cardLine]);
   ui.text(
     card,
     PAD + 16,
@@ -713,21 +719,32 @@ function leasedBody(c: SheetCtx, unit: UnitState, cat: CategoryDef | undefined):
   ui.text(card, W - PAD - 16, y + 24, `★ ${tenantRating(unit.seed).toFixed(1)}`, 14, 900, '#C98516', [1, 0.5], 'right');
   ui.text(card, PAD + 16, y + 52, 'Rent you receive each month', 12.5, 700, COLORS.muted);
   ui.text(card, W - PAD - 16, y + 52, `+${formatShort(lease?.rent ?? 0)}`, 15, 900, COLORS.green, [1, 0.5], 'right');
-  ui.text(card, PAD + 16, y + 80, 'Advance deposit (already paid to you)', 12.5, 700, COLORS.muted);
-  ui.text(card, W - PAD - 16, y + 80, formatShort(lease?.deposit ?? 0), 15, 900, COLORS.inkCss, [1, 0.5], 'right');
-  ui.text(card, PAD + 16, y + 106, 'Ending the lease early means repaying the deposit.', 11.5, 700, COLORS.muted);
+  ui.text(card, PAD + 16, y + 78, 'Advance deposit (3 months, held by you)', 12.5, 700, COLORS.muted);
+  ui.text(card, W - PAD - 16, y + 78, formatShort(lease?.deposit ?? 0), 15, 900, COLORS.inkCss, [1, 0.5], 'right');
+  const { months, left } = lease ? monthsOf(lease) : { months: 0, left: 0 };
+  ui.text(card, PAD + 16, y + 104, 'Agreement', 12.5, 700, COLORS.muted);
+  ui.text(card, W - PAD - 16, y + 104, `${months} months · ${left} left`, 15, 900, COLORS.inkCss, [1, 0.5], 'right');
+  const barW = W - PAD * 2 - 32;
+  ui.rect(card, PAD + 16, y + 120, barW, 7, 3.5, 0xe3e8f3);
+  if (months > 0) ui.rect(card, PAD + 16, y + 120, Math.max(7, (barW * (months - left)) / months), 7, 3.5, 0x3d7bf0);
+  const penalty = lease ? tenantPenalty(store.catalog.balance, lease) : 0;
+  const note =
+    lease?.notice !== undefined
+      ? `Tenant is leaving in ${lease.notice} month${lease.notice === 1 ? '' : 's'} (you keep ${formatShort(penalty)} of the deposit).`
+      : 'End it early: repay the deposit and lose 1 month of rent.';
+  ui.text(card, PAD + 16, y + 146, note, 11, 700, lease?.notice !== undefined ? '#C98516' : COLORS.muted);
 
-  const deposit = lease?.deposit ?? 0;
+  const cost = lease ? quitCost(store.catalog.balance, lease) : 0;
   ui.button(parent, {
     x: W / 2,
-    y: y + 126 + 36,
+    y: y + cardH + 34,
     w: W - PAD * 2,
     h: 46,
-    label: `End lease · repay ${formatShort(deposit)}`,
+    label: `End lease · pay ${formatShort(cost)}`,
     size: 14.5,
     fill: 0xe5484d,
     shadow: 0xb53438,
-    dim: store.state.cash < deposit,
+    dim: store.state.cash < cost,
     onClick: () => store.run((s, k) => endLease(s, k, unit.id)),
   });
 }
@@ -773,12 +790,21 @@ function emptyBody(c: SheetCtx, unitId: string, layout: UnitLayout, floor: Floor
     leaseNode,
     16,
     46,
-    `Rent ${formatShort(terms.rent)}/mo · deposit ${formatShort(terms.deposit)} paid to you now`,
+    `Rent ${formatShort(terms.rent)}/mo · deposit ${formatShort(terms.deposit)} (3 months) to you now`,
     11.5,
     800,
     COLORS.green,
   );
-  ui.text(leaseNode, 16, 64, 'A tenant moves in and sells whatever they like.', 11, 700, COLORS.muted);
+  const termOptions = store.catalog.balance.leaseTermOptions;
+  ui.text(
+    leaseNode,
+    16,
+    64,
+    `Agreement ${Math.min(...termOptions)}–${Math.max(...termOptions)} months · quitting early costs 1 month's rent`,
+    10.5,
+    700,
+    COLORS.muted,
+  );
   const leaseBtn = ui.button(leaseNode, {
     x: rw / 2,
     y: 94,
@@ -948,4 +974,181 @@ export function buildFloorSheet(c: SheetCtx, floorId: string): void {
       if (r.ok) store.selectFloor(floorId);
     },
   });
+}
+
+// ------------------------------------------------------------------ bank sheet
+
+const TILE_LOAN = 128;
+
+export function buildBankSheet(c: SheetCtx): void {
+  const { store } = c;
+  const b = store.catalog.balance;
+  const state = store.state;
+  const bank = bankOf(state, b);
+  const debt = totalDebt(bank);
+  sheetBackground(c);
+
+  const listTop = c.top + 72;
+  const listBottom = c.H - 12;
+  const list = newList(c, 'bank', listTop, listBottom);
+  const rw = c.W - PAD * 2;
+  let y = 0;
+  const add = (row: ListRow): void => {
+    list.addRow(row, y);
+    y += row.height;
+  };
+
+  const room = availableCredit(state, store.catalog);
+  const canBorrow = room >= b.bankMinLoan && bank.loans.length < b.bankMaxLoans;
+  const amount = Math.min(Math.max(store.bankAmount, b.bankMinLoan), Math.max(room, b.bankMinLoan));
+
+  add(bankSummary(c, rw, room, debt, monthlyDue(state.bank)));
+  add(amountRow(c, rw, amount, room, canBorrow));
+
+  // one tile per loan length
+  const gap = 8;
+  const tw = (rw - gap * 2) / 3;
+  b.bankTermOptions.forEach((term, i) => {
+    list.addRow(loanTile(c, tw, amount, term, canBorrow && amount <= room), y, i * (tw + gap));
+  });
+  y += TILE_LOAN;
+
+  if (bank.loans.length > 0) {
+    const head = c.ui.scene.add.container(0, 0);
+    c.ui.text(head, 4, 14, 'YOUR LOANS', 11.5, 900, COLORS.muted);
+    add({ node: head, height: 30, buttons: [] });
+    for (const loan of bank.loans) add(loanRow(c, rw, loan));
+  }
+  const note = c.ui.scene.add.container(0, 0);
+  const text = c.ui.text(
+    note,
+    4,
+    6,
+    'Payments come out of your cash every payday. A missed payment adds a late fee and hurts your credit; negative cash pays overdraft interest.',
+    10.5,
+    700,
+    COLORS.muted,
+    [0, 0],
+  );
+  text.setWordWrapWidth(rw - 8);
+  add({ node: note, height: 56, buttons: [] });
+
+  list.finish();
+  covers(c, listTop, listBottom);
+  header(
+    c,
+    'Bank',
+    `Credit ${creditLabel(bank.credit)} (${Math.round(bank.credit)}) · limit ${formatShort(borrowLimit(state, store.catalog))}`,
+    {
+      text: debt > 0 ? `DEBT ${formatShort(debt)}` : 'NO DEBT',
+      fill: debt > 0 ? 0xfdecec : 0xdff5e8,
+      color: debt > 0 ? '#B53438' : '#17803D',
+    },
+  );
+}
+
+function bankSummary(c: SheetCtx, rw: number, room: number, debt: number, due: number): ListRow {
+  const h = 84;
+  const node = rowNode(c, rw, h);
+  const cols: [string, string, string][] = [
+    ['Can borrow', formatShort(room), COLORS.green],
+    ['You owe', formatShort(debt), debt > 0 ? COLORS.red : COLORS.inkCss],
+    ['Pay each month', formatShort(due), COLORS.inkCss],
+  ];
+  const cw = rw / 3;
+  cols.forEach(([label, value, color], i) => {
+    c.ui.text(node, cw * i + cw / 2, 26, value, 19, 900, color, [0.5, 0.5], 'center');
+    c.ui.text(node, cw * i + cw / 2, 52, label, 11, 800, COLORS.muted, [0.5, 0.5], 'center');
+  });
+  return { node, height: h, buttons: [] };
+}
+
+/** How much to borrow: − and + change it in steps. */
+function amountRow(c: SheetCtx, rw: number, amount: number, room: number, canBorrow: boolean): ListRow {
+  const { ui, store } = c;
+  const h = 74;
+  const node = rowNode(c, rw, h);
+  const step = Math.max(1000, Math.round(room / 10 / 1000) * 1000);
+  ui.text(node, rw / 2, 14, 'Borrow', 11.5, 800, COLORS.muted, [0.5, 0.5], 'center');
+  ui.text(node, rw / 2, 40, formatShort(amount), 24, 900, COLORS.inkCss, [0.5, 0.5], 'center');
+  const set = (v: number): void =>
+    store.setBankAmount(
+      Math.min(Math.max(v, store.catalog.balance.bankMinLoan), Math.max(room, store.catalog.balance.bankMinLoan)),
+    );
+  const minus = ui.button(node, {
+    x: 42,
+    y: 38,
+    w: 52,
+    h: 38,
+    label: '−',
+    size: 20,
+    ...GREY_BTN,
+    dim: !canBorrow,
+    onClick: () => set(amount - step),
+  });
+  const plus = ui.button(node, {
+    x: rw - 42,
+    y: 38,
+    w: 52,
+    h: 38,
+    label: '+',
+    size: 20,
+    ...GREY_BTN,
+    dim: !canBorrow,
+    onClick: () => set(amount + step),
+  });
+  return { node, height: h, buttons: [minus, plus] };
+}
+
+/** One loan length: the monthly payment, the total cost, and a Borrow button. */
+function loanTile(c: SheetCtx, tw: number, amount: number, term: number, enabled: boolean): ListRow {
+  const { ui, store } = c;
+  const node = rowNode(c, tw, TILE_LOAN);
+  const offer = offerFor(store.catalog.balance, bankOf(store.state, store.catalog.balance).credit, amount, term);
+  ui.text(node, tw / 2, 18, `${term} months`, 13, 900, COLORS.inkCss, [0.5, 0.5], 'center');
+  ui.text(node, tw / 2, 42, `${formatShort(offer.payment)}/mo`, 15, 900, COLORS.green, [0.5, 0.5], 'center');
+  ui.text(node, tw / 2, 62, `${(offer.rate * 100).toFixed(1)}% a month`, 10.5, 700, COLORS.muted, [0.5, 0.5], 'center');
+  ui.text(node, tw / 2, 77, `costs ${formatShort(offer.cost)} extra`, 10.5, 700, COLORS.muted, [0.5, 0.5], 'center');
+  const button = ui.button(node, {
+    x: tw / 2,
+    y: 100,
+    w: tw - 16,
+    h: 30,
+    label: 'Borrow',
+    size: 13,
+    radius: 10,
+    ...GOLD_BTN,
+    dim: !enabled,
+    onClick: () => store.run((s, k) => takeLoan(s, k, amount, term)),
+  });
+  return { node, height: TILE_LOAN, buttons: [button] };
+}
+
+function loanRow(c: SheetCtx, rw: number, loan: Loan): ListRow {
+  const { ui, store } = c;
+  const h = 88;
+  const node = rowNode(c, rw, h);
+  ui.text(node, 14, 20, `Loan of ${formatShort(loan.principal)} · ${loan.term} months`, 13, 900, COLORS.inkCss);
+  ui.text(
+    node,
+    14,
+    42,
+    `Owe ${formatShort(loan.balance)} · pays ${formatShort(loan.payment)}/mo · ${loan.left} left`,
+    11.5,
+    700,
+    COLORS.muted,
+  );
+  if (loan.late) ui.text(node, 14, 60, `${loan.late} late payment${loan.late > 1 ? 's' : ''}`, 11, 800, COLORS.red);
+  const button = ui.button(node, {
+    x: rw - 62,
+    y: 56,
+    w: 104,
+    h: 32,
+    label: `Pay off ${formatShort(loan.balance)}`,
+    size: 12,
+    radius: 10,
+    dim: store.state.cash < loan.balance,
+    onClick: () => store.run((s, k) => repayLoan(s, k, loan.id)),
+  });
+  return { node, height: h, buttons: [button] };
 }

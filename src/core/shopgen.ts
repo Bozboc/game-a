@@ -420,6 +420,166 @@ function hotel(g: Gen): void {
   g.cornerPlants(2);
 }
 
+// ---- more mall shops: each reuses the same furniture pieces in its own arrangement
+
+/** Wall shelves along the back, as many segments as the width allows. */
+function wallShelves(g: Gen, perSeg: number, y = 8, h = 16): void {
+  const { rng, W } = g;
+  const n = rng.int(2, Math.max(2, Math.floor(W / 56)));
+  const seg = (W - 24) / n;
+  for (let i = 0; i < n; i++)
+    g.add('shelf', 12 + i * seg + 2, y, seg - 4, h, { cap: Math.max(2, Math.round(seg / perSeg)) });
+}
+
+function icecream(g: Gen): void {
+  const { rng, W } = g;
+  const len = Math.round(rng.range(0.5, 0.9) * (W - 24));
+  const x = rng.pick([12, W - 12 - len, Math.round((W - len) / 2)]);
+  const desk = g.deskWithStaff(x, 22, len, 16);
+  g.add('fridge', desk.x, desk.y + desk.h, len, 14); // the freezer display the scoops come from
+  g.machinesOn(desk, 1);
+  diningRoom(g, { tableD: rng.pick([18, 20]), chairs: 2, round: true, gap: [0, 8] });
+  g.cornerPlants(2);
+}
+
+function bakery(g: Gen): void {
+  const { rng, W, H } = g;
+  const len = Math.round(rng.range(0.5, 0.8) * (W - 24));
+  const x = rng.pick([12, W - 12 - len]);
+  const desk = g.deskWithStaff(x, 22, len, 16);
+  g.machinesOn(desk, 1);
+  g.add('fridge', desk.x, desk.y + desk.h, len, 12); // pastry display
+  const side = x === 12 ? W - 12 - 14 : 12;
+  g.add('shelf', side, 30, 14, Math.round(H * 0.4), { cap: 6 }); // bread shelf on the other wall
+  diningRoom(g, { tableD: 20, chairs: 2, round: rng.chance(0.5), gap: [0, 8] });
+  g.cornerPlants(1);
+}
+
+function shoes(g: Gen): void {
+  const { rng, W, H } = g;
+  wallShelves(g, 6, 8, 14);
+  for (let y = 44; y < H - 70; y += 32) {
+    const len = Math.round(rng.range(0.3, 0.55) * (W - 24));
+    g.add('rack', rng.pick([12, W - 12 - len]), y, len, 8, { cap: Math.round(len / 4) });
+  }
+  for (let i = 0, n = rng.int(1, 2); i < n; i++) g.add('sofa', W / 2 - 28, H * 0.5 + i * 26, 56, 18, { solid: true });
+  g.deskWithStaff(rng.chance(0.5) ? 12 : W - 12 - 38, H - 12 - 18, 38, 18);
+  g.cornerPlants(1);
+}
+
+function jewelry(g: Gen): void {
+  const { rng, W, H } = g;
+  const len = Math.round(rng.range(0.5, 0.9) * (W - 24));
+  g.deskWithStaff(Math.round((W - len) / 2), 22, len, 18);
+  itemGrid(g, 'counter', 14, 58, W - 14, H - 50, 34, 16, 16, 3); // glass display cases
+  g.add('plant', 8, H - 26, 16, 16);
+  g.cornerPlants(1);
+}
+
+function cosmetics(g: Gen): void {
+  const { rng, W, H } = g;
+  wallShelves(g, 6, 8, 14);
+  itemGrid(g, 'counter', 16, 46, W - 16, H - 62, 30, 14, 14, 3); // tester islands
+  g.deskWithStaff(rng.chance(0.5) ? 12 : W - 12 - 38, H - 12 - 18, 38, 18);
+  g.cornerPlants(2);
+}
+
+function books(g: Gen): void {
+  const { rng, W, H } = g;
+  for (let x = 14; x + 14 <= W - 14; x += 34)
+    g.add('shelf', x, 10, 14, Math.round(H * rng.range(0.5, 0.62)), { cap: 8 });
+  g.add('table', W / 2 - 14, H * 0.66, 28, 18, { cap: 0 }); // reading table
+  g.add('sofa', 12, H * 0.68, 44, 18);
+  g.deskWithStaff(W - 12 - 38, H - 12 - 18, 38, 18);
+  g.cornerPlants(1);
+}
+
+function pharmacy(g: Gen): void {
+  const { rng, W, H } = g;
+  g.deskWithStaff(12, 24, Math.round((W - 24) * rng.range(0.6, 0.9)), 18); // dispensing counter
+  g.add('fridge', W - 26, 24, 14, 18); // cold-chain fridge beside it
+  for (let y = 56; y + 12 <= H - 36; y += 22) {
+    const len = Math.round(rng.range(0.4, 0.75) * (W - 24));
+    g.add('shelf', rng.pick([14, W - 14 - len]), y, len, 12, { cap: Math.max(2, Math.round(len / 7)) });
+  }
+  g.cornerPlants(1);
+}
+
+function optical(g: Gen): void {
+  const { W, H } = g;
+  for (let y = 8, n = 0; n < 2; y += 24, n++) {
+    const len = W - 24;
+    g.add('rack', 12, y, len, 8, { cap: Math.round(len / 4) }); // frame walls
+  }
+  itemGrid(g, 'counter', 16, 56, W - 16, H - 70, 36, 16, 14, 4);
+  g.add('machine', W - 40, H * 0.55, 24, 20); // eye-test machine
+  g.add('seat', W - 36, H * 0.55 + 24, 16, 14);
+  g.deskWithStaff(12, H - 12 - 18, 40, 18);
+  g.cornerPlants(1);
+}
+
+function mobile(g: Gen): void {
+  const { rng, W, H } = g;
+  g.add('screen', 12, 8, W - 24, 12);
+  for (let y = 30; y < H * 0.55; y += 28) g.add('rack', 12, y, 8, 20, { cap: 4 }); // accessory wall
+  for (let y = 30; y < H * 0.55; y += 28) g.add('rack', W - 20, y, 8, 20, { cap: 4 });
+  itemGrid(g, 'counter', 30, 44, W - 30, H - 60, 34, 16, 14, 3);
+  g.deskWithStaff(rng.chance(0.5) ? 12 : W - 12 - 44, H - 12 - 18, 44, 18);
+  g.add('machine', W / 2 - 10, H - 40, 20, 14); // repair bench
+  g.cornerPlants(1);
+}
+
+function sports(g: Gen): void {
+  const { rng, W, H } = g;
+  const nFit = rng.int(2, Math.max(2, Math.min(4, Math.floor(W / 64))));
+  for (let i = 0; i < nFit; i++) g.add('fitting', 10 + i * 27, 8, 24, 30);
+  g.deskWithStaff(rng.chance(0.5) ? 12 : W - 12 - 38, H - 12 - 18, 38, 18);
+  for (let y = 56; y < H - 62; y += rng.range(26, 34)) {
+    const len = Math.round(rng.range(0.35, 0.7) * (W - 24));
+    g.add('rack', rng.pick([12, W - 12 - len, Math.round((W - len) / 2)]), y, len, 8, { cap: Math.round(len / 4) });
+  }
+  g.add('shelf', W - 20, 14, 8, Math.round(H * 0.3), { cap: 6 });
+  g.add('bike', W / 2 - 9, H * 0.5, 18, 18, { round: true });
+  g.cornerPlants(1);
+}
+
+function salon(g: Gen): void {
+  const { rng, W, H } = g;
+  const n = Math.max(2, Math.floor((W - 24) / 44));
+  const gap = (W - 24 - n * 38) / Math.max(1, n - 1);
+  for (let i = 0; i < n; i++) {
+    const x = 12 + i * (38 + gap);
+    g.beginGroup();
+    if (g.add('counter', x, 10, 38, 8, { cap: 1 })) g.add('seat', x + 11, 24, 16, 14, { solid: true }); // mirror + chair
+    g.endGroup();
+  }
+  g.add('machine', 12, H * 0.5, 24, 18); // wash basin
+  g.add('machine', 40, H * 0.5, 24, 18);
+  g.add('sofa', W - 12 - 50, H * 0.5, 50, 18);
+  g.deskWithStaff(rng.chance(0.5) ? 12 : W - 12 - 44, H - 12 - 18, 44, 18);
+  g.cornerPlants(2);
+}
+
+function homedecor(g: Gen): void {
+  const { rng, W, H } = g;
+  wallShelves(g, 6, 8, 16);
+  g.add('sofa', 14, H * 0.42, 58, 20);
+  g.add('table', 24, H * 0.42 + 26, 26, 14, { solid: false });
+  itemGrid(g, 'table', W / 2, 50, W - 14, H - 62, 22, 22, 14, 3);
+  g.add('rack', 12, H - 64, Math.round(W * 0.35), 8, { cap: 4 });
+  g.deskWithStaff(rng.chance(0.5) ? 12 : W - 12 - 38, H - 12 - 18, 38, 18);
+  g.cornerPlants(2);
+}
+
+function arcade(g: Gen): void {
+  const { rng, W, H } = g;
+  g.add('screen', 12, 8, W - 24, 12);
+  itemGrid(g, 'machine', 14, 32, W - 14, H - 70, 20, 24, 12, 1);
+  g.deskWithStaff(Math.round(W / 2 - 30), H - 12 - 18, 60, 18); // token + prize counter
+  g.add('bin', 12, H - 44, 24, 14);
+  g.cornerPlants(rng.int(0, 1));
+}
+
 const GENERATORS: Record<CategoryId, (g: Gen) => void> = {
   cafe,
   restaurant,
@@ -430,6 +590,19 @@ const GENERATORS: Record<CategoryId, (g: Gen) => void> = {
   gym,
   cinema,
   hotel,
+  icecream,
+  bakery,
+  shoes,
+  jewelry,
+  cosmetics,
+  books,
+  pharmacy,
+  optical,
+  mobile,
+  sports,
+  salon,
+  homedecor,
+  arcade,
 };
 
 // ----------------------------------------------------------------- facing

@@ -119,6 +119,15 @@ Status: ✅ done · 🔄 in progress · ⬜ todo
 - ✅ `balance.serviceRate` (3.5) lets each seat serve several customers per visit-time so the lower ceilings keep the economy playable
 - ⬜ Ideas: machine count (several espresso machines drawn on the counter), per-upgrade visuals beyond the capacity upgrade
 
+## Phase 3j — More shop types, rental agreements, full-screen Android ✅ (owner request, Dec 2026)
+- ✅ 13 new shop types picked from mall tenant-mix guides (fashion & accessories, food & beverage, health & beauty, services, entertainment): ice cream, bakery (both also allowed in food-court stalls), footwear, jewellery, cosmetics, books, pharmacy, optician, mobile shop, sportswear, salon & spa, home & décor, game arcade. Each has items, upgrades, staff, an ingredient mix, its own generated interior and icon (`tools/mall_shops.py`, `tools/gen_shop_icons.py`, `shopgen.ts`)
+- ✅ Rental agreements: 2–24 month terms, deposit 3 × rent, quitting early = deposit + 1 month of rent, tenants may cancel with 2 months' notice and forfeit 1 month (`core/leases.ts`, docs/02 §2a-bis); lease card shows the term, progress and any notice; toasts when a tenant gives notice or leaves
+- ✅ Android app hides the status bar (clock, battery) and navigation bar
+
+## Phase 3k — Bank and loans ✅ (owner request, Dec 2026)
+- ✅ Bank sheet (HUD pill under the mall name): borrow 6/12/24 months with a − / + amount, see payment, rate and extra cost per length, pay a loan off early
+- ✅ Credit score, borrowing limit from earnings, late fees, overdraft interest on negative cash; payments in the month report and income/min (docs/02 §2a-ter)
+
 ## Phase 3 (original checklist)
 - ⬜ GameState, fixed-tick loop, seeded RNG, time (day/month)
 - ⬜ Waypoint graph + A* + shopper movement

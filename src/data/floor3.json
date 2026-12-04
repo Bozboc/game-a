@@ -15,7 +15,7 @@
       "facing": "S",
       "unlockCost": 0,
       "initial": { "status": "empty", "category": null },
-      "only": ["restaurant", "cafe"]
+      "only": ["restaurant", "cafe", "icecream", "bakery"]
     },
     {
       "id": "F3-R2",
@@ -25,7 +25,7 @@
       "facing": "S",
       "unlockCost": 60000,
       "initial": { "status": "locked", "category": null },
-      "only": ["restaurant", "cafe"]
+      "only": ["restaurant", "cafe", "icecream", "bakery"]
     },
     {
       "id": "F3-R3",
@@ -35,7 +35,7 @@
       "facing": "S",
       "unlockCost": 80000,
       "initial": { "status": "locked", "category": null },
-      "only": ["restaurant", "cafe"]
+      "only": ["restaurant", "cafe", "icecream", "bakery"]
     },
     {
       "id": "F3-R4",
@@ -45,7 +45,7 @@
       "facing": "S",
       "unlockCost": 100000,
       "initial": { "status": "locked", "category": null },
-      "only": ["restaurant", "cafe"]
+      "only": ["restaurant", "cafe", "icecream", "bakery"]
     },
     {
       "id": "F3-R5",
@@ -55,7 +55,7 @@
       "facing": "N",
       "unlockCost": 70000,
       "initial": { "status": "locked", "category": null },
-      "only": ["restaurant", "cafe"]
+      "only": ["restaurant", "cafe", "icecream", "bakery"]
     },
     {
       "id": "F3-R6",
@@ -65,7 +65,7 @@
       "facing": "N",
       "unlockCost": 80000,
       "initial": { "status": "locked", "category": null },
-      "only": ["restaurant", "cafe"]
+      "only": ["restaurant", "cafe", "icecream", "bakery"]
     },
     {
       "id": "F3-R7",
@@ -75,7 +75,7 @@
       "facing": "N",
       "unlockCost": 90000,
       "initial": { "status": "locked", "category": null },
-      "only": ["restaurant", "cafe"]
+      "only": ["restaurant", "cafe", "icecream", "bakery"]
     },
     {
       "id": "F3-R8",
@@ -85,7 +85,7 @@
       "facing": "N",
       "unlockCost": 110000,
       "initial": { "status": "locked", "category": null },
-      "only": ["restaurant", "cafe"]
+      "only": ["restaurant", "cafe", "icecream", "bakery"]
     },
     {
       "id": "F3-K1",

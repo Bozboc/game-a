@@ -1,7 +1,9 @@
 import { findCategory, findCuisine, findUnit, placementError } from './catalog';
 import { Rng } from './rng';
 import { itemsOf, makeShopState, maxLevelFor, roundPrice, shopContext, staffSkillCost, upgradeCost } from './shop';
+import { borrow, repay } from './bank';
 import { leaseTerms } from './location';
+import { newLease, quitCost, vacate } from './leases';
 import { cleanName } from './names';
 import { buildCostFor, maxStaffFor, sizeMultiplier } from './sizing';
 import { randomName, randomTenant } from './tenant';
@@ -113,7 +115,7 @@ export function leaseUnit(
   r.unit.category = picked.category;
   r.unit.seed = seed;
   r.unit.name = picked.name ?? randomName(picked.category, picked.cuisine, seed);
-  r.unit.lease = { rent, deposit };
+  r.unit.lease = newLease(catalog.balance, { rent, deposit }, seed);
   return OK;
 }
 
@@ -166,24 +168,14 @@ export function openShop(
   return OK;
 }
 
-function clearUnit(unit: UnitState): void {
-  unit.status = 'empty';
-  unit.category = null;
-  unit.cuisine = undefined;
-  unit.name = undefined;
-  unit.items = {};
-  unit.upgrades = {};
-  unit.staff = {};
-  unit.lease = undefined;
-}
-
-/** End a lease early: the full advance deposit must be repaid. */
-export function endLease(state: GameState, _catalog: Catalog, unitId: string): CommandResult {
+/** End a lease early: repay the whole advance deposit and lose one more month of rent as the exit penalty. */
+export function endLease(state: GameState, catalog: Catalog, unitId: string): CommandResult {
   const unit = shopUnit(state, unitId);
   if (!unit || unit.status !== 'leased' || !unit.lease) return fail('Unit is not leased');
-  if (state.cash < unit.lease.deposit) return fail(`Need ${money(unit.lease.deposit)} to repay the deposit`);
-  state.cash -= unit.lease.deposit;
-  clearUnit(unit);
+  const cost = quitCost(catalog.balance, unit.lease);
+  if (state.cash < cost) return fail(`Need ${money(cost)} (deposit and penalty) to end the lease`);
+  state.cash -= cost;
+  vacate(unit);
   return OK;
 }
 
@@ -194,7 +186,7 @@ export function closeShop(state: GameState, catalog: Catalog, unitId: string): C
   const cat = findCategory(catalog, r.unit.category);
   const size = findUnit(catalog, unitId)?.unit.size ?? 'S';
   state.cash += Math.round((cat ? buildCostFor(cat, size) : 0) * catalog.balance.sellRefund);
-  clearUnit(r.unit);
+  vacate(r.unit);
   return OK;
 }
 
@@ -270,4 +262,16 @@ export function adjustPrice(
   if (next === item.mult) return fail(direction > 0 ? 'Highest price allowed' : 'Lowest price allowed');
   item.mult = next;
   return OK;
+}
+
+/** Borrow from the bank: the money arrives now (minus the fee) and a fixed payment is taken every payday. */
+export function takeLoan(state: GameState, catalog: Catalog, amount: number, term: number): CommandResult {
+  const problem = borrow(state, catalog, amount, term);
+  return problem ? fail(problem) : OK;
+}
+
+/** Pay a loan off early. */
+export function repayLoan(state: GameState, catalog: Catalog, loanId: number): CommandResult {
+  const problem = repay(state, catalog, loanId);
+  return problem ? fail(problem) : OK;
 }

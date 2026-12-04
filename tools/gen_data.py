@@ -502,6 +502,19 @@ F3 = floor(
 )
 
 
+# ---- more shop types (tools/mall_shops.py)
+import mall_shops as more  # noqa: E402
+
+CATEGORIES.extend(more.CATEGORIES)
+INGREDIENTS.extend(more.INGREDIENTS)
+ELASTICITY.update(more.ELASTICITY)
+CAPACITY.update(more.CAPACITY)
+for _id, _spec in more.SHOPS.items():
+    SHOPS[_id] = {k: v for k, v in _spec.items() if k != "mix"}
+    MIX[_id] = _spec["mix"]
+FOOD.extend(more.FOOD)
+
+
 def write(name, data):
     (OUT / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     print("wrote", name)

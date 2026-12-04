@@ -1018,5 +1018,949 @@
       { "id": "manager", "name": "Manager", "hireCost": 3500, "salary": 3000, "maxCount": 1, "upgradeCost": 4500 }
     ],
     "capacityUpgrade": "rooms"
+  },
+  "icecream": {
+    "items": [
+      { "id": "vanilla", "name": "Vanilla Scoop", "price": 2.5, "unlockCost": 0 },
+      { "id": "choco", "name": "Chocolate Scoop", "price": 2.5, "unlockCost": 0 },
+      { "id": "strawberry", "name": "Strawberry Scoop", "price": 2.5, "unlockCost": 0 },
+      { "id": "cone", "name": "Waffle Cone", "price": 4, "unlockCost": 0 },
+      { "id": "sundae", "name": "Sundae", "price": 6, "unlockCost": 3000 },
+      { "id": "shake", "name": "Milkshake", "price": 5, "unlockCost": 5000 }
+    ],
+    "mix": { "milk": 0.35, "sugar": 0.2, "cocoa": 0.1, "cups": 0.2, "power": 0.1, "pack": 0.05 },
+    "upgrades": [
+      {
+        "id": "tables",
+        "name": "Tables & Chairs",
+        "stat": "Seats",
+        "base": 6,
+        "step": 3,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 3000,
+        "maxLevel": 6
+      },
+      {
+        "id": "freezer",
+        "name": "Freezer Display",
+        "stat": "Flavours",
+        "base": 6,
+        "step": 2,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 4500,
+        "maxLevel": 6
+      },
+      {
+        "id": "scoop",
+        "name": "Scoop Station",
+        "stat": "Serve time",
+        "base": 2.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 4000,
+        "maxLevel": 10
+      },
+      {
+        "id": "decor",
+        "name": "Décor & Lighting",
+        "stat": "Ambience",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 4000,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      { "id": "scooper", "name": "Scooper", "hireCost": 700, "salary": 550, "maxCount": 3, "upgradeCost": 1100 },
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+    ],
+    "capacityUpgrade": "tables"
+  },
+  "bakery": {
+    "items": [
+      { "id": "bread", "name": "Fresh Bread", "price": 3, "unlockCost": 0 },
+      { "id": "croissant", "name": "Croissant", "price": 3.5, "unlockCost": 0 },
+      { "id": "muffin", "name": "Muffin", "price": 3, "unlockCost": 0 },
+      { "id": "donut", "name": "Donut", "price": 2.5, "unlockCost": 0 },
+      { "id": "cake", "name": "Cake Slice", "price": 5, "unlockCost": 3000 },
+      { "id": "cookies", "name": "Cookie Box", "price": 8, "unlockCost": 5000 }
+    ],
+    "mix": { "flour": 0.35, "sugar": 0.1, "milk": 0.15, "pastry": 0.2, "power": 0.1, "pack": 0.1 },
+    "upgrades": [
+      {
+        "id": "tables",
+        "name": "Tables & Chairs",
+        "stat": "Seats",
+        "base": 4,
+        "step": 2,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 3000,
+        "maxLevel": 6
+      },
+      {
+        "id": "display",
+        "name": "Pastry Display",
+        "stat": "Display slots",
+        "base": 6,
+        "step": 3,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 3500,
+        "maxLevel": 8
+      },
+      {
+        "id": "oven",
+        "name": "Bakery Oven",
+        "stat": "Bake time",
+        "base": 4.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 6500,
+        "maxLevel": 10
+      },
+      {
+        "id": "decor",
+        "name": "Décor & Lighting",
+        "stat": "Ambience",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 4000,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      { "id": "baker", "name": "Baker", "hireCost": 1000, "salary": 800, "maxCount": 2, "upgradeCost": 1500 },
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+    ],
+    "capacityUpgrade": "tables"
+  },
+  "shoes": {
+    "items": [
+      { "id": "trainers", "name": "Trainers", "price": 65, "unlockCost": 0 },
+      { "id": "sandals", "name": "Sandals", "price": 30, "unlockCost": 0 },
+      { "id": "formal", "name": "Formal Shoes", "price": 80, "unlockCost": 0 },
+      { "id": "boots", "name": "Boots", "price": 95, "unlockCost": 3000 },
+      { "id": "running", "name": "Running Shoes", "price": 85, "unlockCost": 5000 },
+      { "id": "heels", "name": "Heels", "price": 75, "unlockCost": 8000 }
+    ],
+    "mix": { "leather": 0.25, "plastic": 0.2, "fabric": 0.15, "labor": 0.2, "pack": 0.1, "freight": 0.1 },
+    "upgrades": [
+      {
+        "id": "racks",
+        "name": "Shoe Racks",
+        "stat": "Display capacity",
+        "base": 16,
+        "step": 8,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 4000,
+        "maxLevel": 8
+      },
+      {
+        "id": "benches",
+        "name": "Try-on Benches",
+        "stat": "Seats",
+        "base": 2,
+        "step": 1,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 3500,
+        "maxLevel": 6
+      },
+      {
+        "id": "checkout",
+        "name": "Checkout Counter",
+        "stat": "Checkout time",
+        "base": 4.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 5000,
+        "maxLevel": 10
+      },
+      {
+        "id": "window",
+        "name": "Window Display",
+        "stat": "Attraction",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 4500,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      {
+        "id": "assistant",
+        "name": "Shoe Assistant",
+        "hireCost": 800,
+        "salary": 650,
+        "maxCount": 3,
+        "upgradeCost": 1300
+      },
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+    ],
+    "capacityUpgrade": "racks"
+  },
+  "jewelry": {
+    "items": [
+      { "id": "earrings", "name": "Earrings", "price": 70, "unlockCost": 0 },
+      { "id": "ring", "name": "Silver Ring", "price": 90, "unlockCost": 0 },
+      { "id": "bracelet", "name": "Bracelet", "price": 120, "unlockCost": 0 },
+      { "id": "chain", "name": "Chain", "price": 180, "unlockCost": 3000 },
+      { "id": "watch", "name": "Watch", "price": 260, "unlockCost": 8000 },
+      { "id": "goldring", "name": "Gold Ring", "price": 420, "unlockCost": 12000 }
+    ],
+    "mix": { "gold": 0.5294, "metal": 0.1765, "labor": 0.1765, "pack": 0.0588, "freight": 0.0588 },
+    "upgrades": [
+      {
+        "id": "cases",
+        "name": "Glass Cases",
+        "stat": "Display capacity",
+        "base": 8,
+        "step": 4,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 9000,
+        "maxLevel": 8
+      },
+      {
+        "id": "security",
+        "name": "Security System",
+        "stat": "Theft loss",
+        "base": 6,
+        "step": 0.9,
+        "mode": "mul",
+        "digits": 1,
+        "unit": "%",
+        "baseCost": 12000,
+        "maxLevel": 8
+      },
+      {
+        "id": "checkout",
+        "name": "Checkout Counter",
+        "stat": "Checkout time",
+        "base": 4.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 5000,
+        "maxLevel": 10
+      },
+      {
+        "id": "lighting",
+        "name": "Showcase Lighting",
+        "stat": "Attraction",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 8000,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      {
+        "id": "adviser",
+        "name": "Jewellery Adviser",
+        "hireCost": 1800,
+        "salary": 1400,
+        "maxCount": 3,
+        "upgradeCost": 2400
+      },
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
+      { "id": "guard", "name": "Security Guard", "hireCost": 1400, "salary": 1100, "maxCount": 1, "upgradeCost": 2000 }
+    ],
+    "capacityUpgrade": "cases"
+  },
+  "cosmetics": {
+    "items": [
+      { "id": "lipstick", "name": "Lipstick", "price": 18, "unlockCost": 0 },
+      { "id": "nailpolish", "name": "Nail Polish", "price": 9, "unlockCost": 0 },
+      { "id": "haircare", "name": "Hair Care", "price": 15, "unlockCost": 0 },
+      { "id": "foundation", "name": "Foundation", "price": 28, "unlockCost": 0 },
+      { "id": "skincare", "name": "Skincare Set", "price": 42, "unlockCost": 3000 },
+      { "id": "perfume", "name": "Perfume", "price": 55, "unlockCost": 6000 }
+    ],
+    "mix": { "beauty": 0.4, "plastic": 0.1, "pack": 0.2, "labor": 0.15, "freight": 0.15 },
+    "upgrades": [
+      {
+        "id": "shelves",
+        "name": "Display Shelves",
+        "stat": "Display capacity",
+        "base": 18,
+        "step": 9,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 3800,
+        "maxLevel": 8
+      },
+      {
+        "id": "testers",
+        "name": "Tester Stations",
+        "stat": "Testers",
+        "base": 2,
+        "step": 1,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 4500,
+        "maxLevel": 6
+      },
+      {
+        "id": "checkout",
+        "name": "Checkout Counter",
+        "stat": "Checkout time",
+        "base": 4.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 5000,
+        "maxLevel": 10
+      },
+      {
+        "id": "window",
+        "name": "Window Display",
+        "stat": "Attraction",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 4500,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      { "id": "advisor", "name": "Beauty Advisor", "hireCost": 900, "salary": 700, "maxCount": 3, "upgradeCost": 1400 },
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+    ],
+    "capacityUpgrade": "shelves"
+  },
+  "books": {
+    "items": [
+      { "id": "notebook", "name": "Notebook", "price": 5, "unlockCost": 0 },
+      { "id": "comic", "name": "Comics", "price": 8, "unlockCost": 0 },
+      { "id": "kids", "name": "Children's Books", "price": 10, "unlockCost": 0 },
+      { "id": "novel", "name": "Novel", "price": 14, "unlockCost": 0 },
+      { "id": "pens", "name": "Pen Set", "price": 9, "unlockCost": 2000 },
+      { "id": "textbook", "name": "Textbook", "price": 35, "unlockCost": 4000 }
+    ],
+    "mix": { "paper": 0.45, "labor": 0.15, "pack": 0.1, "freight": 0.2, "plastic": 0.1 },
+    "upgrades": [
+      {
+        "id": "shelves",
+        "name": "Bookshelves",
+        "stat": "Shelf space",
+        "base": 30,
+        "step": 15,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 3500,
+        "maxLevel": 8
+      },
+      {
+        "id": "reading",
+        "name": "Reading Corner",
+        "stat": "Seats",
+        "base": 2,
+        "step": 2,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 4500,
+        "maxLevel": 6
+      },
+      {
+        "id": "checkout",
+        "name": "Checkout Counter",
+        "stat": "Checkout time",
+        "base": 4.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 5000,
+        "maxLevel": 10
+      },
+      {
+        "id": "window",
+        "name": "Window Display",
+        "stat": "Attraction",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 4500,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      { "id": "clerk", "name": "Bookseller", "hireCost": 800, "salary": 600, "maxCount": 3, "upgradeCost": 1200 },
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+    ],
+    "capacityUpgrade": "shelves"
+  },
+  "pharmacy": {
+    "items": [
+      { "id": "painrelief", "name": "Pain Relief", "price": 6, "unlockCost": 0 },
+      { "id": "coldflu", "name": "Cold & Flu", "price": 8, "unlockCost": 0 },
+      { "id": "firstaid", "name": "First Aid Kit", "price": 12, "unlockCost": 0 },
+      { "id": "vitamins", "name": "Vitamins", "price": 14, "unlockCost": 0 },
+      { "id": "babycare", "name": "Baby Care", "price": 16, "unlockCost": 4000 },
+      { "id": "skincare", "name": "Skin Care", "price": 20, "unlockCost": 6000 }
+    ],
+    "mix": { "pharma": 0.6, "pack": 0.1, "power": 0.05, "labor": 0.1, "freight": 0.15 },
+    "upgrades": [
+      {
+        "id": "shelves",
+        "name": "Medicine Shelves",
+        "stat": "Stock capacity",
+        "base": 24,
+        "step": 12,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 4500,
+        "maxLevel": 8
+      },
+      {
+        "id": "fridge",
+        "name": "Cold Chain Fridge",
+        "stat": "Fresh stock",
+        "base": 0,
+        "step": 10,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 7000,
+        "maxLevel": 8
+      },
+      {
+        "id": "counter",
+        "name": "Dispensing Counter",
+        "stat": "Service time",
+        "base": 5.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 6000,
+        "maxLevel": 10
+      },
+      {
+        "id": "waiting",
+        "name": "Waiting Area",
+        "stat": "Comfort",
+        "base": 0,
+        "step": 4,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 4000,
+        "maxLevel": 8
+      }
+    ],
+    "staff": [
+      {
+        "id": "pharmacist",
+        "name": "Pharmacist",
+        "hireCost": 2200,
+        "salary": 1800,
+        "maxCount": 2,
+        "upgradeCost": 3000
+      },
+      { "id": "assistant", "name": "Assistant", "hireCost": 800, "salary": 650, "maxCount": 2, "upgradeCost": 1300 }
+    ],
+    "capacityUpgrade": "shelves"
+  },
+  "optical": {
+    "items": [
+      { "id": "frames", "name": "Frames", "price": 90, "unlockCost": 0 },
+      { "id": "sunglasses", "name": "Sunglasses", "price": 75, "unlockCost": 0 },
+      { "id": "contacts", "name": "Contact Lenses", "price": 35, "unlockCost": 0 },
+      { "id": "eyetest", "name": "Eye Test", "price": 15, "unlockCost": 0 },
+      { "id": "lenses", "name": "Prescription Lenses", "price": 120, "unlockCost": 0 },
+      { "id": "premium", "name": "Premium Lenses", "price": 260, "unlockCost": 8000 }
+    ],
+    "mix": { "lenses": 0.35, "plastic": 0.15, "metal": 0.15, "labor": 0.2, "pack": 0.05, "freight": 0.1 },
+    "upgrades": [
+      {
+        "id": "displays",
+        "name": "Frame Displays",
+        "stat": "Display capacity",
+        "base": 20,
+        "step": 10,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 5000,
+        "maxLevel": 8
+      },
+      {
+        "id": "exam",
+        "name": "Exam Rooms",
+        "stat": "Exam rooms",
+        "base": 1,
+        "step": 1,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 14000,
+        "maxLevel": 4
+      },
+      {
+        "id": "lab",
+        "name": "Lens Lab",
+        "stat": "Lens time",
+        "base": 6.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 12000,
+        "maxLevel": 10
+      },
+      {
+        "id": "window",
+        "name": "Window Display",
+        "stat": "Attraction",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 4500,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      {
+        "id": "optometrist",
+        "name": "Optometrist",
+        "hireCost": 3000,
+        "salary": 2400,
+        "maxCount": 2,
+        "upgradeCost": 3800
+      },
+      {
+        "id": "assistant",
+        "name": "Optical Assistant",
+        "hireCost": 900,
+        "salary": 700,
+        "maxCount": 2,
+        "upgradeCost": 1400
+      }
+    ],
+    "capacityUpgrade": "displays"
+  },
+  "mobile": {
+    "items": [
+      { "id": "screenguard", "name": "Screen Guard", "price": 8, "unlockCost": 0 },
+      { "id": "cable", "name": "Cable", "price": 6, "unlockCost": 0 },
+      { "id": "case", "name": "Phone Case", "price": 10, "unlockCost": 0 },
+      { "id": "charger", "name": "Charger", "price": 12, "unlockCost": 0 },
+      { "id": "earphones", "name": "Earphones", "price": 20, "unlockCost": 0 },
+      { "id": "powerbank", "name": "Power Bank", "price": 25, "unlockCost": 3000 },
+      { "id": "speaker", "name": "Speaker", "price": 40, "unlockCost": 5000 }
+    ],
+    "mix": {
+      "chips": 0.15,
+      "screens": 0.1,
+      "battery": 0.2,
+      "plastic": 0.2,
+      "pack": 0.1,
+      "freight": 0.1,
+      "labor": 0.15
+    },
+    "upgrades": [
+      {
+        "id": "walls",
+        "name": "Accessory Walls",
+        "stat": "Display capacity",
+        "base": 14,
+        "step": 7,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 6000,
+        "maxLevel": 8
+      },
+      {
+        "id": "repair",
+        "name": "Repair Bench",
+        "stat": "Repair benches",
+        "base": 1,
+        "step": 1,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 9000,
+        "maxLevel": 4
+      },
+      {
+        "id": "checkout",
+        "name": "Checkout Counter",
+        "stat": "Checkout time",
+        "base": 4.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 5000,
+        "maxLevel": 10
+      },
+      {
+        "id": "window",
+        "name": "Window Display",
+        "stat": "Attraction",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 4500,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      {
+        "id": "associate",
+        "name": "Sales Associate",
+        "hireCost": 900,
+        "salary": 700,
+        "maxCount": 3,
+        "upgradeCost": 1400
+      },
+      {
+        "id": "technician",
+        "name": "Repair Technician",
+        "hireCost": 2000,
+        "salary": 1600,
+        "maxCount": 1,
+        "upgradeCost": 2800
+      }
+    ],
+    "capacityUpgrade": "walls"
+  },
+  "sports": {
+    "items": [
+      { "id": "jersey", "name": "Jersey", "price": 40, "unlockCost": 0 },
+      { "id": "trainers", "name": "Trainers", "price": 75, "unlockCost": 0 },
+      { "id": "ball", "name": "Ball", "price": 20, "unlockCost": 0 },
+      { "id": "yogamat", "name": "Yoga Mat", "price": 22, "unlockCost": 0 },
+      { "id": "gymbag", "name": "Gym Bag", "price": 35, "unlockCost": 3000 },
+      { "id": "racket", "name": "Racket", "price": 60, "unlockCost": 5000 },
+      { "id": "tracksuit", "name": "Tracksuit", "price": 70, "unlockCost": 8000 }
+    ],
+    "mix": { "fabric": 0.3, "plastic": 0.2, "leather": 0.1, "labor": 0.15, "pack": 0.1, "freight": 0.15 },
+    "upgrades": [
+      {
+        "id": "racks",
+        "name": "Racks & Shelves",
+        "stat": "Display capacity",
+        "base": 24,
+        "step": 12,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 6500,
+        "maxLevel": 8
+      },
+      {
+        "id": "fitting",
+        "name": "Fitting Rooms",
+        "stat": "Fitting rooms",
+        "base": 2,
+        "step": 1,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 7000,
+        "maxLevel": 5
+      },
+      {
+        "id": "checkout",
+        "name": "Checkout Counter",
+        "stat": "Checkout time",
+        "base": 4.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 5000,
+        "maxLevel": 10
+      },
+      {
+        "id": "window",
+        "name": "Window Display",
+        "stat": "Attraction",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 4500,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      {
+        "id": "assistant",
+        "name": "Sports Assistant",
+        "hireCost": 900,
+        "salary": 700,
+        "maxCount": 3,
+        "upgradeCost": 1400
+      },
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
+      { "id": "coach", "name": "Fitting Coach", "hireCost": 1600, "salary": 1300, "maxCount": 1, "upgradeCost": 2400 }
+    ],
+    "capacityUpgrade": "racks"
+  },
+  "salon": {
+    "items": [
+      { "id": "haircut", "name": "Haircut", "price": 18, "unlockCost": 0 },
+      { "id": "shave", "name": "Shave & Trim", "price": 10, "unlockCost": 0 },
+      { "id": "manicure", "name": "Manicure", "price": 20, "unlockCost": 0 },
+      { "id": "facial", "name": "Facial", "price": 35, "unlockCost": 0 },
+      { "id": "colour", "name": "Hair Colour", "price": 45, "unlockCost": 3000 },
+      { "id": "massage", "name": "Massage", "price": 50, "unlockCost": 6000 },
+      { "id": "spapack", "name": "Spa Package", "price": 90, "unlockCost": 12000 }
+    ],
+    "mix": { "beauty": 0.3, "labor": 0.35, "linen": 0.1, "water": 0.1, "power": 0.1, "clean": 0.05 },
+    "upgrades": [
+      {
+        "id": "chairs",
+        "name": "Styling Chairs",
+        "stat": "Chairs",
+        "base": 3,
+        "step": 1,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 7000,
+        "maxLevel": 8
+      },
+      {
+        "id": "basins",
+        "name": "Wash Basins",
+        "stat": "Basins",
+        "base": 2,
+        "step": 1,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 6000,
+        "maxLevel": 6
+      },
+      {
+        "id": "dryers",
+        "name": "Dryers & Tools",
+        "stat": "Service time",
+        "base": 4.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 6500,
+        "maxLevel": 10
+      },
+      {
+        "id": "decor",
+        "name": "Décor & Lighting",
+        "stat": "Ambience",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 5000,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      { "id": "stylist", "name": "Stylist", "hireCost": 1500, "salary": 1200, "maxCount": 4, "upgradeCost": 2200 },
+      { "id": "therapist", "name": "Therapist", "hireCost": 1800, "salary": 1400, "maxCount": 2, "upgradeCost": 2600 },
+      { "id": "reception", "name": "Receptionist", "hireCost": 900, "salary": 700, "maxCount": 2, "upgradeCost": 1300 }
+    ],
+    "capacityUpgrade": "chairs"
+  },
+  "homedecor": {
+    "items": [
+      { "id": "frame", "name": "Photo Frame", "price": 12, "unlockCost": 0 },
+      { "id": "cushion", "name": "Cushions", "price": 14, "unlockCost": 0 },
+      { "id": "vase", "name": "Vase", "price": 22, "unlockCost": 0 },
+      { "id": "clock", "name": "Wall Clock", "price": 25, "unlockCost": 0 },
+      { "id": "lamp", "name": "Lamp", "price": 35, "unlockCost": 0 },
+      { "id": "curtain", "name": "Curtains", "price": 40, "unlockCost": 3000 },
+      { "id": "rug", "name": "Rug", "price": 85, "unlockCost": 6000 }
+    ],
+    "mix": { "goods": 0.3, "metal": 0.15, "fabric": 0.15, "paint": 0.1, "plastic": 0.1, "pack": 0.1, "freight": 0.1 },
+    "upgrades": [
+      {
+        "id": "shelves",
+        "name": "Display Shelves",
+        "stat": "Display capacity",
+        "base": 22,
+        "step": 11,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 5500,
+        "maxLevel": 8
+      },
+      {
+        "id": "showroom",
+        "name": "Showroom Corner",
+        "stat": "Showroom sets",
+        "base": 1,
+        "step": 1,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 9000,
+        "maxLevel": 5
+      },
+      {
+        "id": "checkout",
+        "name": "Checkout Counter",
+        "stat": "Checkout time",
+        "base": 4.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 5000,
+        "maxLevel": 10
+      },
+      {
+        "id": "window",
+        "name": "Window Display",
+        "stat": "Attraction",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 4500,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      {
+        "id": "assistant",
+        "name": "Sales Assistant",
+        "hireCost": 850,
+        "salary": 650,
+        "maxCount": 3,
+        "upgradeCost": 1300
+      },
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
+      {
+        "id": "designer",
+        "name": "Interior Advisor",
+        "hireCost": 1200,
+        "salary": 950,
+        "maxCount": 2,
+        "upgradeCost": 1900
+      }
+    ],
+    "capacityUpgrade": "shelves"
+  },
+  "arcade": {
+    "items": [
+      { "id": "racing", "name": "Racing Cabinet", "price": 3, "unlockCost": 0 },
+      { "id": "shooter", "name": "Shooter Game", "price": 2, "unlockCost": 0 },
+      { "id": "claw", "name": "Claw Machine", "price": 2, "unlockCost": 0 },
+      { "id": "tokens", "name": "Token Pack", "price": 10, "unlockCost": 0 },
+      { "id": "vr", "name": "VR Ride", "price": 8, "unlockCost": 5000 },
+      { "id": "party", "name": "Party Package", "price": 60, "unlockCost": 10000 }
+    ],
+    "mix": { "power": 0.35, "parts": 0.25, "goods": 0.15, "labor": 0.15, "clean": 0.1 },
+    "upgrades": [
+      {
+        "id": "machines",
+        "name": "Arcade Machines",
+        "stat": "Machines",
+        "base": 8,
+        "step": 3,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 9000,
+        "maxLevel": 10
+      },
+      {
+        "id": "prizes",
+        "name": "Prize Counter",
+        "stat": "Prize slots",
+        "base": 6,
+        "step": 3,
+        "mode": "add",
+        "digits": 0,
+        "unit": "",
+        "baseCost": 6000,
+        "maxLevel": 6
+      },
+      {
+        "id": "dispenser",
+        "name": "Token Dispensers",
+        "stat": "Service time",
+        "base": 3.0,
+        "step": 0.94,
+        "mode": "mul",
+        "digits": 2,
+        "unit": "s",
+        "baseCost": 7000,
+        "maxLevel": 10
+      },
+      {
+        "id": "neon",
+        "name": "Neon Lighting",
+        "stat": "Attraction",
+        "base": 0,
+        "step": 5,
+        "mode": "add",
+        "digits": 0,
+        "unit": "%",
+        "baseCost": 8000,
+        "maxLevel": 10
+      }
+    ],
+    "staff": [
+      { "id": "attendant", "name": "Attendant", "hireCost": 800, "salary": 650, "maxCount": 3, "upgradeCost": 1300 },
+      { "id": "technician", "name": "Technician", "hireCost": 1800, "salary": 1400, "maxCount": 1, "upgradeCost": 2600 }
+    ],
+    "capacityUpgrade": "machines"
   }
 }

@@ -1,5 +1,9 @@
 import { buildEconomy, incomePerMinute, settleMonth, shopTick, updateRatings } from './economy';
 import type { EconomySnapshot, Tokens, VisitInfo } from './economy';
+import { monthlyDue, settleBank } from './bank';
+import type { BankEvent } from './bank';
+import { settleLeases } from './leases';
+import type { LeaseEvent } from './leases';
 import { lossAlerts, stepMarket } from './market';
 import type { PriceMove } from './market';
 import { Rng } from './rng';
@@ -10,6 +14,8 @@ export type SimEvent =
   | { type: 'DayEnded'; day: number; month: number }
   | { type: 'MonthEnded'; month: number; report: Ledger }
   | { type: 'MarketUpdated'; moves: PriceMove[]; newLosses: number }
+  | { type: 'Leases'; events: LeaseEvent[] }
+  | { type: 'Bank'; events: BankEvent[] }
   | ({ type: 'Visit' } & VisitInfo);
 export type SimListener = (event: SimEvent) => void;
 
@@ -46,7 +52,7 @@ export class Simulation {
   refreshEconomy(): void {
     if (!this.catalog) return;
     this.snap = buildEconomy(this.state, this.catalog);
-    this.incomePerMin = incomePerMinute(this.state, this.catalog, this.snap);
+    this.incomePerMin = incomePerMinute(this.state, this.catalog, this.snap) - monthlyDue(this.state.bank) / 5; // loan payments too
   }
 
   on(listener: SimListener): () => void {
@@ -96,7 +102,12 @@ export class Simulation {
     }
     if (s.tick % TICKS_PER_MONTH === 0) {
       const report = this.catalog ? settleMonth(s, this.catalog) : undefined;
+      const leaseEvents = this.catalog ? settleLeases(s, this.catalog, this.rng) : [];
+      const bank = this.catalog ? settleBank(s, this.catalog) : undefined;
+      if (report && bank) report.bank = bank.paid;
       if (report) this.refreshEconomy();
+      if (leaseEvents.length > 0) this.emit({ type: 'Leases', events: leaseEvents });
+      if (bank && bank.events.length > 0) this.emit({ type: 'Bank', events: bank.events });
       this.emit({ type: 'MonthEnded', month: monthOf(s.tick - 1), report: report ?? s.ledger });
     }
   }

@@ -227,7 +227,7 @@ describe('food court and cuisines', () => {
         FLOORS[2],
         FLOORS[2]!.units.find((u) => u.id === 'F3-R4'),
       ).map((c) => c.id),
-    ).toEqual(['cafe', 'restaurant']);
+    ).toEqual(['cafe', 'restaurant', 'icecream', 'bakery']);
     expect(eligibleCategories(CATALOG, 'M', FLOORS[0], FLOORS[0]!.units[0]).map((c) => c.id)).not.toContain(
       'restaurant',
     );
@@ -316,7 +316,7 @@ describe('location rent, random tenants and names', () => {
       s.units['F3-R3']!.status = 'empty';
       expect(leaseUnit(s, CATALOG, 'F3-R3').ok).toBe(true);
       const u = s.units['F3-R3']!;
-      expect(['cafe', 'restaurant']).toContain(u.category);
+      expect(['cafe', 'restaurant', 'icecream', 'bakery']).toContain(u.category);
       if (u.category === 'restaurant') expect(u.cuisine).toBeTruthy();
     }
   });
@@ -657,7 +657,7 @@ describe('supplies in every shop (researched cost structures)', () => {
       const items = itemsOf(CATALOG, u).filter((i) => u.items[i.id]?.unlocked);
       const base = items.reduce((a, i) => a + i.price, 0);
       const cost = items.reduce((a, i) => a + normalCost(CATALOG, u, i), 0);
-      const [lo, hi] = bands[cat.id]!;
+      const [lo, hi] = bands[cat.id] ?? [cat.cogs - 0.08, cat.cogs + 0.08];
       expect(cost / base, cat.id).toBeGreaterThanOrEqual(lo);
       expect(cost / base, cat.id).toBeLessThanOrEqual(hi);
       void s;

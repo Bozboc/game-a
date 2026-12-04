@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import { classify, snapshot } from '../core/changes';
 import type { Change } from '../core/changes';
 import type { CommandResult } from '../core/commands';
+import { formatShort } from '../core/format';
+import { availableCredit } from '../core/bank';
+import type { BankEvent } from '../core/bank';
+import type { LeaseEvent } from '../core/leases';
 import { lossAlerts } from '../core/market';
 import type { LossAlert } from '../core/market';
 import type { Simulation } from '../core/simulation';
@@ -9,13 +13,14 @@ import { audio } from './audio';
 import type { Catalog, CategoryId, FloorLayout, GameState } from '../core/types';
 
 /** What the bottom sheet is showing. null = the home overview. */
-export type Sheet = { type: 'unit'; id: string } | { type: 'floor'; id: string } | null;
+export type Sheet = { type: 'unit'; id: string } | { type: 'floor'; id: string } | { type: 'bank' } | null;
 export type UnitTab = 'menu' | 'supply' | 'upgrades' | 'staff';
 
 /** Heights (CSS px) of the footer area; the map camera fills the space between the HUD and the footer. */
 export const FOOTER_HOME = 226;
 export const FOOTER_UNIT = 404;
 export const FOOTER_FLOOR = 250;
+export const FOOTER_BANK = 470;
 
 /**
  * Shared view state + command runner for the map scene and the UI scene.
@@ -31,12 +36,56 @@ export class GameStore extends Phaser.Events.EventEmitter {
   /** A restaurant is being set up: the player has chosen lease/build and now picks the cuisine. */
   pendingCuisine: { unitId: string; category: CategoryId; mode: 'own' } | null = null;
 
+  /** How much the player is about to borrow (bank sheet). */
+  bankAmount = 0;
+
   constructor(
     readonly sim: Simulation,
     readonly catalog: Catalog,
     private readonly persist: () => void,
   ) {
     super();
+    sim.on((e) => {
+      if (e.type === 'Leases') this.onLeaseEvents(e.events);
+      if (e.type === 'Bank') this.onBankEvents(e.events);
+    });
+  }
+
+  /** The bank took a payment, a payment was missed, or negative cash was charged interest. */
+  private onBankEvents(events: BankEvent[]): void {
+    for (const ev of events) {
+      if (ev.kind === 'missed') {
+        audio.sfx('alert');
+        this.notify(`Missed a loan payment: late fee ${formatShort(ev.fee)}, credit down`);
+      } else if (ev.kind === 'overdraft') {
+        audio.sfx('alert');
+        this.notify(`Overdraft: ${formatShort(ev.interest)} interest on negative cash`);
+      } else {
+        this.notify('Loan paid off');
+      }
+    }
+    this.sim.refreshEconomy();
+    this.persist();
+    this.emit('state');
+  }
+
+  /** A tenant's agreement ended, or they gave notice or left early: tell the player and refresh the map and sheets. */
+  private onLeaseEvents(events: LeaseEvent[]): void {
+    for (const ev of events) {
+      if (ev.kind === 'notice') {
+        audio.sfx('alert');
+        this.notify(`${ev.name} will leave in ${ev.months} months`);
+      } else if (ev.kind === 'left') {
+        audio.sfx('spend');
+        this.notify(`${ev.name} left early: you kept ${formatShort(ev.kept)}, deposit back ${formatShort(ev.refund)}`);
+      } else {
+        audio.sfx('spend');
+        this.notify(`${ev.name}'s agreement ended: deposit ${formatShort(ev.refund)} repaid`);
+      }
+    }
+    this.sim.refreshEconomy();
+    this.persist();
+    this.emit('state');
   }
 
   get state(): GameState {
@@ -49,6 +98,7 @@ export class GameStore extends Phaser.Events.EventEmitter {
 
   get footerHeight(): number {
     if (!this.sheet) return FOOTER_HOME;
+    if (this.sheet.type === 'bank') return FOOTER_BANK;
     return this.sheet.type === 'unit' ? FOOTER_UNIT : FOOTER_FLOOR;
   }
 
@@ -109,6 +159,20 @@ export class GameStore extends Phaser.Events.EventEmitter {
   /** Show a short message to the player (toast). */
   notify(message: string): void {
     this.emit('toast', message);
+  }
+
+  /** Open the bank, starting with half of what it would lend. */
+  openBank(): void {
+    const room = availableCredit(this.state, this.catalog);
+    this.bankAmount = Math.max(this.catalog.balance.bankMinLoan, Math.round(room / 2 / 1000) * 1000);
+    this.sheet = { type: 'bank' };
+    this.pendingCuisine = null;
+    this.emit('sheet');
+  }
+
+  setBankAmount(amount: number): void {
+    this.bankAmount = amount;
+    this.emit('state');
   }
 
   openUnit(id: string): void {

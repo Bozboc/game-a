@@ -65,13 +65,13 @@ Every unlocked **empty unit** offers three choices:
 ### 4.1 Lease (rent out)
 | Property | Behaviour |
 |---|---|
-| Advance deposit | Paid to you **once**, immediately (e.g. 6× monthly rent) |
+| Advance deposit | Paid to you **once**, immediately (3× monthly rent) |
 | Monthly rent | Low but guaranteed, paid every game-month |
 | Effort | Zero — no staff, no stock |
 | Tenant | Random tenant from the category pool, with a satisfaction meter |
-| Lease term | 12 game-months, auto-renew offer at the end |
-| Terminate early | You must **repay the full deposit** (+ optional small penalty) |
-| Tenant leaves | If mall rating drops, a tenant may give notice; deposit is refunded by you |
+| Lease term | Each tenant signs for 2, 3, 6, 11, 12 or 24 game-months; at the end the tenant leaves and the deposit is repaid |
+| Terminate early | You repay the **full deposit and lose 1 month of rent** (pay 4× rent) |
+| Tenant cancels | Small monthly chance; 2 months' notice (rent keeps coming), then they leave and forfeit 1 month of rent from the deposit |
 | Footfall effect | Tenant shops still attract shoppers (good for the whole mall) |
 
 ### 4.2 Own (open your own shop)

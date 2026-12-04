@@ -3,6 +3,7 @@ import { findCategory, findUnit, placementError } from './catalog';
 import { hashString } from './rng';
 import { itemsOf, makeShopState } from './shop';
 import { leaseTerms } from './location';
+import { newLease } from './leases';
 import { buildCostFor } from './sizing';
 import { randomName } from './tenant';
 import type { Catalog, CategoryId, GameState, UnitLayout, UnitState } from './types';
@@ -28,7 +29,7 @@ export function makeUnitState(layout: UnitLayout, catalog: Catalog): UnitState {
     const found = findUnit(catalog, layout.id);
     if (layout.initial.status === 'leased' && cat && found) {
       const { rent, deposit } = leaseTerms(catalog, found.floor, layout);
-      base.lease = { rent, deposit };
+      base.lease = newLease(catalog.balance, { rent, deposit }, base.seed);
     }
   }
   return base;

@@ -3,7 +3,28 @@
 export type UnitSize = 'S' | 'M' | 'W' | 'L' | 'XL';
 export type UnitStatus = 'locked' | 'empty' | 'leased' | 'owned';
 export type CategoryId =
-  'clothing' | 'toys' | 'cafe' | 'electronics' | 'restaurant' | 'supermarket' | 'gym' | 'cinema' | 'hotel';
+  | 'clothing'
+  | 'toys'
+  | 'cafe'
+  | 'electronics'
+  | 'restaurant'
+  | 'supermarket'
+  | 'gym'
+  | 'cinema'
+  | 'hotel'
+  | 'icecream'
+  | 'bakery'
+  | 'shoes'
+  | 'jewelry'
+  | 'cosmetics'
+  | 'books'
+  | 'pharmacy'
+  | 'optical'
+  | 'mobile'
+  | 'sports'
+  | 'salon'
+  | 'homedecor'
+  | 'arcade';
 
 /** Footprint of each unit size in world pixels (64 px tile grid). */
 export const UNIT_SIZE_PX: Readonly<Record<UnitSize, { w: number; h: number }>> = {
@@ -174,8 +195,41 @@ export interface Balance {
   mallName: string;
   /** Monthly rent of a small (S) unit with an average location; bigger units and better spots pay more. */
   rentPerS: number;
+  /** Advance deposit the tenant pays, in months of rent. */
   depositMonths: number;
+  /** Lengths (in months) a tenant's agreement can have; each new tenant gets one of them. */
+  leaseTermOptions: number[];
+  /** If you end an agreement early you repay the deposit and pay this many months of rent on top. */
+  quitPenaltyMonths: number;
+  /** If the tenant leaves early they forfeit this many months of rent out of their deposit. */
+  tenantPenaltyMonths: number;
+  /** A tenant who cancels keeps paying rent for this many months before they leave. */
+  noticeMonths: number;
+  /** Chance per month that a tenant (with more than the notice period left) cancels their agreement. */
+  tenantCancelChance: number;
   autosaveSeconds: number;
+  /** Loan lengths (months) the bank offers, and the extra monthly interest each one carries (same order). */
+  bankTermOptions: number[];
+  bankTermExtra: number[];
+  /** Monthly interest at perfect credit, and the extra added as credit falls to 0. */
+  bankRate: number;
+  bankCreditRate: number;
+  /** One-off fee, as a share of the amount borrowed. */
+  bankFee: number;
+  /** The bank lends up to this many months of your net income (never less than `bankMinLimit`), scaled by credit. */
+  bankLimitMonths: number;
+  bankMinLimit: number;
+  bankMinLoan: number;
+  bankMaxLoans: number;
+  /** A missed payment adds this share of the amount due as a late fee. */
+  bankLateFee: number;
+  /** Monthly interest charged on negative cash. */
+  overdraftRate: number;
+  /** Credit score 0–100: where it starts, and what on-time payments, a missed payment and paying a loan off do to it. */
+  creditStart: number;
+  creditOnTime: number;
+  creditMissed: number;
+  creditPayoff: number;
   /** Cost growth per upgrade level: cost = baseCost × upgradeGrowth^level (docs/02-economy.md §4). */
   upgradeGrowth: number;
   staffSkillGrowth: number;
@@ -262,7 +316,43 @@ export interface UnitState {
   upgrades: Record<string, number>;
   staff: Record<string, StaffState>;
   /** Present while status is "leased". */
-  lease?: { rent: number; deposit: number };
+  lease?: Lease;
+}
+
+/** A tenant's rental agreement. Saves from before agreements had a length leave `months`/`left` unset. */
+export interface Lease {
+  rent: number;
+  deposit: number;
+  /** Length of the agreement in months, and how many are left (it ends at 0). */
+  months?: number;
+  left?: number;
+  /** Months until a tenant who cancelled leaves (they pay rent meanwhile). */
+  notice?: number;
+}
+
+/** A bank loan: fixed monthly payments, interest on the balance still owed. */
+export interface Loan {
+  id: number;
+  /** Amount borrowed. */
+  principal: number;
+  /** Still owed (principal only; this month's interest is added when the payment is taken). */
+  balance: number;
+  /** Interest per month. */
+  rate: number;
+  /** Fixed monthly payment (principal and interest). */
+  payment: number;
+  /** Payments left, and the original number of months. */
+  left: number;
+  term: number;
+  /** Payments missed so far. */
+  late?: number;
+}
+
+export interface BankState {
+  loans: Loan[];
+  /** 0–100; good payment history raises how much the bank lends and lowers the interest. */
+  credit: number;
+  nextId: number;
 }
 
 /** Money moved in one game-month (shown in the month report). */
@@ -278,6 +368,8 @@ export interface Ledger {
   visits: number;
   buyers: number;
   turnedAway: number;
+  /** Loan payments and overdraft interest paid at the end of the month. */
+  bank?: number;
 }
 
 export interface GameState {
@@ -295,6 +387,8 @@ export interface GameState {
   lastReport: Ledger | null;
   /** Sound options (absent in older saves = both on). */
   settings?: { music: boolean; sfx: boolean };
+  /** Loans and credit score; absent until the first visit to the bank. */
+  bank?: BankState;
   /** Ingredient price levels (1 = normal) now and in the period before; absent in older saves. */
   market?: { period: number; mult: Record<string, number>; prev: Record<string, number> };
 }

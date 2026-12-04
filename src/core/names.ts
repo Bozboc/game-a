@@ -52,6 +52,58 @@ const PARTS: Record<CategoryId, { first: string[]; second: string[] }> = {
     first: ['Grand', 'Plaza', 'Sunset', 'Royal', 'Crown', 'Azure', 'Haven', 'Oasis', 'Summit', 'Pearl'],
     second: ['Hotel', 'Suites', 'Inn', 'Residency', 'Lodge', 'Resort', 'Stay', 'Tower'],
   },
+  icecream: {
+    first: ['Frosty', 'Scoop', 'Sweet', 'Creamy', 'Polar', 'Gelato', 'Sprinkle', 'Cone', 'Swirl', 'Dreamy'],
+    second: ['Scoops', 'Parlour', 'Cream Co', 'Creamery', 'Delight', 'Freeze', 'Corner', 'Factory'],
+  },
+  bakery: {
+    first: ['Golden', 'Crumb', 'Sweet', 'Oven', 'Rise', 'Butter', 'Flour', 'Warm', 'Sugar', 'Rustic'],
+    second: ['Bakery', 'Bake House', 'Bread Co', 'Bakers', 'Oven', 'Patisserie', 'Loaf', 'Crust'],
+  },
+  shoes: {
+    first: ['Stride', 'Sole', 'Step', 'Urban', 'Lace', 'Walkway', 'Kick', 'Heel', 'Trail', 'Swift'],
+    second: ['Footwear', 'Shoes', 'Sole Co', 'Walk', 'Boutique', 'Treads', 'Shoe Studio', 'House'],
+  },
+  jewelry: {
+    first: ['Gold', 'Pearl', 'Diamond', 'Sparkle', 'Royal', 'Opal', 'Silver', 'Gem', 'Ruby', 'Lustre'],
+    second: ['Jewellers', 'Gems', 'Jewels', '& Co', 'Gallery', 'Vault', 'Boutique', 'Ornaments'],
+  },
+  cosmetics: {
+    first: ['Glow', 'Bloom', 'Blush', 'Velvet', 'Rose', 'Lush', 'Pure', 'Aura', 'Petal', 'Dazzle'],
+    second: ['Beauty', 'Cosmetics', 'Studio', 'Glam', 'Boutique', 'Lab', 'Bar', 'Corner'],
+  },
+  books: {
+    first: ['Page', 'Chapter', 'Story', 'Ink', 'Paper', 'Quill', 'Novel', 'Bookish', 'Plot', 'Folio'],
+    second: ['Books', 'Bookshop', 'Corner', 'Nook', 'Stationers', 'Reads', 'House', '& Co'],
+  },
+  pharmacy: {
+    first: ['Health', 'Care', 'Well', 'Life', 'Vital', 'Cure', 'Green Cross', 'Trust', 'Med', 'Pulse'],
+    second: ['Pharmacy', 'Chemist', 'Drugs', 'Care', 'Health', 'Plus', 'Medicals', 'Mart'],
+  },
+  optical: {
+    first: ['Clear', 'Vision', 'Focus', 'Iris', 'Bright', 'Lens', 'Sight', 'Spectra', 'Eagle', 'Clarity'],
+    second: ['Optics', 'Opticians', 'Eyewear', 'Vision', 'Eye Care', 'Lens Co', 'Specs', 'Studio'],
+  },
+  mobile: {
+    first: ['Smart', 'Tech', 'Mobi', 'Phone', 'Signal', 'Cell', 'Zap', 'Charge', 'Connect', 'Ping'],
+    second: ['Mobiles', 'Accessories', 'Hub', 'Zone', 'Corner', 'Point', 'World', 'Store'],
+  },
+  sports: {
+    first: ['Pro', 'Active', 'Sprint', 'Athlete', 'Victory', 'Champion', 'Fit', 'Agile', 'Rally', 'Apex'],
+    second: ['Sports', 'Sportswear', 'Gear', 'Arena', 'Locker', 'Athletics', 'Outfitters', 'Store'],
+  },
+  salon: {
+    first: ['Glam', 'Shear', 'Style', 'Luxe', 'Radiant', 'Tress', 'Mirror', 'Bliss', 'Serene', 'Chic'],
+    second: ['Salon', 'Spa', 'Studio', 'Parlour', 'Cuts', 'Lounge', '& Spa', 'Barbers'],
+  },
+  homedecor: {
+    first: ['Cozy', 'Nest', 'Home', 'Haven', 'Casa', 'Hearth', 'Urban', 'Living', 'Cosy', 'Loft'],
+    second: ['Décor', 'Interiors', 'Home', 'Living', 'Furnishings', 'Studio', 'Store', '& Co'],
+  },
+  arcade: {
+    first: ['Pixel', 'Joy', 'Turbo', 'Game', 'Level Up', 'Blast', 'Neon', 'Pinball', 'Coin', 'Quest'],
+    second: ['Arcade', 'Zone', 'Land', 'Games', 'Palace', 'Play', 'Stop', 'Hall'],
+  },
 };
 
 /** Cuisine-flavoured first words for restaurants, so a biryani place sounds like one. */

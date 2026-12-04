@@ -31,24 +31,25 @@ const U = (s: ReturnType<typeof fresh>, id: string) => {
 };
 
 describe('lease vs own (the core trade-off)', () => {
-  it('leasing pays the advance deposit now (rent × 6 months)', () => {
+  it('leasing pays the advance deposit now (rent × 3 months)', () => {
     const s = fresh(0);
     expect(leaseUnit(s, CATALOG, 'F1-A3', 'cafe')).toEqual({ ok: true });
     const lease = U(s, 'F1-A3').lease!;
     expect(lease.rent).toBeGreaterThan(0);
-    expect(lease.deposit).toBe(lease.rent * 6);
+    expect(lease.deposit).toBe(lease.rent * 3);
     expect(s.cash).toBe(lease.deposit);
     expect(U(s, 'F1-A3').status).toBe('leased');
   });
 
-  it('ending a lease early repays the full deposit', () => {
+  it('ending a lease early repays the deposit and costs one more month of rent', () => {
     const s = fresh(0);
     leaseUnit(s, CATALOG, 'F1-A3', 'cafe');
-    const deposit = U(s, 'F1-A3').lease!.deposit;
-    s.cash = deposit - 1;
+    const { deposit, rent } = U(s, 'F1-A3').lease!;
+    expect(deposit).toBe(rent * 3);
+    s.cash = deposit + rent - 1;
     const r = endLease(s, CATALOG, 'F1-A3');
     expect(r.ok).toBe(false);
-    s.cash = deposit + 2000;
+    s.cash = deposit + rent + 2000;
     expect(endLease(s, CATALOG, 'F1-A3')).toEqual({ ok: true });
     expect(s.cash).toBe(2000);
     expect(U(s, 'F1-A3').status).toBe('empty');
@@ -84,7 +85,10 @@ describe('lease vs own (the core trade-off)', () => {
   it('enforces unit size: a cinema does not fit a small unit', () => {
     const s = fresh(10_000_000);
     expect(openShop(s, CATALOG, 'F1-A3', 'cinema').ok).toBe(false);
-    expect(eligibleCategories(CATALOG, 'S').map((c) => c.id)).toEqual(['clothing', 'toys', 'cafe']);
+    const small = eligibleCategories(CATALOG, 'S').map((c) => c.id);
+    expect(small).toEqual(expect.arrayContaining(['clothing', 'toys', 'cafe', 'icecream', 'shoes', 'pharmacy']));
+    expect(small).not.toContain('cinema');
+    expect(small).not.toContain('arcade');
     expect(eligibleCategories(CATALOG, 'XL')).toHaveLength(CATALOG.categories.length);
   });
 

@@ -31,8 +31,8 @@ describe('size scaling: big space = big rent, cost and capacity', () => {
     s.cash = 0;
     expect(leaseUnit(s, CATALOG, 'F1-B1', 'cafe')).toEqual({ ok: true }); // B1 is an M unit
     const lease = s.units['F1-B1']!.lease!;
-    expect(s.cash).toBe(lease.rent * 6);
-    expect(lease.deposit).toBe(lease.rent * 6);
+    expect(s.cash).toBe(lease.rent * 3);
+    expect(lease.deposit).toBe(lease.rent * 3);
   });
 
   it('bigger shops can employ more staff and upgrades cost more', () => {

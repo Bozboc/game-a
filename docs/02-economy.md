@@ -25,15 +25,37 @@ Example for a **Small café unit** at start of game:
 | Risk | Tenant may leave if rating drops | Losses if footfall low / unpaid staff |
 
 Rules of thumb:
-- `advanceDeposit = rent × depositMonths` (depositMonths = 6, tunable 3–10).
+- `advanceDeposit = rent × depositMonths` (depositMonths = 3).
 - `rent = baseRent[category][size] × floorMultiplier × (0.7 + 0.15 × mallRating)`.
 - Owned shop net margin should be ~**1.8–3×** lease rent at equal level, and
   break even on its build cost in **4–6 game-months** (20–30 real minutes).
 - Lease should break even "instantly" (deposit) but under-perform own after ~6 months.
 
+## 2a-ter. The bank (current rule)
+
+Tap **Bank** (HUD, under the mall name). Loans of 6, 12 or 24 months, fixed monthly payment, taken at payday (`core/bank.ts`).
+- **Limit:** `max(50,000, 6 × monthly net income) × (0.6 + 0.8 × credit/100)`, minus what is already owed. Smallest loan 5,000, at most 3 loans.
+- **Interest per month:** 1.5 % + 0.2 % (12 mo) / 0.4 % (24 mo) + up to 1 % more as credit falls from 100 to 0. One-off fee 2 % (paid out of the loan).
+- **Credit** (0–100, starts at 70): +2 per on-time payment, +3 for paying a loan off, −15 per missed payment.
+- **Missed payment** (not enough cash): no game over; the unpaid interest and a 5 % late fee are added to the loan, the term does not run down, credit drops.
+- **Overdraft:** negative cash (e.g. after a deposit is repaid) is charged 3 % a month at payday.
+- Loan payments show in the month report ("bank") and in the income-per-minute figure; paying a loan off early costs only the balance.
+- All numbers are in `balance.json` (`bank*`, `credit*`, `overdraftRate`).
+
+## 2a-bis. Rental agreements (current rule)
+
+Each tenant signs for 2, 3, 6, 11, 12 or 24 months (`balance.leaseTermOptions`, fixed per tenant seed). The advance deposit is
+3 months of rent. Rules, all in `src/core/leases.ts`:
+- **Term ends:** the tenant leaves and you repay the whole deposit.
+- **You end it early:** repay the deposit **and** lose one more month of rent (`quitPenaltyMonths`), i.e. pay 4 × rent.
+- **Tenant cancels early:** each month a tenant with more than the notice period left cancels with 5 %
+  (`tenantCancelChance`). They give 2 months' notice (`noticeMonths`) and keep paying rent, then leave and forfeit one month
+  of rent from their deposit (`tenantPenaltyMonths`): you repay 2 months of deposit and keep 1.
+- Saves from before terms existed count as a 12-month agreement with the full year left.
+
 ## 2a. Lease rent is about location (current rule)
 
-Leasing is per unit, not per shop type: `rent = rentPerS (3,000) × area ÷ S area × locationFactor × floorMult`, `deposit = rent × 6`.
+Leasing is per unit, not per shop type: `rent = rentPerS (3,000) × area ÷ S area × locationFactor × floorMult`, `deposit = rent × 3`.
 `locationFactor` runs from 0.7 (far corner) to ~1.7 (by the entrance), +0.2 when the door fronts the atrium or seating hall.
 Floor multipliers: ground 1.0, floor 2 0.8, floor 3 0.85. Whoever rents the unit picks what to sell, so the tenant is random
 (type, cuisine and name). The per-category rents in the tables below are the old model and only survive in the examples.
