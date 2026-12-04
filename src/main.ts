@@ -6,6 +6,7 @@ import { createSave, parseSave, serializeSave } from './core/save';
 import { Simulation } from './core/simulation';
 import { createInitialState, reconcileState } from './core/state';
 import { BALANCE, CATALOG } from './data';
+import { audio } from './game/audio';
 import { getDpr, SERVICES_KEY } from './game/config';
 import type { Services } from './game/config';
 import { GameStore } from './game/store';
@@ -29,6 +30,9 @@ async function start(): Promise<void> {
   };
   setInterval(saveNow, BALANCE.autosaveSeconds * 1000);
   platform.lifecycle.onPause(saveNow);
+  audio.arm();
+  audio.setEnabled(state.settings?.music ?? true, state.settings?.sfx ?? true);
+  document.addEventListener('visibilitychange', () => audio.setPaused(document.hidden));
   const store = new GameStore(sim, CATALOG, saveNow);
 
   // Render at device resolution (up to 2x) and let the browser scale the canvas back down to CSS size.
@@ -53,7 +57,9 @@ async function start(): Promise<void> {
   });
 
   // developer console access (dev builds only), e.g. __game.scene.getScene('Mall')
-  if (import.meta.env.DEV) (window as unknown as { __game: Phaser.Game }).__game = game;
+  if (import.meta.env.DEV) {
+    Object.assign(window, { __game: game, __audio: audio });
+  }
 
   window.addEventListener('resize', () => {
     const s = size();

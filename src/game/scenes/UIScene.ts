@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { formatShort } from '../../core/format';
 import type { Ledger } from '../../core/types';
 import { dayOf, monthOf, secondsToMonthEnd } from '../../core/time';
-import { COLORS, SERVICES_KEY, TOP_INSET } from '../config';
+import { audio } from '../audio';
+import { COLORS, FLOORS_TOP, SERVICES_KEY } from '../config';
 import type { Services } from '../config';
 import type { GameStore } from '../store';
 import { Ui } from '../ui/kit';
@@ -34,7 +35,10 @@ export class UIScene extends Phaser.Scene {
   private monthText?: Phaser.GameObjects.Text;
   private reportText?: Phaser.GameObjects.Text;
   private disposers: (() => void)[] = [];
-  private dirty = { top: false, floors: false, footer: false };
+  private settingsRoot!: Container;
+  private settingsOpen = false;
+  private footerKey = '';
+  private dirty = { top: false, floors: false, footer: false, settings: false };
 
   constructor() {
     super('UI');
@@ -49,7 +53,8 @@ export class UIScene extends Phaser.Scene {
     this.floorRoot = this.add.container(0, 0);
     this.footerRoot = this.add.container(0, 0);
     this.toastBox = this.add.container(0, 0).setAlpha(0);
-    this.root.add([this.topRoot, this.floorRoot, this.footerRoot, this.toastBox]);
+    this.settingsRoot = this.add.container(0, 0);
+    this.root.add([this.topRoot, this.floorRoot, this.footerRoot, this.settingsRoot, this.toastBox]);
     this.buildToast();
     this.buildAll();
 
@@ -58,7 +63,9 @@ export class UIScene extends Phaser.Scene {
       ['state', mark({ floors: true, footer: true })],
       ['sheet', mark({ floors: true, footer: true })],
       ['tab', mark({ footer: true })],
+      ['settings', mark({ settings: true })],
       ['floor', mark({ top: true, floors: true, footer: true })],
+      ['fx', (c: string) => this.pulseCash(c)],
       ['toast', (m: string) => this.toast(m)],
       ['error', (m: string) => this.toast(m)],
     ];
@@ -66,6 +73,7 @@ export class UIScene extends Phaser.Scene {
     const stopSim = this.store.sim.on((e) => {
       if (e.type !== 'MonthEnded') return;
       const net = e.report.sales - e.report.cogs + e.report.rent - e.report.salaries - e.report.maintenance;
+      audio.sfx('month');
       this.toast(`Month ${e.report.month} closed: ${net >= 0 ? '+' : ''}${formatShort(net)}`);
     });
     this.scale.on('resize', this.buildAll, this);
@@ -82,10 +90,11 @@ export class UIScene extends Phaser.Scene {
     if (this.dirty.top) this.buildTop();
     if (this.dirty.floors) this.buildFloors();
     if (this.dirty.footer) this.buildFooter();
+    if (this.dirty.settings) this.buildSettings();
 
     const { state } = this.store.sim;
     this.cashText?.setText(formatShort(state.cash));
-    this.incomeText?.setText(formatShort(this.store.sim.incomePerMin));
+    this.incomeText?.setText(`${formatShort(this.store.sim.incomePerMin)}/min`);
     this.incomeText?.setColor(this.store.sim.incomePerMin < 0 ? COLORS.red : COLORS.green);
     this.monthText?.setText(
       `Month ${monthOf(state.tick)} · day ${dayOf(state.tick)}/30 · payday in ${Math.ceil(secondsToMonthEnd(state.tick))}s`,
@@ -97,6 +106,24 @@ export class UIScene extends Phaser.Scene {
         `Day ${dayOf(state.tick)} · Month ${monthOf(state.tick)}   ${Math.round(this.game.loop.actualFps)} fps   zoom ${mall.zoomCss.toFixed(2)}`,
       );
     }
+  }
+
+  /** The cash figure bumps and flashes when you spend (red) or receive (green) money. */
+  private pulseCash(change: string): void {
+    const text = this.cashText;
+    if (!text || !text.active) return;
+    const gain = change === 'cash' || change === 'lease';
+    text.setColor(gain ? '#17A34A' : '#E5484D');
+    this.tweens.killTweensOf(text);
+    text.setScale(1);
+    this.tweens.add({
+      targets: text,
+      scale: 1.25,
+      duration: 120,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => text.active && text.setColor(COLORS.green),
+    });
   }
 
   /** Short message above the bottom area. */
@@ -126,6 +153,7 @@ export class UIScene extends Phaser.Scene {
     this.buildTop();
     this.buildFloors();
     this.buildFooter();
+    this.buildSettings();
   }
 
   private buildToast(): void {
@@ -138,6 +166,59 @@ export class UIScene extends Phaser.Scene {
     this.disposers = [];
   }
 
+  /** Small sound settings card that drops down from the gear button. */
+  private buildSettings(): void {
+    this.dirty.settings = false;
+    const { ui, store } = this;
+    const { W, H } = this.size();
+    const s = this.settingsRoot;
+    s.removeAll(true);
+    if (!this.settingsOpen) return;
+
+    const close = this.add.zone(0, 0, W, H).setOrigin(0, 0).setInteractive();
+    close.on('pointerup', () => {
+      this.settingsOpen = false;
+      this.dirty.settings = true;
+    });
+    s.add(close);
+    const cw = 190;
+    const cx = W - cw - 10;
+    const cy = 60;
+    ui.rect(s, cx, cy + 3, cw, 118, 18, COLORS.ink, 0.16);
+    ui.rect(s, cx, cy, cw, 118, 18, 0xffffff, 0.98);
+    ui.blocker(s, cx, cy, cw, 118);
+    ui.text(s, cx + 16, cy + 22, 'SOUND', 11, 900, COLORS.muted);
+    const rows: ['music' | 'sfx', string][] = [
+      ['music', 'Music'],
+      ['sfx', 'Effects'],
+    ];
+    rows.forEach(([key, label], i) => {
+      const y = cy + 54 + i * 40;
+      const on = store.state.settings?.[key] ?? true;
+      ui.text(s, cx + 16, y, label, 14, 800, COLORS.inkCss);
+      ui.button(s, {
+        x: cx + cw - 46,
+        y,
+        w: 62,
+        h: 28,
+        label: on ? 'ON' : 'OFF',
+        size: 12.5,
+        radius: 14,
+        ...(on
+          ? { fill: COLORS.greenHex, shadow: 0x1f7a45 }
+          : { fill: 0xc3cbe0, shadow: 0x9aa6c2, textColor: COLORS.inkCss }),
+        onClick: () => store.setSound(key, !on),
+      });
+    });
+  }
+
+  /** A floating pill with a soft shadow, drawn over the map. */
+  private floatingPill(t: Container, x: number, y: number, w: number, h: number): void {
+    this.ui.rect(t, x, y + 2.5, w, h, h / 2, COLORS.ink, 0.14);
+    this.ui.rect(t, x, y, w, h, h / 2, 0xffffff, 0.93);
+  }
+
+  /** HUD that floats over the full-screen map: cash, income, settings and the mall name. */
   private buildTop(): void {
     this.dirty.top = false;
     const { ui, store } = this;
@@ -145,30 +226,39 @@ export class UIScene extends Phaser.Scene {
     const t = this.topRoot;
     t.removeAll(true);
 
-    ui.rect(t, 10, 30, 150, 34, 17, 0xffffff, 0.8);
-    ui.icon(t, 'cash', 28, 47, 32);
-    this.cashText = ui.text(t, 50, 47, '', 20, 900, COLORS.green);
+    // cash (left)
+    this.floatingPill(t, 10, 14, 148, 38);
+    ui.icon(t, 'cash', 30, 33, 34);
+    this.cashText = ui.text(t, 52, 33, '', 20, 900, COLORS.green);
 
-    ui.icon(t, 'icon-tasks', W - 72, 48, 30);
-    t.add(this.add.circle(W - 60, 34, 5.5, 0xe5484d).setStrokeStyle(2, 0xffffff));
-    ui.icon(t, 'icon-gear', W - 28, 48, 30);
+    // income per minute (right of the cash), then settings
+    const incW = 118;
+    const incX = W - 54 - 8 - incW;
+    this.floatingPill(t, incX, 14, incW, 38);
+    ui.icon(t, 'cash', incX + 18, 33, 22);
+    this.incomeText = ui.text(t, incX + 34, 33, '', 15, 900, COLORS.green);
+    this.floatingPill(t, W - 54, 14, 44, 38);
+    ui.icon(t, 'icon-gear', W - 32, 33, 26);
+    const gear = this.add
+      .zone(W - 54, 14, 44, 38)
+      .setOrigin(0, 0)
+      .setInteractive({ useHandCursor: true });
+    gear.on('pointerup', () => {
+      audio.sfx('tap');
+      this.settingsOpen = !this.settingsOpen;
+      this.dirty.settings = true;
+    });
+    t.add(gear);
 
-    // mall name + current floor
+    // mall name and rating (small, under the cash)
     const state = store.state;
-    const name = ui.text(t, 0, 0, state.mallName, 20, 900, COLORS.inkCss);
-    const rating = '★'.repeat(state.rating) + '☆'.repeat(5 - state.rating);
-    const floor = ui.text(t, 0, 0, `${rating}  Floor ${store.floor.level}`, 11.5, 800, COLORS.muted);
-    const cardW = Math.max(name.width, floor.width) + 28;
-    t.sendToBack(ui.rect(t, 12, 66, cardW, 50, 14, 0xffffff, 1));
-    name.setPosition(26, 83);
-    floor.setPosition(26, 104);
-
-    // income card
-    const incW = 112;
-    ui.rect(t, W - 12 - incW, 66, incW, 52, 14, 0xffffff, 1);
-    ui.text(t, W - 12 - incW / 2, 80, 'INCOME / MIN', 11, 900, COLORS.inkCss, [0.5, 0.5], 'center');
-    ui.icon(t, 'cash', W - 12 - incW + 22, 101, 22);
-    this.incomeText = ui.text(t, W - 12 - incW + 40, 101, '', 21, 900, COLORS.green);
+    const name = ui.makeText(state.mallName, 12.5, 900, COLORS.inkCss, [0, 0.5]);
+    const stars = '★'.repeat(state.rating) + '☆'.repeat(5 - state.rating);
+    const rating = ui.makeText(stars, 10.5, 800, '#C98516', [0, 0.5]);
+    this.floatingPill(t, 10, 60, name.width + rating.width + 34, 28);
+    name.setPosition(24, 74);
+    rating.setPosition(24 + name.width + 8, 74);
+    t.add([name, rating]);
   }
 
   /** Vertical floor buttons on the left of the map: highest floor on top, like a lift panel. */
@@ -181,7 +271,7 @@ export class UIScene extends Phaser.Scene {
     floors.forEach((floor, i) => {
       const open = store.state.floors[floor.id];
       const current = floor.id === store.floorId;
-      const y = TOP_INSET + 62 + i * 54;
+      const y = FLOORS_TOP + 42 + i * 54;
       ui.button(f, {
         x: 34,
         y,
@@ -199,7 +289,7 @@ export class UIScene extends Phaser.Scene {
       });
       if (!open) ui.icon(f, 'icon-lock', 50, y + 14, 16);
     });
-    ui.text(f, 34, TOP_INSET + 20, 'FLOOR', 9.5, 900, COLORS.muted, [0.5, 0.5], 'center');
+    ui.text(f, 34, FLOORS_TOP + 8, 'FLOOR', 9.5, 900, COLORS.muted, [0.5, 0.5], 'center');
   }
 
   private buildFooter(): void {
@@ -212,6 +302,14 @@ export class UIScene extends Phaser.Scene {
     const c = this.footerRoot;
     c.removeAll(true);
     const top = H - store.footerHeight;
+    // the bottom area slides up when a different sheet opens (not on every refresh of the same one)
+    const key = store.sheet ? `${store.sheet.type}:${store.sheet.id}` : 'home';
+    if (this.footerKey && key !== this.footerKey) {
+      this.tweens.killTweensOf(c);
+      c.setY(40).setAlpha(0.3);
+      this.tweens.add({ targets: c, y: 0, alpha: 1, duration: 220, ease: 'Cubic.easeOut' });
+    }
+    this.footerKey = key;
 
     const ctx: SheetCtx = { ui, store, parent: c, W, H, top, dispose: (fn) => this.disposers.push(fn) };
     const sheet = store.sheet;

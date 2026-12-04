@@ -26,6 +26,8 @@ export class CameraController extends Phaser.Events.EventEmitter {
     private world: { w: number; h: number },
     private readonly dpr: number,
     private readonly pad = MAP_PAD,
+    /** Extra margin above the map (the floating HUD sits there). */
+    private readonly padTop = MAP_PAD,
   ) {
     super();
     const input = scene.input;
@@ -180,7 +182,7 @@ export class CameraController extends Phaser.Events.EventEmitter {
   private updateMinZoom(): void {
     const vw = this.cam.width / this.dpr;
     const vh = this.cam.height / this.dpr;
-    this.minZoomCss = Math.min(vw / (this.world.w + this.pad * 2), vh / (this.world.h + this.pad * 2));
+    this.minZoomCss = Math.min(vw / (this.world.w + this.pad * 2), vh / (this.world.h + this.pad + this.padTop));
   }
 
   /** Zoom while keeping the world point under screen position (sx, sy) fixed. */
@@ -201,9 +203,9 @@ export class CameraController extends Phaser.Events.EventEmitter {
         ? this.world.w / 2
         : Phaser.Math.Clamp(cx, viewW / 2 - this.pad, this.world.w + this.pad - viewW / 2);
     const fy =
-      viewH >= this.world.h + 2 * this.pad
-        ? this.world.h / 2
-        : Phaser.Math.Clamp(cy, viewH / 2 - this.pad, this.world.h + this.pad - viewH / 2);
+      viewH >= this.world.h + this.pad + this.padTop
+        ? (this.world.h + this.pad - this.padTop) / 2
+        : Phaser.Math.Clamp(cy, viewH / 2 - this.padTop, this.world.h + this.pad - viewH / 2);
     this.cam.setScroll(fx - this.cam.width / 2, fy - this.cam.height / 2);
   }
 

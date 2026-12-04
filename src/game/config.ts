@@ -29,8 +29,14 @@ export const COLORS = {
 
 export const FONT = 'Nunito, system-ui, sans-serif';
 
-/** CSS-pixel space reserved above the map for the HUD. The footer height varies (see store.ts). */
-export const TOP_INSET = 124;
+/** The map fills the screen above the footer; the HUD floats over it (cash, income, settings, name, floors). */
+export const TOP_INSET = 0;
+
+/** Extra empty map above the first row, so the floating HUD does not cover shops when the map is scrolled to the top. */
+export const HUD_PAD = 70;
+
+/** Where the floor buttons start (below the floating HUD pills). */
+export const FLOORS_TOP = 118;
 
 /** Empty margin (world px) the camera may scroll past the map edge; also keeps shops clear of the floor buttons. */
 export const MAP_PAD = 72;

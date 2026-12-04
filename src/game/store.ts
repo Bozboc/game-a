@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
+import { classify, snapshot } from '../core/changes';
+import type { Change } from '../core/changes';
 import type { CommandResult } from '../core/commands';
 import type { Simulation } from '../core/simulation';
+import { audio } from './audio';
 import type { Catalog, CategoryId, FloorLayout, GameState } from '../core/types';
 
 /** What the bottom sheet is showing. null = the home overview. */
@@ -9,7 +12,7 @@ export type UnitTab = 'menu' | 'upgrades' | 'staff';
 
 /** Heights (CSS px) of the footer area; the map camera fills the space between the HUD and the footer. */
 export const FOOTER_HOME = 226;
-export const FOOTER_UNIT = 372;
+export const FOOTER_UNIT = 404;
 export const FOOTER_FLOOR = 250;
 
 /**
@@ -49,16 +52,33 @@ export class GameStore extends Phaser.Events.EventEmitter {
 
   /** Run a player command; saves and notifies on success, reports the reason on failure. */
   run(command: (state: GameState, catalog: Catalog) => CommandResult): CommandResult {
+    const before = snapshot(this.state);
     const result = command(this.state, this.catalog);
     if (result.ok) {
+      const change = classify(before, snapshot(this.state));
+      this.playChange(change);
+      if (change !== 'none') this.emit('fx', change);
       this.sim.rng.state = this.state.rngState; // commands may draw seeds; keep the simulation's stream in step
       this.sim.refreshEconomy();
       this.persist();
       this.emit('state');
     } else {
+      audio.sfx('error');
       this.emit('error', result.reason);
     }
     return result;
+  }
+
+  private playChange(change: Change): void {
+    if (change !== 'none') audio.sfx(change);
+  }
+
+  /** Switch music or effects on/off; remembered in the save. */
+  setSound(kind: 'music' | 'sfx', on: boolean): void {
+    this.state.settings = { music: true, sfx: true, ...this.state.settings, [kind]: on };
+    audio.setEnabled(this.state.settings.music, this.state.settings.sfx);
+    this.persist();
+    this.emit('settings');
   }
 
   /** Ask which cuisine a new restaurant serves (or cancel with null). */

@@ -227,15 +227,34 @@ function ownedBody(c: SheetCtx, unit: UnitState, cat: CategoryDef, ctx: ShopCtx 
     list.addRow(row, y);
     y += row.height;
   };
+  /** Tiles in a grid, three across, instead of one long list. */
+  const tiles = (builders: ((tw: number) => ListRow)[], th: number): void => {
+    const gap = 8;
+    const cols = 3;
+    const tw = (rw - gap * (cols - 1)) / cols;
+    builders.forEach((build, i) => {
+      list.addRow(build(tw), y + Math.floor(i / cols) * th, (i % cols) * (tw + gap));
+    });
+    y += Math.ceil(builders.length / cols) * th;
+  };
   if (c.store.tab === 'menu') {
     add(nameRow(c, rw, unit));
-    for (const item of itemsOf(c.store.catalog, unit)) add(menuRow(c, rw, unit.id, item, unit, cat));
+    tiles(
+      itemsOf(c.store.catalog, unit).map((item) => (tw: number) => menuTile(c, tw, unit.id, item, unit, cat)),
+      TILE_MENU,
+    );
   } else if (c.store.tab === 'upgrades') {
-    for (const up of shop.upgrades) add(upgradeRow(c, rw, unit, up, ctx));
+    tiles(
+      shop.upgrades.map((up) => (tw: number) => upgradeTile(c, tw, unit, up, ctx)),
+      TILE_UPGRADE,
+    );
     add(closeRow(c, rw, unit, cat, mult));
   } else {
     add(wagesRow(c, rw, shop, unit));
-    for (const role of shop.staff) add(staffRow(c, rw, unit, role, mult));
+    tiles(
+      shop.staff.map((role) => (tw: number) => staffTile(c, tw, unit, role, mult)),
+      TILE_STAFF,
+    );
   }
   list.finish();
   covers(c, listTop, listBottom);
@@ -282,88 +301,122 @@ function nameRow(c: SheetCtx, rw: number, unit: UnitState): ListRow {
   return { node, height: h, buttons: [rename, shuffle] };
 }
 
-function menuRow(c: SheetCtx, rw: number, unitId: string, def: ItemDef, unit: UnitState, cat: CategoryDef): ListRow {
+const TILE_MENU = 124;
+const TILE_UPGRADE = 150;
+const TILE_STAFF = 168;
+const TILE_BUILD = 118;
+
+/** A small card in a grid. */
+function tileNode(c: SheetCtx, tw: number, th: number): Container {
+  return rowNode(c, tw, th);
+}
+
+const wrapped = (t: Phaser.GameObjects.Text, w: number): Phaser.GameObjects.Text => {
+  t.setWordWrapWidth(w);
+  return t;
+};
+
+function menuTile(c: SheetCtx, tw: number, unitId: string, def: ItemDef, unit: UnitState, cat: CategoryDef): ListRow {
   const { ui, store } = c;
-  const h = 54;
-  const node = rowNode(c, rw, h);
+  const node = tileNode(c, tw, TILE_MENU);
   const st = unit.items[def.id];
   const unlocked = !!st?.unlocked;
   const buttons: UiButton[] = [];
-  ui.rect(node, 14, 17, 12, 12, 6, hex(cat.color), unlocked ? 1 : 0.35);
-  ui.text(node, 36, 17, def.name, 14, 800, unlocked ? COLORS.inkCss : COLORS.muted);
+  ui.rect(node, 9, 12, 8, 8, 4, hex(cat.color), unlocked ? 1 : 0.35);
+  wrapped(ui.text(node, 22, 8, def.name, 12, 800, unlocked ? COLORS.inkCss : COLORS.muted, [0, 0]), tw - 30);
 
   if (unlocked && st) {
-    ui.text(node, 36, 34, `Base ${formatPrice(def.price)}`, 11, 700, COLORS.muted);
-    const cx = rw - 70;
-    ui.text(node, cx, 17, formatPrice(itemPrice(def, st)), 15, 900, COLORS.inkCss, [0.5, 0.5], 'center');
-    ui.text(node, cx, 34, `${Math.round(st.mult * 100)}%`, 10.5, 800, COLORS.muted, [0.5, 0.5], 'center');
+    ui.text(node, tw / 2, 58, formatPrice(itemPrice(def, st)), 19, 900, COLORS.inkCss, [0.5, 0.5], 'center');
+    ui.text(
+      node,
+      tw / 2,
+      78,
+      `${Math.round(st.mult * 100)}% of ${formatPrice(def.price)}`,
+      10,
+      800,
+      COLORS.muted,
+      [0.5, 0.5],
+      'center',
+    );
     const step = (dir: 1 | -1, label: string, x: number): UiButton =>
       ui.button(node, {
         x,
-        y: 23,
-        w: 30,
-        h: 30,
+        y: 98,
+        w: (tw - 24) / 2,
+        h: 28,
         label,
-        size: 20,
+        size: 19,
         radius: 10,
         ...GREY_BTN,
         onClick: () => store.run((s, k) => adjustPrice(s, k, unitId, def.id, dir)),
       });
-    buttons.push(step(-1, '−', rw - 114), step(1, '+', rw - 26));
+    const bw = (tw - 24) / 2;
+    buttons.push(step(-1, '−', 8 + bw / 2), step(1, '+', tw - 8 - bw / 2));
   } else {
-    ui.text(node, 36, 34, 'Locked — unlock to sell it', 11, 700, COLORS.muted);
+    ui.text(node, tw / 2, 62, 'Locked', 11, 800, COLORS.muted, [0.5, 0.5], 'center');
     buttons.push(
       ui.button(node, {
-        x: rw - 66,
-        y: 23,
-        w: 108,
-        h: 32,
-        label: `Unlock ${formatShort(def.unlockCost)}`,
+        x: tw / 2,
+        y: 98,
+        w: tw - 16,
+        h: 28,
+        label: formatShort(def.unlockCost),
         icon: 'cash',
-        size: 12.5,
+        size: 12,
         dim: store.state.cash < def.unlockCost,
         onClick: () => store.run((s, k) => unlockItem(s, k, unitId, def.id)),
       }),
     );
   }
-  return { node, height: h, buttons };
+  return { node, height: TILE_MENU, buttons };
 }
 
-function upgradeRow(c: SheetCtx, rw: number, unit: UnitState, def: UpgradeDef, ctx: ShopCtx | undefined): ListRow {
+function upgradeTile(c: SheetCtx, tw: number, unit: UnitState, def: UpgradeDef, ctx: ShopCtx | undefined): ListRow {
   const { ui, store } = c;
-  const h = 70;
-  const node = rowNode(c, rw, h);
+  const node = tileNode(c, tw, TILE_UPGRADE);
   const level = unit.upgrades[def.id] ?? 0;
   const maxed = level >= def.maxLevel;
-  ui.text(node, 14, 17, def.name, 14, 800, COLORS.inkCss);
-  const cur = ui.text(node, 14, 38, `${def.stat} ${formatUpgradeValue(def, level, ctx)}`, 12.5, 800, '#4B5876');
-  if (!maxed)
-    ui.text(node, 14 + cur.width + 6, 38, `→ ${formatUpgradeValue(def, level + 1, ctx)}`, 12.5, 900, COLORS.green);
-  ui.text(node, 14, 55, `Level ${level}/${def.maxLevel}`, 10.5, 800, COLORS.muted);
+  wrapped(ui.text(node, 9, 8, def.name, 12, 800, COLORS.inkCss, [0, 0]), tw - 16);
+  ui.text(node, 9, 46, def.stat, 10, 800, COLORS.muted, [0, 0.5]);
+  const cur = ui.text(node, 9, 64, formatUpgradeValue(def, level, ctx) || '0', 14, 900, '#4B5876', [0, 0.5]);
+  if (!maxed) {
+    ui.text(
+      node,
+      9 + cur.width + 5,
+      64,
+      `→ ${formatUpgradeValue(def, level + 1, ctx)}`,
+      14,
+      900,
+      COLORS.green,
+      [0, 0.5],
+    );
+  }
+  ui.text(node, 9, 86, `Level ${level}/${def.maxLevel}`, 10, 800, COLORS.muted, [0, 0.5]);
 
   const cost = upgradeCost(def, level, store.catalog.balance, ctx?.mult ?? 1);
   const button = maxed
     ? ui.button(node, {
-        x: rw - 62,
-        y: 32,
-        w: 102,
-        h: 38,
+        x: tw / 2,
+        y: 112,
+        w: tw - 16,
+        h: 30,
         label: 'MAX',
-        size: 13,
+        size: 12.5,
         ...GREY_BTN,
         onClick: () => undefined,
       })
     : ui.button(node, {
-        x: rw - 62,
-        y: 32,
-        w: 102,
-        h: 38,
+        x: tw / 2,
+        y: 112,
+        w: tw - 16,
+        h: 30,
         label: formatShort(cost),
         icon: 'cash',
+        size: 12.5,
         dim: store.state.cash < cost,
         onClick: () => store.run((s, k) => buyUpgrade(s, k, unit.id, def.id)),
       });
-  return { node, height: h, buttons: [button] };
+  return { node, height: TILE_UPGRADE, buttons: [button] };
 }
 
 /** Closing your own shop returns part of the build cost and frees the unit. */
@@ -403,35 +456,36 @@ function wagesRow(c: SheetCtx, rw: number, shop: ShopDef, unit: UnitState): List
   return { node, height: 30, buttons: [] };
 }
 
-function staffRow(c: SheetCtx, rw: number, unit: UnitState, role: StaffRoleDef, mult: number): ListRow {
+function staffTile(c: SheetCtx, tw: number, unit: UnitState, role: StaffRoleDef, mult: number): ListRow {
   const { ui, store } = c;
-  const h = 84;
-  const node = rowNode(c, rw, h);
+  const node = tileNode(c, tw, TILE_STAFF);
   const st = unit.staff[role.id] ?? { count: 0, level: 1 };
   const balance = store.catalog.balance;
   const wage = Math.round(role.salary * (1 + 0.25 * (st.level - 1)));
   const limit = maxStaffFor(role, mult);
-  ui.text(node, 14, 17, role.name, 14, 800, COLORS.inkCss);
+  wrapped(ui.text(node, 9, 8, role.name, 12, 800, COLORS.inkCss, [0, 0]), tw - 16);
+  ui.text(node, 9, 44, `Hired ${st.count}/${limit}`, 11.5, 800, '#4B5876', [0, 0.5]);
   ui.text(
     node,
-    14,
-    38,
-    `Hired ${st.count}/${limit} · Skill ${'★'.repeat(st.level)}${'☆'.repeat(balance.staffMaxSkill - st.level)}`,
-    11.5,
+    9,
+    61,
+    '★'.repeat(st.level) + '☆'.repeat(balance.staffMaxSkill - st.level),
+    11,
     800,
-    '#4B5876',
+    '#C98516',
+    [0, 0.5],
   );
-  ui.text(node, 14, 56, `Wage ${formatShort(wage)}/month each`, 11, 700, COLORS.muted);
+  ui.text(node, 9, 78, `${formatShort(wage)}/mo each`, 10, 700, COLORS.muted, [0, 0.5]);
 
   const full = st.count >= limit;
   const hire = ui.button(node, {
-    x: rw - 66,
-    y: 22,
-    w: 112,
-    h: 32,
-    label: full ? 'FULL' : `Hire ${formatShort(role.hireCost)}`,
+    x: tw / 2,
+    y: 106,
+    w: tw - 16,
+    h: 28,
+    label: full ? 'FULL' : formatShort(role.hireCost),
     icon: full ? undefined : 'cash',
-    size: 12.5,
+    size: 12,
     dim: !full && store.state.cash < role.hireCost,
     ...(full ? GREY_BTN : {}),
     onClick: () => store.run((s, k) => hireStaff(s, k, unit.id, role.id)),
@@ -439,18 +493,18 @@ function staffRow(c: SheetCtx, rw: number, unit: UnitState, role: StaffRoleDef, 
 
   const maxed = st.level >= balance.staffMaxSkill;
   const cost = staffSkillCost(role, st.level, balance);
-  const label = st.count === 0 ? 'Hire first' : maxed ? 'MAX SKILL' : `★ Train ${formatShort(cost)}`;
+  const label = st.count === 0 ? 'Hire first' : maxed ? 'MAX ★' : `★ ${formatShort(cost)}`;
   const train = ui.button(node, {
-    x: rw - 66,
-    y: 58,
-    w: 112,
-    h: 32,
+    x: tw / 2,
+    y: 138,
+    w: tw - 16,
+    h: 28,
     label,
-    size: 12.5,
+    size: 12,
     ...(st.count === 0 || maxed ? GREY_BTN : GOLD_BTN),
     onClick: () => store.run((s, k) => upgradeStaff(s, k, unit.id, role.id)),
   });
-  return { node, height: h, buttons: [hire, train] };
+  return { node, height: TILE_STAFF, buttons: [hire, train] };
 }
 
 // ---- leased
@@ -565,29 +619,30 @@ function emptyBody(c: SheetCtx, unitId: string, layout: UnitLayout, floor: Floor
     COLORS.muted,
   );
   list.addRow({ node: head, height: headH, buttons: [] }, leaseH);
+  const gap = 8;
+  const tw = (rw - gap * 2) / 3;
   options.forEach((cat, i) => {
-    const h = 70;
-    const node = rowNode(c, rw, h);
+    const node = tileNode(c, tw, TILE_BUILD);
     const build = openShopCost(store.catalog, cat.id, size);
-    ui.rect(node, 10, 9, 52, 52, 12, 0xf4f6fb);
-    ui.fitImage(node, `unit-${cat.id}`, 36, 35, 44, 44);
-    ui.text(node, 74, 25, cat.name, 15, 900, COLORS.inkCss);
-    ui.text(node, 74, 46, cat.hasCuisine ? 'Choose a cuisine next' : 'Your own shop and staff', 11, 700, COLORS.muted);
+    ui.rect(node, tw / 2 - 25, 8, 50, 50, 12, 0xf4f6fb);
+    ui.fitImage(node, `unit-${cat.id}`, tw / 2, 33, 42, 42);
+    ui.text(node, tw / 2, 70, cat.name, 12, 900, COLORS.inkCss, [0.5, 0.5], 'center');
     const own = ui.button(node, {
-      x: rw - 68,
-      y: 35,
-      w: 112,
-      h: 34,
-      label: `Build ${formatShort(build)}`,
+      x: tw / 2,
+      y: 94,
+      w: tw - 16,
+      h: 28,
+      label: formatShort(build),
       icon: 'cash',
-      size: 12.5,
+      size: 12,
       dim: store.state.cash < build,
       onClick: () =>
         cat.hasCuisine
           ? store.pickCuisine({ unitId, category: cat.id, mode: 'own' })
           : store.run((s, k) => openShop(s, k, unitId, cat.id)),
     });
-    list.addRow({ node, height: h, buttons: [own] }, leaseH + headH + i * h);
+    const top = leaseH + headH + Math.floor(i / 3) * TILE_BUILD;
+    list.addRow({ node, height: TILE_BUILD, buttons: [own] }, top, (i % 3) * (tw + gap));
   });
   list.finish();
   covers(c, listTop, listBottom);
@@ -614,25 +669,19 @@ function cuisineList(
   const cat = findCategory(store.catalog, pending.category);
   if (!cat) return;
   const build = openShopCost(store.catalog, cat.id, layout.size);
+  const gap = 8;
+  const tw = (rw - gap * 2) / 3;
   store.catalog.cuisines.forEach((cu, i) => {
-    const h = 70;
-    const node = rowNode(c, rw, h);
-    ui.rect(node, 10, 11, 48, 48, 12, hex(cu.color));
-    ui.fitImage(node, 'unit-restaurant', 34, 35, 34, 34);
-    ui.text(node, 70, 22, cu.name, 14.5, 900, COLORS.inkCss);
-    const dishes = cu.items
-      .filter((it) => it.unlockCost === 0)
-      .slice(0, 3)
-      .map((it) => it.name)
-      .join(', ');
-    const t = ui.text(node, 70, 42, dishes, 10.5, 700, COLORS.muted);
-    t.setWordWrapWidth(rw - 70 - 112);
+    const node = tileNode(c, tw, TILE_BUILD);
+    ui.rect(node, tw / 2 - 25, 8, 50, 50, 12, hex(cu.color));
+    ui.fitImage(node, 'unit-restaurant', tw / 2, 33, 36, 36);
+    ui.text(node, tw / 2, 70, cu.name, 12, 900, COLORS.inkCss, [0.5, 0.5], 'center');
     const btn = ui.button(node, {
-      x: rw - 62,
-      y: 35,
-      w: 104,
-      h: 34,
-      label: `Build ${formatShort(build)}`,
+      x: tw / 2,
+      y: 94,
+      w: tw - 16,
+      h: 28,
+      label: formatShort(build),
       icon: 'cash',
       size: 12,
       dim: store.state.cash < build,
@@ -641,7 +690,7 @@ function cuisineList(
         if (r.ok) store.pickCuisine(null);
       },
     });
-    list.addRow({ node, height: h, buttons: [btn] }, i * h);
+    list.addRow({ node, height: TILE_BUILD, buttons: [btn] }, Math.floor(i / 3) * TILE_BUILD, (i % 3) * (tw + gap));
   });
 }
 

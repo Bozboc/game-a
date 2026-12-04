@@ -337,3 +337,29 @@ describe('location rent, random tenants and names', () => {
     expect(FLOORS.every((f) => !('road' in f))).toBe(true);
   });
 });
+
+import { classify, snapshot } from '../src/core/changes';
+import { unlockUnit } from '../src/core/commands';
+
+describe('what an action did (sounds and effects)', () => {
+  const act = (s: ReturnType<typeof createInitialState>, run: () => unknown) => {
+    const before = snapshot(s);
+    run();
+    return classify(before, snapshot(s));
+  };
+
+  it('tells building, leasing, unlocking, spending and earning apart', () => {
+    const s = createInitialState(CATALOG, 3);
+    s.cash = 1e7;
+    expect(act(s, () => openShop(s, CATALOG, 'F1-A3', 'cafe'))).toBe('build');
+    expect(act(s, () => leaseUnit(s, CATALOG, 'F1-A4'))).toBe('lease');
+    expect(act(s, () => unlockUnit(s, CATALOG, 'F1-A5'))).toBe('unlock');
+    expect(act(s, () => buyUpgrade(s, CATALOG, 'F1-A3', 'tables'))).toBe('spend');
+    expect(
+      act(s, () => {
+        s.cash += 500;
+      }),
+    ).toBe('cash');
+    expect(act(s, () => undefined)).toBe('none');
+  });
+});

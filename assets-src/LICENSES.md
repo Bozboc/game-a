@@ -8,6 +8,9 @@ drawings made for this project (hand-written SVG and `tools/gen_props.py`).
 They follow the genre's visual language but copy no art, names or layouts from any
 commercial game.
 
+Sound is generated at runtime with the Web Audio API (`src/game/audio.ts`): the background music and every sound
+effect are synthesised from oscillators and noise, so there are no audio files and nothing to license.
+
 ## External assets
 None yet.
 

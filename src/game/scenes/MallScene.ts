@@ -6,9 +6,10 @@ import { generateShopPlan } from '../../core/shopgen';
 import { UNIT_SIZE_PX } from '../../core/types';
 import type { UnitLayout, UnitState } from '../../core/types';
 import { CameraController } from '../CameraController';
+import { audio } from '../audio';
 import { ShopperLayer } from '../ShopperLayer';
 import { findUnit } from '../../core/catalog';
-import { COLORS, FONT, MAP_PAD, SERVICES_KEY, TOP_INSET } from '../config';
+import { COLORS, FONT, HUD_PAD, MAP_PAD, SERVICES_KEY, TOP_INSET } from '../config';
 import type { Services } from '../config';
 import { drawBareFloor, drawInterior, drawWalls } from '../shopDraw';
 import type { GameStore } from '../store';
@@ -32,6 +33,9 @@ export class MallScene extends Phaser.Scene {
   private unitLayer!: Phaser.GameObjects.Container;
   private selectGfx!: Phaser.GameObjects.Graphics;
   private shoppers!: ShopperLayer;
+  private fxLayer!: Phaser.GameObjects.Container;
+  /** Status of each unit the last time it was drawn, to spot what just changed (built, leased, unlocked). */
+  private lastStatus = new Map<string, string>();
   private stopVisits?: () => void;
 
   constructor() {
@@ -50,8 +54,10 @@ export class MallScene extends Phaser.Scene {
     this.worldLayer = this.add.container(0, 0);
     this.unitLayer = this.add.container(0, 0);
     this.shoppers = new ShopperLayer(this, this.store.floor, this.services.dpr);
+    this.fxLayer = this.add.container(0, 0);
     this.selectGfx = this.add.graphics();
     this.stopVisits = this.store.sim.on((e) => {
+      if (e.type === 'Visit' && e.amount > 0) audio.sfx('sale');
       if (e.type === 'Visit') this.shoppers.spawnVisit(e, findUnit(this.store.catalog, e.unitId));
     });
 
@@ -61,6 +67,8 @@ export class MallScene extends Phaser.Scene {
       this.cameras.main,
       { w: this.store.floor.width, h: this.store.floor.height },
       this.services.dpr,
+      MAP_PAD,
+      MAP_PAD + HUD_PAD,
     );
     this.controller.on('tap', (x: number, y: number) => this.onTap(x, y));
 
@@ -68,11 +76,13 @@ export class MallScene extends Phaser.Scene {
     this.resetView();
 
     this.store.on('state', this.redrawUnits, this);
+    this.store.on('fx', this.onFx, this);
     this.store.on('sheet', this.onSheet, this);
     this.store.on('floor', this.onFloor, this);
     this.scale.on('resize', this.onResize, this);
     this.events.once('shutdown', () => {
       this.store.off('state', this.redrawUnits, this);
+      this.store.off('fx', this.onFx, this);
       this.store.off('sheet', this.onSheet, this);
       this.store.off('floor', this.onFloor, this);
       this.scale.off('resize', this.onResize, this);
@@ -109,7 +119,7 @@ export class MallScene extends Phaser.Scene {
       return st && (st.status === 'owned' || st.status === 'leased');
     });
     this.controller.setWorld(floor.width, floor.height);
-    this.controller.resetAt(START_ZOOM, -MAP_PAD, (mine ? mine.y : 0) - 40);
+    this.controller.resetAt(START_ZOOM, -MAP_PAD, (mine ? mine.y : 0) - HUD_PAD - 30);
   }
 
   private onFloor(): void {
@@ -252,12 +262,113 @@ export class MallScene extends Phaser.Scene {
     this.unitLayer.removeAll(true);
     for (const layout of this.store.floor.units) {
       const state = this.store.state.units[layout.id];
-      if (state) this.drawUnit(layout, state);
+      if (!state) continue;
+      const c = this.drawUnit(layout, state);
+      const before = this.lastStatus.get(layout.id);
+      this.lastStatus.set(layout.id, state.status);
+      if (before === undefined || before === state.status) continue;
+      if (state.status === 'owned') this.celebrate(layout, c, 'build', state);
+      else if (state.status === 'leased') this.celebrate(layout, c, 'lease', state);
+      else if (before === 'locked' && state.status === 'empty') this.celebrate(layout, c, 'unlock', state);
     }
     this.drawSelection();
   }
 
-  private drawUnit(layout: UnitLayout, state: UnitState): void {
+  // ---------------------------------------------------------------- effects
+
+  /** A shop was just built, leased, or a unit unlocked: it drops in with a flash, a burst of confetti and a label. */
+  private celebrate(
+    layout: UnitLayout,
+    c: Phaser.GameObjects.Container,
+    kind: 'build' | 'lease' | 'unlock',
+    state: UnitState,
+  ): void {
+    const { w, h } = UNIT_SIZE_PX[layout.size];
+    const cx = layout.x + w / 2;
+    const cy = layout.y + h / 2;
+    if (kind !== 'unlock') {
+      c.setAlpha(0)
+        .setY(layout.y - 22)
+        .setScale(1, 0.96);
+      this.tweens.add({ targets: c, alpha: 1, y: layout.y, scaleY: 1, duration: 480, ease: 'Back.easeOut' });
+    }
+    const flash = this.add.rectangle(layout.x, layout.y, w, h, 0xffffff, 0.9).setOrigin(0, 0);
+    this.fxLayer.add(flash);
+    this.tweens.add({ targets: flash, alpha: 0, duration: 650, onComplete: () => flash.destroy() });
+    this.burst(cx, cy, kind === 'unlock' ? 14 : 24, kind === 'build' ? 120 : 90);
+    const text =
+      kind === 'build'
+        ? `${state.name ?? 'Shop'} opens!`
+        : kind === 'lease'
+          ? `Leased  +${formatShort(state.lease?.deposit ?? 0)}`
+          : 'Unlocked!';
+    this.floatText(cx, cy - 10, text, kind === 'unlock' ? '#5E6A88' : kind === 'lease' ? '#C98516' : '#2EBD6B');
+  }
+
+  /** Confetti flying out from a point. */
+  private burst(x: number, y: number, count: number, reach: number): void {
+    const colors = [0xf5b800, 0x3dbe6e, 0x3a55d6, 0xe5484d, 0xffffff, 0xff9f43];
+    for (let i = 0; i < count; i++) {
+      const size = Phaser.Math.Between(4, 8);
+      const p = this.add.rectangle(x, y, size, size, colors[i % colors.length], 1).setAngle(Phaser.Math.Between(0, 90));
+      this.fxLayer.add(p);
+      const a = Phaser.Math.FloatBetween(0, Math.PI * 2);
+      const d = Phaser.Math.FloatBetween(reach * 0.4, reach);
+      this.tweens.add({
+        targets: p,
+        x: x + Math.cos(a) * d,
+        y: y + Math.sin(a) * d + 14,
+        alpha: 0,
+        angle: p.angle + Phaser.Math.Between(-180, 180),
+        scale: 0.4,
+        duration: Phaser.Math.Between(550, 950),
+        ease: 'Cubic.easeOut',
+        onComplete: () => p.destroy(),
+      });
+    }
+  }
+
+  private floatText(x: number, y: number, text: string, color: string): void {
+    const t = this.add
+      .text(x, y, text, {
+        fontFamily: FONT,
+        fontStyle: '900',
+        fontSize: '17px',
+        color,
+        stroke: '#FFFFFF',
+        strokeThickness: 5,
+        resolution: this.services.dpr * 2,
+      })
+      .setOrigin(0.5)
+      .setScale(0.6);
+    this.fxLayer.add(t);
+    this.tweens.add({ targets: t, scale: 1, duration: 220, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: t, y: y - 46, alpha: 0, delay: 650, duration: 700, onComplete: () => t.destroy() });
+  }
+
+  /** Buying something for the open shop (upgrade, hire, item): a small ring and sparkles at the shop. */
+  private onFx(kind: string): void {
+    const sheet = this.store.sheet;
+    if (sheet?.type !== 'unit' || (kind !== 'spend' && kind !== 'cash')) return;
+    const u = this.store.floor.units.find((x) => x.id === sheet.id);
+    if (!u) return;
+    const s = UNIT_SIZE_PX[u.size];
+    const cx = u.x + s.w / 2;
+    const cy = u.y + s.h / 2;
+    const ring = this.add.circle(cx, cy, 24, 0xffffff, 0).setStrokeStyle(4, kind === 'spend' ? 0x3a55d6 : 0x3dbe6e);
+    this.fxLayer.add(ring);
+    this.tweens.add({
+      targets: ring,
+      scale: 2.6,
+      alpha: 0,
+      duration: 520,
+      ease: 'Cubic.easeOut',
+      onComplete: () => ring.destroy(),
+    });
+    this.burst(cx, cy, 8, 60);
+  }
+
+  private drawUnit(layout: UnitLayout, state: UnitState): Phaser.GameObjects.Container {
     const { w, h } = UNIT_SIZE_PX[layout.size];
     const c = this.add.container(layout.x, layout.y);
     this.unitLayer.add(c);
@@ -277,41 +388,39 @@ export class MallScene extends Phaser.Scene {
         state.name ?? (cuisine ? cuisine.name : cat.name),
         hex(cuisine ? cuisine.color : cat.color),
         '#FFFFFF',
-        owned ? { text: 'OWNED', fill: 0x2ebd6b } : { text: 'LEASED', fill: 0xf2b33d, color: COLORS.inkCss },
+        owned ? 'badge-owned' : 'badge-leased',
       );
-      return;
+      return c;
     }
 
     const locked = state.status === 'locked';
     drawBareFloor(g, w, h, locked);
     drawWalls(g, w, h, layout.facing, locked ? null : defaultDoor(layout));
     if (locked) {
-      this.fascia(c, layout, 'CLOSED', 0x9aa6c2, '#FFFFFF');
+      this.fascia(c, layout, '', 0x9aa6c2, '#FFFFFF', undefined, 'icon-lock');
       const lock = this.makeImage('icon-lock', w / 2 - 20, h / 2 - 34, 40);
       if (lock) c.add(lock);
       c.add(this.pill(w / 2, h / 2 + 24, formatShort(layout.unlockCost), 0xffffff, INK, COLORS.inkCss));
     } else {
-      this.fascia(c, layout, 'TO LET', 0xb3bdd3, '#FFFFFF');
-      const board = this.add
-        .graphics()
-        .fillStyle(0xffffff)
-        .fillRoundedRect(w / 2 - 38, h / 2 - 18, 76, 36, 8)
-        .lineStyle(2, INK)
-        .strokeRoundedRect(w / 2 - 38, h / 2 - 18, 76, 36, 8);
-      c.add(board);
-      c.add(this.label(w / 2, h / 2 - 5, 'TO LET', 12, '#E5484D'));
-      c.add(this.label(w / 2, h / 2 + 9, 'tap to lease or build', 7.5, COLORS.muted));
+      this.fascia(c, layout, '', 0xb3bdd3, '#FFFFFF', undefined, 'badge-tolet');
+      const sign = this.makeImage('sign-tolet', w / 2 - 24, h / 2 - 27, 48);
+      if (sign) c.add(sign);
     }
+    return c;
   }
 
-  /** Shop-front sign on the concourse side of a unit: name, plus an owned/leased badge. */
+  /**
+   * Shop-front sign on the concourse side of a unit: the shop's name and an owned/leased icon badge.
+   * Empty and locked units show just an icon (for rent / padlock) instead of words.
+   */
   private fascia(
     c: Phaser.GameObjects.Container,
     layout: UnitLayout,
     name: string,
     fill: number,
     textColor: string,
-    badge?: { text: string; fill: number; color?: string },
+    badgeIcon?: string,
+    iconOnly?: string,
   ): void {
     const { w, h } = UNIT_SIZE_PX[layout.size];
     const horizontal = layout.facing === 'N' || layout.facing === 'S';
@@ -327,19 +436,30 @@ export class MallScene extends Phaser.Scene {
       .lineStyle(1.8, INK)
       .strokeRoundedRect(x, y, bw, bh, 5);
     c.add(g);
-    const text = this.label(x + bw / 2, y + bh / 2, name, 9.5, textColor);
-    if (!horizontal) text.setAngle(layout.facing === 'E' ? 90 : -90);
-    // long names shrink to fit the sign (leaving room for the badge)
-    const withBadge = !!badge && horizontal && bw > 88;
-    const room = (horizontal ? bw : bh) - (withBadge ? 62 : 14);
-    if (text.width > room) text.setScale(room / text.width);
-    if (badge && horizontal && bw > 88) {
-      text.setX(x + bw / 2 - 18);
-      c.add(text);
-      c.add(this.pill(x + bw - 26, y + bh / 2, badge.text, badge.fill, INK, badge.color ?? '#FFFFFF', 7.5));
-    } else {
-      c.add(text);
+    const iconSize = FASCIA + 6;
+    const place = (key: string, cx: number, cy: number): void => {
+      const img = this.makeImage(key, cx - iconSize / 2, cy - iconSize / 2, iconSize);
+      if (img) c.add(img);
+    };
+    if (iconOnly) {
+      place(iconOnly, x + bw / 2, y + bh / 2);
+      return;
     }
+    const slot = iconSize + 2; // room for the badge at the end of the sign
+    const cx = horizontal ? x + (bw - slot) / 2 : x + bw / 2;
+    const cy = horizontal ? y + bh / 2 : y + (bh - slot) / 2;
+    const text = this.label(cx, cy, name, 9.5, textColor);
+    if (!horizontal) text.setAngle(layout.facing === 'E' ? 90 : -90);
+    // long names shrink to fit the sign
+    const room = (horizontal ? bw : bh) - slot - 10;
+    if (text.width > room) text.setScale(room / text.width);
+    c.add(text);
+    if (badgeIcon)
+      place(
+        badgeIcon,
+        horizontal ? x + bw - slot / 2 - 2 : x + bw / 2,
+        horizontal ? y + bh / 2 : y + bh - slot / 2 - 2,
+      );
   }
 
   /** Blue outline around the unit whose sheet is open. */

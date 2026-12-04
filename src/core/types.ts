@@ -241,4 +241,6 @@ export interface GameState {
   /** The month in progress, and the one before it (null until a month has finished). */
   ledger: Ledger;
   lastReport: Ledger | null;
+  /** Sound options (absent in older saves = both on). */
+  settings?: { music: boolean; sfx: boolean };
 }

@@ -79,6 +79,18 @@ Status: ✅ done · 🔄 in progress · ⬜ todo
 - ✅ Removed the gem currency and icon; the coin icon became a green **cash** icon everywhere; removed the unused nav bar under the home panel; removed the road, bus and pavement, so shoppers now walk in through the entrance from outside
 - ⬜ Ideas: a custom in-game name editor (the prompt may be blocked on some platforms), rent changing with mall rating
 
+## Phase 3d — Tiles and a full-screen map ✅ (owner request, Dec 2026)
+- ✅ Shop sheets use **3-column tiles** instead of lists: menu items (price − / +), upgrades (old → new, buy), staff (hire / train), and the build and cuisine pickers; the lease card stays full width
+- ✅ The map fills the whole screen above the footer; cash, income/min, settings and the mall name are **floating pills** over it (extra empty map above the first row keeps shops clear of them)
+- ✅ Removed the unused task-list icon and its red dot; the home panel has no nav buttons
+
+## Phase 3e — Sound, animation, icons ✅ (owner request, Dec 2026)
+- ✅ **Audio** (`src/game/audio.ts`): looping background tune (Cmaj7–Am7–Dm7–G7 pad, bass, plucked arpeggio, soft hats) and effects — sale "ka-ching" (rate-limited), cash, spending, building (thud, hammer, chime), leasing, unlock, month closed, error, tap — all synthesised with Web Audio, no files. Starts on the first tap (browser rule), pauses when the tab is hidden. Gear button opens a **Sound** card with Music / Effects toggles (saved in the game state)
+- ✅ Sounds are chosen from what an action did (`src/core/changes.ts`: build / lease / unlock / spend / cash), so every button gets the right sound without extra wiring
+- ✅ **Animations**: a new shop drops in with a flash, confetti and an "opens!" label; leasing shows "Leased +deposit"; unlocking a unit flashes and bursts; buying for the open shop rings and sparkles; the cash figure bumps red/green; the bottom sheet slides up when it changes
+- ✅ **Icons instead of words** on the shop fronts: green shop badge = owned, gold key = leased, red price tag = for rent, padlock = closed, plus a hanging "for rent" sign inside empty units
+- ⬜ Not verified by ear (no speakers in the test setup): please check the mix and volume on a phone; Playables audio gating and a separate volume slider come later
+
 ## Phase 3 (original checklist)
 - ⬜ GameState, fixed-tick loop, seeded RNG, time (day/month)
 - ⬜ Waypoint graph + A* + shopper movement

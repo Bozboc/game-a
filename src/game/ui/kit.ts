@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audio } from '../audio';
 import { COLORS, FONT } from '../config';
 
 type Origin = [number, number];
@@ -61,7 +62,10 @@ export class UiButton extends Phaser.GameObjects.Container {
     this.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       this.press(false);
       // A finger that moved far enough was scrolling a list, not tapping this button.
-      if (pointer.getDistance() < 12 * ui.dpr) opts.onClick();
+      if (pointer.getDistance() < 12 * ui.dpr) {
+        audio.sfx('tap');
+        opts.onClick();
+      }
     });
   }
 
@@ -215,8 +219,9 @@ export class ScrollList {
     input.on('wheel', this.onWheel, this);
   }
 
-  addRow(row: ListRow, top: number): void {
-    row.node.setPosition(0, top);
+  /** Add a row (or a tile, with `left` set) at a position relative to the list content. */
+  addRow(row: ListRow, top: number, left = 0): void {
+    row.node.setPosition(left, top);
     this.content.add(row.node);
     this.rows.push({ ...row, node: row.node });
     row.node.setData('top', top);
