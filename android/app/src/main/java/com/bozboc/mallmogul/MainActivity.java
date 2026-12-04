@@ -1,4 +1,4 @@
-package com.mallmogul.game;
+package com.bozboc.mallmogul;
 
 import android.os.Build;
 import android.os.Bundle;

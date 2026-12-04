@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.mallmogul.game',
+  appId: 'com.bozboc.mallmogul',
   appName: 'Mall Mogul',
   webDir: 'dist',
   backgroundColor: '#F7F9FD',

@@ -4,7 +4,7 @@ The game ships to Android as a Capacitor app: the web build (`dist/`) runs insid
 
 | | |
 |---|---|
-| App id | `com.mallmogul.game` (placeholder: change before any store listing) |
+| App id | `com.bozboc.mallmogul` (matches the other BozBoc apps; permanent once uploaded to Play) |
 | Capacitor | 8.x (the CLI of 9.x needs Node 24; this machine has Node 22) |
 | SDK | compile/target 36, min 24 (Android 7+) |
 | Orientation | portrait (set in `AndroidManifest.xml`) |

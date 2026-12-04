@@ -5,6 +5,7 @@ import { formatPrice } from '../../core/shop';
 import type { Ledger } from '../../core/types';
 import { dayOf, monthOf, secondsToMonthEnd } from '../../core/time';
 import { audio } from '../audio';
+import { TARGET } from '../../platform/target';
 import { COLORS, FLOORS_TOP, SERVICES_KEY } from '../config';
 import type { Services } from '../config';
 import type { GameStore } from '../store';
@@ -14,6 +15,9 @@ import type { SheetCtx } from '../ui/sheets';
 import type { MallScene } from './MallScene';
 
 type Container = Phaser.GameObjects.Container;
+
+/** The game's privacy policy page (also set in Play Console). */
+const PRIVACY_URL = 'https://mallmogul.risvan.me/privacy.html';
 
 /**
  * HUD overlay, drawn in CSS-pixel units inside a container scaled by the device pixel ratio:
@@ -288,9 +292,11 @@ export class UIScene extends Phaser.Scene {
     const cw = 190;
     const cx = W - cw - 10;
     const cy = 60;
-    ui.rect(s, cx, cy + 3, cw, 118, 18, COLORS.ink, 0.16);
-    ui.rect(s, cx, cy, cw, 118, 18, 0xffffff, 0.98);
-    ui.blocker(s, cx, cy, cw, 118);
+    const showPrivacy = TARGET !== 'playables'; // YouTube Playables builds must not link out
+    const ch = showPrivacy ? 168 : 118; // sound rows (+ the privacy policy link)
+    ui.rect(s, cx, cy + 3, cw, ch, 18, COLORS.ink, 0.16);
+    ui.rect(s, cx, cy, cw, ch, 18, 0xffffff, 0.98);
+    ui.blocker(s, cx, cy, cw, ch);
     ui.text(s, cx + 16, cy + 22, 'SOUND', 11, 900, COLORS.muted);
     const rows: ['music' | 'sfx', string][] = [
       ['music', 'Music'],
@@ -314,6 +320,21 @@ export class UIScene extends Phaser.Scene {
         onClick: () => store.setSound(key, !on),
       });
     });
+    // Google Play requires a privacy policy link inside the app (opens the system browser; nothing is sent from the game)
+    if (showPrivacy)
+      ui.button(s, {
+        x: cx + cw / 2,
+        y: cy + 138,
+        w: cw - 32,
+        h: 30,
+        label: 'Privacy policy',
+        size: 12.5,
+        radius: 12,
+        fill: 0xe3e8f2,
+        shadow: 0xcdd4e6,
+        textColor: COLORS.inkCss,
+        onClick: () => window.open(PRIVACY_URL, '_blank', 'noopener'),
+      });
   }
 
   /** A floating pill with a soft shadow, drawn over the map. */

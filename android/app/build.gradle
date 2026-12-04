@@ -9,10 +9,10 @@ if (keystoreFile.exists()) {
 }
 
 android {
-    namespace = "com.mallmogul.game"
+    namespace = "com.bozboc.mallmogul"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.mallmogul.game"
+        applicationId "com.bozboc.mallmogul"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Raise versionCode by 1 for EVERY upload to Play (it must always grow); versionName is what players see.

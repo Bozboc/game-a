@@ -7,7 +7,7 @@ the Console always has the last word; the sources are linked at the bottom.
 
 | | |
 |---|---|
-| **Package name (application ID)** | `com.mallmogul.game` — **permanent**: after the first upload it can never change |
+| **Package name (application ID)** | `com.bozboc.mallmogul` — **permanent**: after the first upload it can never change |
 | App name (store title) | Mall Mogul: Idle Mall Tycoon (28 of 30 characters) |
 | Version | `versionName 1.0.0`, `versionCode 1` (in `android/app/build.gradle`) |
 | Min / target / compile SDK | 24 (Android 7) / 36 / 36 |
@@ -15,8 +15,8 @@ the Console always has the last word; the sources are linked at the bottom.
 | Native code | none, so it is 64-bit compatible |
 | Format uploaded | Android App Bundle (`release/MallMogul.aab`), signed with the upload key |
 
-The package name lives in three places (`capacitor.config.ts` → `appId`, `android/app/build.gradle` →
-`applicationId` and `namespace`, and the folder/`package` of `MainActivity.java`). To change it **before** the
+The package name lives in `capacitor.config.ts` → `appId`, `android/app/build.gradle` → `applicationId` and
+`namespace`, `res/values/strings.xml`, and the folder/`package` of `MainActivity.java`. To change it **before** the
 first upload, change all three and rebuild; ask Claude to do it in one go.
 
 ## 2. The signing key — back it up
@@ -149,10 +149,10 @@ not use it (answer "No").
 |---|---|---|
 | `icon-512.png` | 512×512 PNG | Store icon |
 | `feature-graphic-1024x500.png` | 1024×500 PNG | Feature graphic (banner at the top of the listing) |
-| `screenshots/01…08-*.jpg` | 960×1706 (9:16) JPEG | Phone screenshots: overview, shop menu, build-or-lease, upgrades, food court, bank, lease, supply |
+| `screenshots/01…08-*.jpg` | 1080×1920 (9:16) JPEG | Phone screenshots: overview, shop menu, build-or-lease, upgrades, food court, bank, lease, supply |
 
 Regenerate the icon and banner with `python tools/gen_play_assets.py`. Screenshots are taken from the running game
-(dev server at 480×853, 2× pixel ratio, from a mall seeded with shops).
+(dev server at 480×853, 2× pixel ratio, from a mall seeded with shops, scaled up to 1080×1920 because Play wants at least 1080 px to promote them).
 
 ## Sources
 
