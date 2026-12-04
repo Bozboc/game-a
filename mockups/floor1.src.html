@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mall Mogul — Floor 1 mock-up (animated)</title>
+<style>
+  :root{
+    --floor:#F7F9FD; --footer:#DEE4EF; --ink:#2F3D63; --zone:#C9D1E3; --zlabel:#8A63B8;
+    --road:#A8B3CC; --royal:#3A55D6; --royal-dk:#2C42B0; --panel:#EAEEF6; --card:#F7F8FC; --cardline:#DDE3EF;
+    --tab-on:#D3E2F7; --muted:#8A94A6; --green:#2EBD6B; --red:#E5484D; --gold:#F2B33D;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#171B2B;font-family:Nunito,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);
+       display:flex;justify-content:center;padding:16px;-webkit-user-select:none;user-select:none}
+  .phone{position:relative;width:390px;height:844px;background:var(--floor);border-radius:28px;overflow:hidden;
+         box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  img{display:block}
+
+  /* ---------- map ---------- */
+  .map{position:absolute;left:30px;top:124px;width:384px;height:410px;transform:scale(.86);transform-origin:0 0}
+  .map>img,.map>.abs{position:absolute}
+  .paths{position:absolute;left:0;top:0}
+  .zlabel{position:absolute;width:128px;text-align:center;font-size:11px;font-weight:800;color:var(--zlabel);letter-spacing:.2px;pointer-events:none}
+  .unit{cursor:pointer;transition:filter .15s}
+  .unit:hover{filter:brightness(.97)}
+  .glass{position:absolute;left:128px;top:366px;width:128px;height:22px;background:#C4D8F3;border:2.5px solid var(--ink);border-radius:3px}
+  .pillar{position:absolute;top:360px;width:14px;height:32px;background:#C7CFE2;border:2.5px solid var(--ink);border-radius:3px}
+  .road{position:absolute;left:0;right:0;top:500px;height:72px;background:var(--road)}
+  .road::after{content:"";position:absolute;left:0;right:0;top:34px;border-top:3px dashed #EEF2FA}
+
+  .dot{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--green);border:3px solid #fff;
+       box-shadow:0 0 0 2px rgba(61,190,110,.35);will-change:transform}
+  .dot.ring{box-shadow:0 0 0 3px #fff,0 0 0 5.5px #7BD79E}
+  .dot.vip{background:var(--gold);box-shadow:0 0 0 2px rgba(242,179,61,.45)}
+  .pop{position:absolute;left:0;top:0;font-weight:900;font-size:13px;color:var(--green);white-space:nowrap;pointer-events:none;
+       text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+  .tag{position:absolute;font-size:10px;font-weight:900;padding:2px 8px;border-radius:10px;background:#fff;border:2px solid var(--ink);white-space:nowrap}
+  .tag.own{background:var(--green);color:#fff;border-color:#1F8F50}
+  .tag.lease{background:var(--gold);border-color:#C98516;color:var(--ink)}
+  .tag.price{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 4px}
+  .tag.price img{width:14px;height:14px}
+
+  /* bonus signpost */
+  .sign{position:absolute;left:2px;top:156px;width:52px;transform-origin:50% 100%;cursor:pointer}
+  .stag{position:relative;background:#FFF6DA;border:2px solid #E8B948;border-radius:10px;padding:3px 2px 2px;display:flex;flex-direction:column;
+        align-items:center;font-weight:900;font-size:11px;line-height:1.1}
+  .stag img{width:20px;height:20px}
+  .stag .play{position:absolute;right:-6px;top:-6px;width:15px;height:15px;background:#F08A24;border:1.5px solid #fff;border-radius:5px}
+  .stag .play::after{content:"";position:absolute;left:4px;top:3px;border-left:6px solid #fff;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent}
+  .pole{width:4px;height:30px;margin:0 auto;background:#E4D9B0;border-radius:2px}
+
+  /* flying things (live in the phone layer) */
+  .coinfly{position:absolute;left:0;top:0;width:16px;height:16px;z-index:12;pointer-events:none;will-change:transform}
+  .chev{position:absolute;left:0;top:0;width:30px;height:30px;z-index:12;pointer-events:none}
+
+  /* ---------- top bar ---------- */
+  .stat{position:absolute;top:30px;height:32px;display:flex;align-items:center;gap:5px;font-weight:900;font-size:19px;
+        background:rgba(255,255,255,.7);border-radius:16px;padding:0 12px 0 3px}
+  .stat img{width:28px;height:28px}
+  .mallcard{position:absolute;left:12px;top:66px;background:#fff;border-radius:14px;padding:6px 14px 6px;
+            box-shadow:0 2px 8px rgba(47,61,99,.12)}
+  .mallcard b{display:block;font-size:20px;letter-spacing:.5px;font-weight:900;line-height:1.1}
+  .mallcard span{color:var(--gold);font-size:12px;letter-spacing:2px}
+  .rbtn{position:absolute;top:28px;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+  .rbtn img{width:30px;height:30px}
+  .rbtn i{position:absolute;right:4px;top:2px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid #fff}
+  .income{position:absolute;right:12px;top:66px;background:#fff;border-radius:14px;padding:5px 14px 6px;text-align:center;
+          box-shadow:0 2px 8px rgba(47,61,99,.12)}
+  .income small{display:block;font-size:11px;font-weight:900;color:var(--ink);letter-spacing:.6px}
+  .income div{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:900;font-size:21px;color:var(--green)}
+  .income img{width:22px;height:22px}
+
+  /* ---------- footer ---------- */
+  .footer{position:absolute;left:0;right:0;top:556px;bottom:0;background:var(--footer);display:flex;flex-direction:column;gap:8px;padding:10px 12px 0}
+  .panel{flex:0 0 auto;background:var(--panel);border-radius:22px;padding:8px;
+         box-shadow:0 1px 0 #fff inset,0 2px 10px rgba(47,61,99,.10)}
+  .seg{position:relative;display:flex;gap:6px;margin-bottom:8px}
+  .seg div{flex:1;text-align:center;padding:9px 0;border-radius:13px;font-weight:900;font-size:13.5px;letter-spacing:.3px;
+           color:#6F7B96;background:#E3E8F2;cursor:pointer;transition:background .18s,color .18s}
+  .seg div.on{background:var(--tab-on);color:var(--ink)}
+  .cards{display:flex;gap:7px}
+  .card{flex:1;background:var(--card);border:2px solid var(--cardline);border-radius:15px;padding:8px 8px}
+  .card h4{margin:0;font-size:12.5px;font-weight:900;line-height:1.15;height:28px}
+  .card .lv{font-size:12.5px;color:#9AA3B7;font-weight:800}
+  .card .chg{font-size:12.5px;font-weight:900;margin:2px -3px 7px;padding:1px 3px;white-space:nowrap;border-radius:6px;transition:background .6s}
+  .card .chg.flash{background:#CFF1DA;transition:none}
+  .card .chg em{color:var(--green);font-style:normal}
+  .btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--royal);color:#fff;border-radius:13px;height:38px;
+       font-weight:900;font-size:14.5px;border:0;width:100%;font-family:inherit;box-shadow:0 3px 0 var(--royal-dk);cursor:pointer;
+       transition:transform .08s,box-shadow .08s,background .2s}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--royal-dk)}
+  .btn img{width:20px;height:20px}
+  .btn.dis{background:#A9B6E8;box-shadow:0 3px 0 #8C9BD6}
+  .ripple{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(47,61,99,.30);pointer-events:none}
+  .nav{flex:0 0 64px;height:64px;background:var(--panel);border-radius:20px;display:flex;align-items:stretch;padding:4px;
+       box-shadow:0 1px 0 #fff inset,0 2px 10px rgba(47,61,99,.10)}
+  .nav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:900;color:var(--ink);border-radius:15px;cursor:pointer;transition:background .2s}
+  .nav div.off{color:#9AA6C2}
+  .nav div.sep{flex:0 0 1px;background:#D2D9E8;margin:10px 0;border-radius:0;cursor:default}
+  .nav div.on{background:var(--tab-on)}
+  .nav img{width:26px;height:26px;transition:transform .2s}
+  .nav div.on img{transform:scale(1.12)}
+
+  /* ---------- unit modal ---------- */
+  .scrim{position:absolute;inset:0;z-index:10;background:rgba(23,27,43,.5);display:none}
+  .modal{z-index:11;position:absolute;left:12px;right:12px;bottom:16px;background:#fff;border-radius:26px;padding:16px;display:none;
+         box-shadow:0 -6px 30px rgba(0,0,0,.3)}
+  .phone.open .scrim,.phone.open .modal{display:block}
+  .modal h3{margin:0 0 2px;font-size:20px;font-weight:900}
+  .modal .sub{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:12px}
+  .opts{display:flex;gap:10px}
+  .opt{flex:1;border:3px solid var(--cardline);border-radius:18px;padding:12px;background:var(--card)}
+  .opt.lease{border-color:var(--gold);background:#FFF8E6}
+  .opt.own{border-color:#8FA3E8;background:#EEF2FF}
+  .opt h4{margin:0 0 8px;font-size:16px;font-weight:900;display:flex;align-items:center;gap:6px}
+  .opt h4 img{width:22px;height:22px}
+  .row{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;font-size:12.5px;font-weight:800;padding:3px 0;color:#4b5876}
+  .row b{color:var(--ink)} .pos{color:var(--green)!important} .neg{color:var(--red)!important}
+  .opt .btn{margin-top:10px}
+  .btn.gold{background:var(--gold);color:var(--ink);box-shadow:0 3px 0 #C98516}
+  .hint{margin-top:12px;font-size:12px;font-weight:800;color:var(--muted);text-align:center}
+  .close{position:absolute;right:14px;top:12px;width:30px;height:30px;border-radius:50%;background:#EEF1F8;text-align:center;line-height:28px;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+  <!-- ROAD -->
+  <div class="road" style="top:480px;height:76px"></div>
+
+  <!-- MAP -->
+  <div class="map" id="map">
+    <!-- thin walkway lines (waypoint graph hint) -->
+    <svg class="paths" width="384" height="454" viewBox="0 0 384 454" fill="none" stroke="#C9D1E3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M204 372 V216 M64 222 V134 M64 216 H350 M242 216 V134 M350 216 V134"/>
+    </svg>
+
+    <!-- row 1 units -->
+    <img class="unit" src="../assets-src/props/unit-cafe.svg"     style="left:0;top:0"       width="128" onclick="openUnit('Café','S')">
+    <img class="unit" src="../assets-src/props/unit-clothing.svg" style="left:128px;top:0"   width="128" onclick="openUnit('Clothing','S')">
+    <img class="unit" src="../assets-src/props/unit-toys.svg"     style="left:256px;top:0"   width="128" onclick="openUnit('Toy shop','S')">
+    <div class="zlabel" style="left:0;top:8px">Café</div>
+    <div class="zlabel" style="left:128px;top:8px">Clothing</div>
+    <div class="zlabel" style="left:256px;top:8px">Toys</div>
+    <div class="tag own" style="left:6px;top:117px">OWNED</div>
+    <div class="tag lease" style="left:262px;top:117px">🔑 LEASED</div>
+
+    <!-- atrium -->
+    <img src="../assets-src/props/fountain.svg" style="left:158px;top:136px" width="70">
+    <img src="../assets-src/props/plant.svg" style="left:98px;top:140px" width="42">
+    <img src="../assets-src/props/plant.svg" style="left:262px;top:140px" width="42">
+
+    <!-- row 2 units -->
+    <img class="unit" src="../assets-src/props/unit-electronics.svg" style="left:0;top:228px"  width="192" onclick="openUnit('Electronics','M')">
+    <img class="unit" src="../assets-src/props/unit-locked.svg"      style="left:222px;top:228px" width="128" onclick="openUnit('Locked unit','S')">
+    <div class="zlabel" style="left:0;top:236px;width:192px">Electronics</div>
+    <div class="tag price" style="left:260px;top:318px"><img src="../assets-src/ui/coin.svg">5,000</div>
+    <img src="../assets-src/props/plant.svg" style="left:352px;top:276px" width="30">
+
+    <!-- entrance -->
+    <div class="pillar" style="left:112px"></div><div class="pillar" style="left:258px"></div>
+    <div class="glass"></div>
+    <div class="zlabel" style="left:128px;top:392px;color:var(--ink);font-size:10px;letter-spacing:.8px">ENTRANCE</div>
+
+    <!-- bonus signpost (tap to collect) -->
+    <div class="sign" id="sign" style="transform:scale(0)">
+      <div class="stag"><img src="../assets-src/ui/coin.svg"><b id="bonus">+3,307</b><i class="play"></i></div>
+      <div class="pole"></div>
+    </div>
+    <!-- shoppers, income pops are created by script -->
+  </div>
+
+  <!-- bus on the road -->
+  <img src="../assets-src/props/bus.svg" style="position:absolute;left:125px;top:495px" width="140">
+
+  <!-- TOP BAR -->
+  <div class="stat" id="cashStat" style="left:10px"><img id="cashIcon" src="../assets-src/ui/coin.svg"><span id="cash">1.24M</span></div>
+  <div class="stat" style="left:128px"><img src="../assets-src/ui/gem.svg"><span>72</span></div>
+  <div class="rbtn" style="right:52px"><img src="../assets-src/ui/icon-tasks.svg"><i></i></div>
+  <div class="rbtn" style="right:8px"><img src="../assets-src/ui/icon-gear.svg"></div>
+  <div class="mallcard"><b>CENTRAL PLAZA</b><span>★★★☆☆</span></div>
+  <div class="income" id="incomeBox"><small>INCOME / MIN</small><div><img src="../assets-src/ui/coin.svg"><span id="income">4.3K</span></div></div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="panel">
+      <div class="seg" id="seg"><div class="on" data-i="0">MALL</div><div data-i="1">SHOPS</div><div data-i="2">STAFF</div></div>
+      <div class="cards" id="cards"></div>
+    </div>
+    <div class="nav" id="nav">
+      <div class="off"><img src="../assets-src/ui/icon-lock.svg">Soon</div>
+      <div class="sep"></div>
+      <div><img src="../assets-src/ui/icon-build.svg">Build</div>
+      <div class="on"><img src="../assets-src/ui/icon-home.svg">Home</div>
+      <div><img src="../assets-src/ui/icon-upgrade.svg">Upgrade</div>
+      <div class="sep"></div>
+      <div><img src="../assets-src/ui/icon-crew.svg">Staff</div>
+    </div>
+  </div>
+
+  <!-- UNIT MODAL -->
+  <div class="scrim" onclick="closeUnit()"></div>
+  <div class="modal">
+    <div class="close" onclick="closeUnit()">✕</div>
+    <h3 id="mTitle">Café — Small unit</h3>
+    <div class="sub">Floor 1 · Unit A1 · 2×2 tiles · Empty</div>
+    <div class="opts">
+      <div class="opt lease">
+        <h4><img src="../assets-src/ui/icon-lock.svg"> Lease</h4>
+        <div class="row"><span>Advance</span><b class="pos">+18,000</b></div>
+        <div class="row"><span>Rent / month</span><b class="pos">+3,000</b></div>
+        <div class="row"><span>Staff needed</span><b>None</b></div>
+        <div class="row"><span>Risk</span><b>Low</b></div>
+        <div class="row"><span>Exit cost</span><b class="neg">−18,000</b></div>
+        <button class="btn gold" id="leaseBtn"><img src="../assets-src/ui/coin.svg">Lease out</button>
+      </div>
+      <div class="opt own">
+        <h4><img src="../assets-src/ui/icon-build.svg"> Open own</h4>
+        <div class="row"><span>Build cost</span><b class="neg">−25,000</b></div>
+        <div class="row"><span>Hire barista</span><b class="neg">−1,000</b></div>
+        <div class="row"><span>Net / month</span><b class="pos">≈ +5,500</b></div>
+        <div class="row"><span>Payback</span><b>~5 months</b></div>
+        <div class="row"><span>Sell fit-out</span><b>40% back</b></div>
+        <button class="btn" id="buildBtn"><img src="../assets-src/ui/coin.svg">26,000</button>
+      </div>
+    </div>
+    <div class="hint">Tip: lease for quick cash, own for long-term profit.</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const phone = $('#phone'), map = $('#map');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COIN = $('#cashIcon').src;
+  const CHEV = 'data:image/svg+xml,' + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30' fill='none' stroke-linecap='round' stroke-linejoin='round'>" +
+    "<g stroke='#1F8F50' stroke-width='7.5'><path d='M5 14 L15 5 L25 14'/><path d='M5 25 L15 16 L25 25'/></g>" +
+    "<g stroke='#6FE39A' stroke-width='4.5'><path d='M5 14 L15 5 L25 14'/><path d='M5 25 L15 16 L25 25'/></g></svg>");
+
+  /* ---------- helpers ---------- */
+  const fmt = n => n >= 1e6 ? +(n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? +(n / 1e3).toFixed(1) + 'K' : Math.round(n).toString();
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const K = .86;                                // the map is drawn at 86% so nothing feels crowded
+  const mapPt = (x, y) => [map.offsetLeft + x * K, map.offsetTop + y * K];
+  function centerOf(el) {                       // centre of an element in phone-layout coordinates (zoom-safe)
+    let x = el.offsetWidth / 2, y = el.offsetHeight / 2, n = el;
+    if (map.contains(el) && el !== map) {       // inside the scaled map: sum map-local offsets, then scale
+      x *= K; y *= K;
+      while (n && n !== map) { x += n.offsetLeft * K; y += n.offsetTop * K; n = n.offsetParent; }
+      return [x + map.offsetLeft, y + map.offsetTop];
+    }
+    while (n && n !== phone) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return [x, y];
+  }
+  const bump = el => el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 150 });
+  const shake = el => el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 200 });
+
+  /* ---------- game state (mock only) ---------- */
+  const S = { cash: 1240000, shown: 1240000, income: 4300, bonus: 3307 };
+  const cashEl = $('#cash'), incEl = $('#income'), cashStat = $('#cashStat');
+
+  /* ---------- effects ---------- */
+  function popText(text, x, y, parent) {        // floating "+14"
+    const p = document.createElement('div');
+    p.className = 'pop'; p.textContent = text;
+    p.style.transform = `translate(${x}px,${y}px)`;
+    (parent || map).appendChild(p);
+    const a = p.animate([{ transform: `translate(${x}px,${y}px)`, opacity: 1 }, { transform: `translate(${x}px,${y - 14}px)`, opacity: 0 }],
+                        { duration: 650, easing: 'ease-out' });
+    a.onfinish = () => p.remove();
+  }
+
+  function flyCoins(from, to, n, onLand) {      // coin burst along a curve
+    if (reduce) { for (let i = 0; i < n; i++) onLand && onLand(); return; }
+    for (let i = 0; i < n; i++) {
+      const c = new Image(); c.src = COIN; c.className = 'coinfly'; phone.appendChild(c);
+      const x0 = from[0] + rnd(-8, 8) - 8, y0 = from[1] + rnd(-8, 8) - 8, x2 = to[0] - 8, y2 = to[1] - 8;
+      const cx = (x0 + x2) / 2 + rnd(-40, 40), cy = Math.min(y0, y2) - rnd(20, 50);
+      const kf = [];
+      for (let k = 0; k <= 12; k++) {
+        const t = k / 12, u = 1 - t;
+        kf.push({ transform: `translate(${u*u*x0 + 2*u*t*cx + t*t*x2}px,${u*u*y0 + 2*u*t*cy + t*t*y2}px) scale(${1 - .25 * t})` });
+      }
+      const a = c.animate(kf, { duration: rnd(450, 650), delay: i * 70, easing: 'ease-in', fill: 'both' });
+      a.onfinish = () => { c.remove(); onLand && onLand(); };
+    }
+  }
+  const earn = (from, amount, n) => flyCoins(from, centerOf($('#cashIcon')), n, () => { S.cash += amount / n; bump(cashStat); });
+
+  function chevronPop(x, y, scale = 1) {        // upgrade feedback: two green chevrons rise and fade
+    const c = new Image(); c.src = CHEV; c.className = 'chev'; phone.appendChild(c);
+    const base = `translate(${x - 15}px,${y - 15}px)`;
+    const a = c.animate([{ transform: `${base} scale(${scale})`, opacity: 1 },
+                         { transform: `${base} translateY(-18px) scale(${scale * 1.15})`, opacity: 0 }],
+                        { duration: 650, easing: 'ease-out' });
+    a.onfinish = () => c.remove();
+  }
+
+  function ripple(btn, e) {                     // press ripple at the touch point
+    const r = btn.getBoundingClientRect(), k = btn.offsetWidth / r.width;
+    const s = document.createElement('span'); s.className = 'ripple';
+    s.style.left = (e.clientX - r.left) * k + 'px'; s.style.top = (e.clientY - r.top) * k + 'px';
+    btn.appendChild(s);
+    s.animate([{ transform: 'scale(.4)', opacity: .5 }, { transform: 'scale(3.2)', opacity: 0 }], { duration: 300, easing: 'ease-out' }).onfinish = () => s.remove();
+  }
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('.btn'); if (b) ripple(b, e); });
+
+  /* ---------- walking shoppers ---------- */
+  const E = [204, 372], J = [204, 216];
+  const DESTS = [
+    { name: 'cafe',     w: .35, amt: 14,  pts: [E, J, [64, 216],  [64, 134]],  pop: [64, 112] },
+    { name: 'clothing', w: .25, amt: 64,  pts: [E, J, [242, 216], [242, 134]], pop: [242, 112] },
+    { name: 'toys',     w: .20, amt: 46,  pts: [E, J, [350, 216], [350, 134]], pop: [350, 112] },
+    { name: 'elec',     w: .20, amt: 410, pts: [E, J, [64, 216],  [64, 222]],  pop: [64, 198] }
+  ];
+  const pickDest = () => { let r = Math.random(), a = 0; for (const d of DESTS) { a += d.w; if (r <= a) return d; } return DESTS[0]; };
+  const lens = pts => pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+  const walkers = [];
+  function spawn() {
+    if (walkers.length >= 14) return;
+    const dest = pickDest(), vip = Math.random() < .1;
+    const el = document.createElement('div'); el.className = 'dot' + (vip ? ' vip' : ''); map.appendChild(el);
+    walkers.push({ el, dest, vip, pts: dest.pts, lens: lens(dest.pts), d: 0, speed: rnd(66, 84), phase: 'in', wait: 0 });
+  }
+  function posAt(w) {
+    let d = w.d, i = 0;
+    while (i < w.lens.length - 1 && d > w.lens[i]) { d -= w.lens[i]; i++; }
+    const t = Math.min(d / w.lens[i], 1), a = w.pts[i], b = w.pts[i + 1];
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  }
+  function stepWalkers(dt) {
+    for (let i = walkers.length - 1; i >= 0; i--) {
+      const w = walkers[i], total = w.lens.reduce((a, b) => a + b, 0);
+      if (w.phase === 'serve') {
+        w.wait -= dt;
+        if (w.wait <= 0) {                      // paid: income text + coin burst
+          w.el.classList.remove('ring');
+          const amt = w.dest.amt * (w.vip ? 4 : 1), [px, py] = w.dest.pop;
+          popText('+' + amt.toLocaleString('en-US'), px - 12, py);
+          earn(mapPt(px, py + 10), amt, amt > 100 ? 3 : 2);
+          w.pts = w.pts.slice().reverse(); w.lens = lens(w.pts); w.d = 0; w.phase = 'out';
+        }
+      } else {
+        w.d += w.speed * dt;
+        if (w.d >= total) {
+          if (w.phase === 'in') { w.d = total; w.phase = 'serve'; w.wait = 1.1; w.el.classList.add('ring'); }
+          else { w.el.remove(); walkers.splice(i, 1); continue; }
+        }
+      }
+      const [x, y] = posAt(w);
+      w.el.style.transform = `translate(${x - 8}px,${y - 8}px)`;
+    }
+  }
+
+  /* ---------- upgrade cards ---------- */
+  const TABS = [
+    [ { t: 'Faster Walking', lv: 1, cost: 14600,   at: [204, 190], val: lv => (11.61 * Math.pow(.963, lv - 1)).toFixed(2) + 's' },
+      { t: 'More Parking',   lv: 0, cost: 10100,   at: [204, 392], val: lv => '+' + lv * 5 + '%' },
+      { t: 'Cleaner Crew',   lv: 0, cost: 1500000, at: [204, 300], val: lv => '+' + (lv * .1).toFixed(1) + '★' } ],
+    [ { t: 'Café Speed',     lv: 3, cost: 22000,   at: [64, 70],   val: lv => (3 * Math.pow(.96, lv)).toFixed(2) + 's' },
+      { t: 'Toy Ticket',     lv: 2, cost: 18000,   at: [320, 70],  val: lv => '+' + lv * 5 + '%' },
+      { t: 'Electronics Stock', lv: 0, cost: 65000, at: [96, 312], val: lv => '+' + lv * 2 + ' items' } ],
+    [ { t: 'Barista Skill',  lv: 1, cost: 9000,    at: [64, 40],   val: lv => '★' + lv },
+      { t: 'Clothing Staff', lv: 1, cost: 12000,   at: [192, 40],  val: lv => '★' + lv },
+      { t: 'Security',       lv: 0, cost: 40000,   at: [204, 330], val: lv => '+' + lv * 3 + '% rating' } ]
+  ];
+  let tab = 0;
+  const cardsEl = $('#cards');
+  const chgHtml = c => `${c.val(c.lv)} → <em>${c.val(c.lv + 1)}</em>`;
+  function renderCards(animate) {
+    cardsEl.innerHTML = TABS[tab].map((c, i) =>
+      `<div class="card" data-i="${i}"><h4>${c.t}</h4><div class="lv">Lv ${c.lv}</div><div class="chg">${chgHtml(c)}</div>` +
+      `<button class="btn"><img src="${COIN}"><span>${fmt(c.cost)}</span></button></div>`).join('');
+    if (animate) cardsEl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' });
+  }
+  function refreshAffordable() {
+    cardsEl.querySelectorAll('.card').forEach(card => {
+      card.querySelector('.btn').classList.toggle('dis', S.cash < TABS[tab][card.dataset.i].cost);
+    });
+  }
+  cardsEl.addEventListener('click', e => {
+    const btn = e.target.closest('.btn'); if (!btn) return;
+    const card = btn.closest('.card'), c = TABS[tab][card.dataset.i];
+    if (S.cash < c.cost) { shake(btn); return; }
+    S.cash -= c.cost;                                   // spend: coins fly counter → button
+    flyCoins(centerOf($('#cashIcon')), centerOf(btn), 3);
+    c.lv++; c.cost = Math.round(c.cost * 1.15);
+    const [mx, my] = mapPt(c.at[0], c.at[1]);
+    chevronPop(mx, my); setTimeout(() => chevronPop(mx, my - 6), 140);
+    S.income += 60; bump($('#incomeBox'));
+    card.querySelector('.lv').textContent = 'Lv ' + c.lv;
+    const chg = card.querySelector('.chg'); chg.innerHTML = chgHtml(c);
+    chg.classList.add('flash'); requestAnimationFrame(() => requestAnimationFrame(() => chg.classList.remove('flash')));
+    btn.querySelector('span').textContent = fmt(c.cost);
+  });
+  $('#seg').addEventListener('click', e => {
+    const d = e.target.closest('[data-i]'); if (!d || +d.dataset.i === tab) return;
+    tab = +d.dataset.i;
+    $('#seg').querySelectorAll('div').forEach(x => x.classList.toggle('on', x === d));
+    renderCards(true);
+  });
+  $('#nav').addEventListener('click', e => {
+    const d = e.target.closest('div'); if (!d || d.id === 'nav' || d.classList.contains('sep')) return;
+    if (d.classList.contains('off')) { shake(d); return; }
+    $('#nav').querySelectorAll('div').forEach(x => x.classList.toggle('on', x === d));
+  });
+
+  /* ---------- bonus signpost ---------- */
+  const sign = $('#sign'), bonusEl = $('#bonus');
+  const popSign = () => sign.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'forwards' });
+  setTimeout(popSign, 1200);
+  setInterval(() => { S.bonus += Math.round(rnd(2, 9)); bonusEl.textContent = '+' + S.bonus.toLocaleString('en-US'); }, 600);
+  sign.addEventListener('click', () => {
+    if (!S.bonus) return;
+    const got = S.bonus; S.bonus = 0; bonusEl.textContent = '+0';
+    earn(centerOf(sign), got, 4);
+    sign.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }, { transform: 'scale(1)' }], { duration: 220, fill: 'forwards' });
+  });
+
+  /* ---------- unit modal actions ---------- */
+  window.openUnit = (name, size) => {
+    $('#mTitle').textContent = name + (size === 'S' ? ' — Small unit' : ' — Medium unit');
+    phone.classList.add('open');
+  };
+  window.closeUnit = () => phone.classList.remove('open');
+  $('#leaseBtn').addEventListener('click', e => {
+    earn(centerOf(e.currentTarget), 18000, 5);          // advance deposit arrives
+    setTimeout(window.closeUnit, 220);
+  });
+  $('#buildBtn').addEventListener('click', () => {
+    if (S.cash < 26000) return;
+    S.cash -= 26000;
+    const [mx, my] = mapPt(64, 70); chevronPop(mx, my, 1.4);
+    setTimeout(window.closeUnit, 220);
+  });
+
+  /* ---------- main loop ---------- */
+  let last = performance.now(), spawnT = 0;
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, .05); last = now;
+    spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = rnd(.8, 1.4); }
+    stepWalkers(dt);
+    S.shown += (S.cash - S.shown) * Math.min(1, dt * 9);
+    if (Math.abs(S.cash - S.shown) < 1) S.shown = S.cash;
+    cashEl.textContent = fmt(S.shown); incEl.textContent = fmt(S.income);
+    refreshAffordable();
+    requestAnimationFrame(frame);
+  }
+  renderCards(false);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

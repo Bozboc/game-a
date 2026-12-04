@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="4" y="4" width="120" height="120" rx="16" fill="#FBFCFF" stroke="#C9D1E3" stroke-width="2.5"/>
+  <g transform="translate(6 20) scale(.9)" stroke="#2F3D63" stroke-width="2.5">
+    <!-- racks -->
+    <path d="M10 12 H58 M10 34 H58" stroke-width="3"/>
+    <rect x="14" y="15" width="9" height="13" rx="2" fill="#E86FA8"/><rect x="27" y="15" width="9" height="13" rx="2" fill="#F7B3D2"/><rect x="40" y="15" width="9" height="13" rx="2" fill="#8FA3D1"/>
+    <rect x="14" y="37" width="9" height="13" rx="2" fill="#F7B3D2"/><rect x="27" y="37" width="9" height="13" rx="2" fill="#E86FA8"/><rect x="40" y="37" width="9" height="13" rx="2" fill="#DCE4F5"/>
+    <!-- fitting rooms -->
+    <rect x="76" y="8" width="40" height="42" rx="5" fill="#fff"/>
+    <rect x="80" y="12" width="15" height="34" rx="2" fill="#F7B3D2"/><rect x="97" y="12" width="15" height="34" rx="2" fill="#E86FA8"/>
+    <!-- display tables -->
+    <circle cx="26" cy="86" r="11" fill="#F7B3D2"/><circle cx="26" cy="86" r="4" fill="#fff"/>
+    <circle cx="56" cy="86" r="11" fill="#DCE4F5"/><circle cx="56" cy="86" r="4" fill="#fff"/>
+    <!-- cashier -->
+    <path d="M86 90 a12 9 0 0 1 24 0 Z" fill="#3B6FD1"/><circle cx="98" cy="78" r="7" fill="#3B6FD1"/>
+    <rect x="82" y="92" width="32" height="18" rx="4" fill="#fff"/>
+  </g>
+</svg>

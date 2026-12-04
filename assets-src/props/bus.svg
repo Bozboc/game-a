@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="64" viewBox="0 0 192 64" stroke-linejoin="round" stroke-linecap="round">
+  <!-- mirrors -->
+  <rect x="22" y="2" width="8" height="8" rx="3" fill="#C3CCE0" stroke="#9AA6C2" stroke-width="2"/>
+  <rect x="22" y="54" width="8" height="8" rx="3" fill="#C3CCE0" stroke="#9AA6C2" stroke-width="2"/>
+  <!-- body -->
+  <rect x="4" y="8" width="184" height="48" rx="16" fill="#FFFFFF" stroke="#9AA6C2" stroke-width="3"/>
+  <!-- windshield -->
+  <path d="M10 18 a8 8 0 0 1 8 -6 H30 V52 H18 a8 8 0 0 1 -8 -6 Z" fill="#B9C6E4" stroke="#9AA6C2" stroke-width="2"/>
+  <!-- seats: 2 rows x 7, first ones filled green (passengers) -->
+  <g stroke="#B7C1D8" stroke-width="1.5">
+    <rect x="42" y="16" width="13" height="13" rx="3" fill="#3DBE6E" stroke="#2E9A57"/><rect x="59" y="16" width="13" height="13" rx="3" fill="#3DBE6E" stroke="#2E9A57"/><rect x="76" y="16" width="13" height="13" rx="3" fill="#D9DFEA"/><rect x="93" y="16" width="13" height="13" rx="3" fill="#D9DFEA"/><rect x="110" y="16" width="13" height="13" rx="3" fill="#D9DFEA"/><rect x="127" y="16" width="13" height="13" rx="3" fill="#D9DFEA"/><rect x="144" y="16" width="13" height="13" rx="3" fill="#D9DFEA"/>
+    <rect x="42" y="35" width="13" height="13" rx="3" fill="#3DBE6E" stroke="#2E9A57"/><rect x="59" y="35" width="13" height="13" rx="3" fill="#D9DFEA"/><rect x="76" y="35" width="13" height="13" rx="3" fill="#D9DFEA"/><rect x="93" y="35" width="13" height="13" rx="3" fill="#D9DFEA"/><rect x="110" y="35" width="13" height="13" rx="3" fill="#D9DFEA"/><rect x="127" y="35" width="13" height="13" rx="3" fill="#D9DFEA"/><rect x="144" y="35" width="13" height="13" rx="3" fill="#D9DFEA"/>
+  </g>
+  <!-- rear light strip -->
+  <rect x="170" y="14" width="10" height="36" rx="5" fill="#E8EDF7"/>
+</svg>

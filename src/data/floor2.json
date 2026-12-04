@@ -1,0 +1,180 @@
+{
+  "id": "floor2",
+  "name": "Fashion & Fitness",
+  "level": 2,
+  "unlockCost": 100000,
+  "width": 768,
+  "height": 860,
+  "building": { "w": 768, "h": 860 },
+  "units": [
+    {
+      "id": "F2-D1",
+      "x": 0,
+      "y": 0,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 0,
+      "initial": { "status": "empty", "category": null }
+    },
+    {
+      "id": "F2-D2",
+      "x": 192,
+      "y": 0,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 30000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-D3",
+      "x": 320,
+      "y": 0,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 30000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-D4",
+      "x": 448,
+      "y": 0,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 35000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-D5",
+      "x": 576,
+      "y": 0,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 45000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-E1",
+      "x": 0,
+      "y": 228,
+      "size": "M",
+      "facing": "N",
+      "unlockCost": 50000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-E2",
+      "x": 192,
+      "y": 228,
+      "size": "S",
+      "facing": "N",
+      "unlockCost": 40000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-E3",
+      "x": 448,
+      "y": 228,
+      "size": "S",
+      "facing": "N",
+      "unlockCost": 40000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-E4",
+      "x": 576,
+      "y": 228,
+      "size": "M",
+      "facing": "N",
+      "unlockCost": 55000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-G1",
+      "x": 0,
+      "y": 356,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 60000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-G2",
+      "x": 192,
+      "y": 356,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 45000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-G3",
+      "x": 448,
+      "y": 356,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 45000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-G4",
+      "x": 576,
+      "y": 356,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 65000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-H1",
+      "x": 0,
+      "y": 668,
+      "size": "L",
+      "facing": "N",
+      "unlockCost": 90000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-H2",
+      "x": 192,
+      "y": 732,
+      "size": "S",
+      "facing": "E",
+      "unlockCost": 40000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-H3",
+      "x": 448,
+      "y": 732,
+      "size": "S",
+      "facing": "W",
+      "unlockCost": 40000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F2-H4",
+      "x": 576,
+      "y": 668,
+      "size": "L",
+      "facing": "N",
+      "unlockCost": 120000,
+      "initial": { "status": "locked", "category": null }
+    }
+  ],
+  "props": [
+    { "key": "plant", "x": 60, "y": 150, "w": 40 },
+    { "key": "plant", "x": 250, "y": 150, "w": 40 },
+    { "key": "plant", "x": 470, "y": 150, "w": 40 },
+    { "key": "plant", "x": 690, "y": 150, "w": 40 },
+    { "key": "plant", "x": 336, "y": 372, "w": 30 },
+    { "key": "plant", "x": 392, "y": 372, "w": 30 },
+    { "key": "bench", "x": 120, "y": 160, "w": 56 },
+    { "key": "bench", "x": 592, "y": 160, "w": 56 },
+    { "key": "kids-area", "x": 316, "y": 500, "w": 136 },
+    { "key": "escalator", "x": 352, "y": 760, "w": 64 },
+    { "key": "plant", "x": 120, "y": 530, "w": 40 },
+    { "key": "plant", "x": 220, "y": 530, "w": 40 },
+    { "key": "plant", "x": 560, "y": 530, "w": 40 },
+    { "key": "plant", "x": 640, "y": 530, "w": 40 }
+  ]
+}

@@ -1,0 +1,12 @@
+dist
+dist-yt
+node_modules
+android
+ios
+assets-src
+mockups
+docs
+tools
+package-lock.json
+.claude
+*.md

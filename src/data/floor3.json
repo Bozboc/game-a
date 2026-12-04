@@ -1,0 +1,195 @@
+{
+  "id": "floor3",
+  "name": "Food Court & Cinema",
+  "level": 3,
+  "unlockCost": 300000,
+  "width": 768,
+  "height": 996,
+  "building": { "w": 768, "h": 996 },
+  "units": [
+    {
+      "id": "F3-R1",
+      "x": 0,
+      "y": 0,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 0,
+      "initial": { "status": "empty", "category": null },
+      "only": ["restaurant", "cafe"]
+    },
+    {
+      "id": "F3-R2",
+      "x": 192,
+      "y": 0,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 60000,
+      "initial": { "status": "locked", "category": null },
+      "only": ["restaurant", "cafe"]
+    },
+    {
+      "id": "F3-R3",
+      "x": 384,
+      "y": 0,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 80000,
+      "initial": { "status": "locked", "category": null },
+      "only": ["restaurant", "cafe"]
+    },
+    {
+      "id": "F3-R4",
+      "x": 576,
+      "y": 0,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 100000,
+      "initial": { "status": "locked", "category": null },
+      "only": ["restaurant", "cafe"]
+    },
+    {
+      "id": "F3-R5",
+      "x": 0,
+      "y": 384,
+      "size": "M",
+      "facing": "N",
+      "unlockCost": 70000,
+      "initial": { "status": "locked", "category": null },
+      "only": ["restaurant", "cafe"]
+    },
+    {
+      "id": "F3-R6",
+      "x": 192,
+      "y": 384,
+      "size": "S",
+      "facing": "N",
+      "unlockCost": 80000,
+      "initial": { "status": "locked", "category": null },
+      "only": ["restaurant", "cafe"]
+    },
+    {
+      "id": "F3-R7",
+      "x": 448,
+      "y": 384,
+      "size": "S",
+      "facing": "N",
+      "unlockCost": 90000,
+      "initial": { "status": "locked", "category": null },
+      "only": ["restaurant", "cafe"]
+    },
+    {
+      "id": "F3-R8",
+      "x": 576,
+      "y": 384,
+      "size": "M",
+      "facing": "N",
+      "unlockCost": 110000,
+      "initial": { "status": "locked", "category": null },
+      "only": ["restaurant", "cafe"]
+    },
+    {
+      "id": "F3-K1",
+      "x": 0,
+      "y": 512,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 50000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F3-K2",
+      "x": 192,
+      "y": 512,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 55000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F3-K3",
+      "x": 448,
+      "y": 512,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 55000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F3-K4",
+      "x": 576,
+      "y": 512,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 65000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F3-P1",
+      "x": 0,
+      "y": 740,
+      "size": "XL",
+      "facing": "N",
+      "unlockCost": 250000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F3-P2",
+      "x": 256,
+      "y": 868,
+      "size": "S",
+      "facing": "N",
+      "unlockCost": 60000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F3-P3",
+      "x": 384,
+      "y": 868,
+      "size": "S",
+      "facing": "N",
+      "unlockCost": 60000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F3-P4",
+      "x": 512,
+      "y": 740,
+      "size": "XL",
+      "facing": "N",
+      "unlockCost": 300000,
+      "initial": { "status": "locked", "category": null }
+    }
+  ],
+  "props": [
+    { "key": "diningset", "x": 24, "y": 168, "w": 52 },
+    { "key": "diningset", "x": 120, "y": 168, "w": 52 },
+    { "key": "diningset", "x": 216, "y": 168, "w": 52 },
+    { "key": "diningset", "x": 312, "y": 168, "w": 52 },
+    { "key": "diningset", "x": 408, "y": 168, "w": 52 },
+    { "key": "diningset", "x": 504, "y": 168, "w": 52 },
+    { "key": "diningset", "x": 600, "y": 168, "w": 52 },
+    { "key": "diningset", "x": 696, "y": 168, "w": 52 },
+    { "key": "diningset", "x": 72, "y": 256, "w": 52 },
+    { "key": "diningset", "x": 168, "y": 256, "w": 52 },
+    { "key": "diningset", "x": 264, "y": 256, "w": 52 },
+    { "key": "diningset", "x": 360, "y": 256, "w": 52 },
+    { "key": "diningset", "x": 456, "y": 256, "w": 52 },
+    { "key": "diningset", "x": 552, "y": 256, "w": 52 },
+    { "key": "diningset", "x": 648, "y": 256, "w": 52 },
+    { "key": "plant", "x": 8, "y": 138, "w": 30 },
+    { "key": "plant", "x": 730, "y": 138, "w": 30 },
+    { "key": "plant", "x": 8, "y": 344, "w": 30 },
+    { "key": "plant", "x": 730, "y": 344, "w": 30 },
+    { "key": "bench", "x": 120, "y": 660, "w": 56 },
+    { "key": "bench", "x": 592, "y": 660, "w": 56 },
+    { "key": "escalator", "x": 352, "y": 700, "w": 64 },
+    { "key": "plant", "x": 250, "y": 650, "w": 40 },
+    { "key": "plant", "x": 470, "y": 650, "w": 40 },
+    { "key": "plant", "x": 690, "y": 650, "w": 40 },
+    { "key": "plant", "x": 60, "y": 650, "w": 40 },
+    { "key": "plant", "x": 270, "y": 780, "w": 40 },
+    { "key": "plant", "x": 440, "y": 780, "w": 40 }
+  ],
+  "foodCourt": true,
+  "zones": [{ "kind": "foodcourt", "x": 0, "y": 128, "w": 768, "h": 256, "label": "FOOD COURT" }]
+}

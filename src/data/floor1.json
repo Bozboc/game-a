@@ -1,0 +1,195 @@
+{
+  "id": "floor1",
+  "name": "Ground Floor",
+  "level": 1,
+  "unlockCost": 0,
+  "width": 768,
+  "height": 978,
+  "building": { "w": 768, "h": 860 },
+  "units": [
+    {
+      "id": "F1-A1",
+      "x": 0,
+      "y": 0,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 0,
+      "initial": { "status": "owned", "category": "cafe" }
+    },
+    {
+      "id": "F1-A2",
+      "x": 128,
+      "y": 0,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 0,
+      "initial": { "status": "leased", "category": "clothing" }
+    },
+    {
+      "id": "F1-A3",
+      "x": 256,
+      "y": 0,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 0,
+      "initial": { "status": "empty", "category": null }
+    },
+    {
+      "id": "F1-A4",
+      "x": 384,
+      "y": 0,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 0,
+      "initial": { "status": "empty", "category": null }
+    },
+    {
+      "id": "F1-A5",
+      "x": 512,
+      "y": 0,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 8000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-A6",
+      "x": 640,
+      "y": 0,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 12000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-B1",
+      "x": 0,
+      "y": 228,
+      "size": "M",
+      "facing": "N",
+      "unlockCost": 0,
+      "initial": { "status": "empty", "category": null }
+    },
+    {
+      "id": "F1-B2",
+      "x": 192,
+      "y": 228,
+      "size": "S",
+      "facing": "N",
+      "unlockCost": 5000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-B3",
+      "x": 448,
+      "y": 228,
+      "size": "S",
+      "facing": "N",
+      "unlockCost": 6000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-B4",
+      "x": 576,
+      "y": 228,
+      "size": "M",
+      "facing": "N",
+      "unlockCost": 15000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-C1",
+      "x": 0,
+      "y": 356,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 20000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-C2",
+      "x": 192,
+      "y": 356,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 25000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-C3",
+      "x": 448,
+      "y": 356,
+      "size": "S",
+      "facing": "S",
+      "unlockCost": 25000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-C4",
+      "x": 576,
+      "y": 356,
+      "size": "M",
+      "facing": "S",
+      "unlockCost": 30000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-E1",
+      "x": 0,
+      "y": 668,
+      "size": "L",
+      "facing": "N",
+      "unlockCost": 40000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-E2",
+      "x": 192,
+      "y": 732,
+      "size": "S",
+      "facing": "E",
+      "unlockCost": 20000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-E3",
+      "x": 448,
+      "y": 732,
+      "size": "S",
+      "facing": "W",
+      "unlockCost": 20000,
+      "initial": { "status": "locked", "category": null }
+    },
+    {
+      "id": "F1-E4",
+      "x": 576,
+      "y": 668,
+      "size": "L",
+      "facing": "N",
+      "unlockCost": 60000,
+      "initial": { "status": "locked", "category": null }
+    }
+  ],
+  "props": [
+    { "key": "plant", "x": 60, "y": 150, "w": 40 },
+    { "key": "plant", "x": 250, "y": 150, "w": 40 },
+    { "key": "plant", "x": 470, "y": 150, "w": 40 },
+    { "key": "plant", "x": 690, "y": 150, "w": 40 },
+    { "key": "plant", "x": 336, "y": 372, "w": 30 },
+    { "key": "plant", "x": 392, "y": 372, "w": 30 },
+    { "key": "plant", "x": 8, "y": 372, "w": 30 },
+    { "key": "bench", "x": 120, "y": 160, "w": 56 },
+    { "key": "bench", "x": 592, "y": 160, "w": 56 },
+    { "key": "fountain", "x": 324, "y": 506, "w": 120 },
+    { "key": "escalator", "x": 470, "y": 520, "w": 64 },
+    { "key": "info-desk", "x": 352, "y": 692, "w": 64 },
+    { "key": "plant", "x": 120, "y": 530, "w": 40 },
+    { "key": "plant", "x": 220, "y": 530, "w": 40 },
+    { "key": "plant", "x": 560, "y": 530, "w": 40 },
+    { "key": "plant", "x": 640, "y": 530, "w": 40 },
+    { "key": "plant", "x": 336, "y": 790, "w": 30 },
+    { "key": "plant", "x": 392, "y": 790, "w": 30 }
+  ],
+  "road": { "y": 888, "height": 90 },
+  "entrance": { "x": 320, "y": 838, "w": 128, "h": 22 }
+}
