@@ -112,6 +112,13 @@ Status: ✅ done · 🔄 in progress · ⬜ todo
 - ✅ **Cost of goods per product** (cinema tickets 50 % vs popcorn 15 %; produce 62 %…), **per cuisine** (26–38 %), and **shrink** for fresh stock
 - ✅ 94 tests, including a check that every product of every shop and cuisine has a valid mix, makes a profit at normal prices, and that every shop type reacts to its main ingredient
 
+## Phase 3i — Capacity maximum by size, visible upgrades, quieter sales ✅ (owner request, Dec 2026)
+- ✅ No more sound on income (sales are silent; purchases, building, leasing, alerts and the month fanfare still have sounds)
+- ✅ Counts (seats, display slots, rooms…) show **have / maximum** instead of a level. The maximum is what the unit can physically hold (its generated layout), so bigger units have a higher ceiling; other counts scale with the unit's size. A shop starts at about 55 % of that and each upgrade adds whole units; the number of levels is however many are left to add
+- ✅ **The shop changes on the map when you upgrade**: furniture (tables with their chairs, shelves, seats, hotel rooms with beds…) appears group by group in a shuffled order until the full layout is shown; hired staff appear behind the counter; the shop fades in with a sparkle. Tenants' shops are fully fitted
+- ✅ `balance.serviceRate` (3.5) lets each seat serve several customers per visit-time so the lower ceilings keep the economy playable
+- ⬜ Ideas: machine count (several espresso machines drawn on the counter), per-upgrade visuals beyond the capacity upgrade
+
 ## Phase 3 (original checklist)
 - ⬜ GameState, fixed-tick loop, seeded RNG, time (day/month)
 - ⬜ Waypoint graph + A* + shopper movement

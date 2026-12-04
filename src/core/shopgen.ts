@@ -44,6 +44,10 @@ export interface Shape {
   round?: boolean;
   /** 0..2: picks one of a few colour variations when drawn. */
   tone: number;
+  /** What this piece adds to the shop's capacity (seats, shelf space…). */
+  cap?: number;
+  /** Pieces that appear together as the shop grows (a table and its chairs, a hotel room and its bed). */
+  grp?: number;
 }
 
 export interface ShopPlan {
@@ -55,6 +59,8 @@ export interface ShopPlan {
   shapes: Shape[];
   /** Seats / display space / machines / rooms, depending on the shop type; grows with the unit's size. */
   capacity: number;
+  /** The order in which growth groups appear as the shop is upgraded (shuffled so it fills evenly). */
+  order: number[];
   /** 0 plain, 1 checker, 2 stripes. */
   floorStyle: 0 | 1 | 2;
   tone: number;
@@ -78,6 +84,8 @@ function overlaps(a: Rect, b: Rect): boolean {
 class Gen {
   readonly shapes: Shape[] = [];
   capacity = 0;
+  private nextGroup = 0;
+  private open: number | undefined;
   readonly doorX: number;
   readonly entry: Rect;
 
@@ -114,9 +122,24 @@ class Gen {
       h: Math.round(h),
       round: o.round,
       tone: o.tone ?? this.rng.int(0, 2),
+      ...(o.cap ? { cap: o.cap } : {}),
+      ...(this.open !== undefined ? { grp: this.open } : o.cap && o.cap > 0 ? { grp: this.nextGroup++ } : {}),
     });
     this.capacity += o.cap ?? 0;
     return true;
+  }
+
+  /** Everything added until `endGroup()` appears and disappears together (a table with its chairs). */
+  beginGroup(): void {
+    this.open = this.nextGroup++;
+  }
+
+  endGroup(): void {
+    this.open = undefined;
+  }
+
+  get groups(): number[] {
+    return [...new Set(this.shapes.flatMap((s) => (s.grp === undefined ? [] : [s.grp])))];
   }
 
   /** A staffed counter: staff stand behind it (above, since the back wall is at the top). */
@@ -188,13 +211,18 @@ function diningRoom(g: Gen, o: Dining): void {
         y += pitchY / 2; // a random gap keeps rooms from looking like a grid
         continue;
       }
-      if (!g.add('table', x, y, d, d, { round: o.round })) continue;
+      g.beginGroup();
+      if (!g.add('table', x, y, d, d, { round: o.round })) {
+        g.endGroup();
+        continue;
+      }
       const seats: [number, number][] = [
         [x - 9, y + d / 2 - 4],
         [x + d + 1, y + d / 2 - 4],
       ];
       if (o.chairs === 4) seats.push([x + d / 2 - 4, y - 9], [x + d / 2 - 4, y + d + 1]);
       for (const [sx, sy] of seats) g.add('chair', sx, sy, 8, 8, { round: true, cap: 1 });
+      g.endGroup();
       y += pitchY - 3;
     }
   }
@@ -378,7 +406,9 @@ function hotel(g: Gen): void {
   const gap = (W - 24 - n * 50) / Math.max(1, n - 1);
   for (let i = 0; i < n; i++) {
     const x = 12 + i * (50 + gap);
+    g.beginGroup();
     if (g.add('room', x, 10, 50, 58, { cap: 1 })) g.add('bed', x + 6, 16, 38, 46, { solid: false });
+    g.endGroup();
   }
   const midY = Math.round(H * rng.range(0.42, 0.5));
   g.deskWithStaff(Math.round(W / 2 - 38), midY, 76, 20);
@@ -430,6 +460,11 @@ export function generateShopPlan(category: CategoryId, size: UnitSize, seed: num
   const g = new Gen(rng, CW, CH);
   GENERATORS[category](g);
   if (g.capacity === 0) g.capacity = 1;
+  const order = g.groups;
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [order[i], order[j]] = [order[j] as number, order[i] as number];
+  }
 
   const shapes = g.shapes.map((s) => ({ ...s, ...orient(s, CH, facing) }));
   const doorRect = orient({ x: g.doorX - DOOR_W / 2, y: CH, w: DOOR_W, h: 0 }, CH, facing);
@@ -440,7 +475,30 @@ export function generateShopPlan(category: CategoryId, size: UnitSize, seed: num
     door: { x: Math.round(doorRect.x + doorRect.w / 2), y: Math.round(doorRect.y + doorRect.h / 2), w: DOOR_W },
     shapes,
     capacity: g.capacity,
+    order,
     floorStyle,
     tone,
   };
+}
+
+/**
+ * The furniture to show while a shop has grown to `capacity` of its full layout (and has `staff` people working):
+ * growth groups appear in the plan's shuffled order until their capacity adds up; the counters, plants and walls
+ * are always there. A fully upgraded shop shows the whole plan.
+ */
+export function visibleShapes(plan: ShopPlan, capacity: number, staff?: number): Shape[] {
+  const caps = new Map<number, number>();
+  for (const s of plan.shapes) if (s.grp !== undefined) caps.set(s.grp, (caps.get(s.grp) ?? 0) + (s.cap ?? 0));
+  const on = new Set<number>();
+  let have = 0;
+  for (const grp of plan.order) {
+    if (have >= capacity) break;
+    on.add(grp);
+    have += caps.get(grp) ?? 0;
+  }
+  let staffLeft = staff ?? Infinity;
+  return plan.shapes.filter((s) => {
+    if (s.kind === 'staff') return staffLeft-- > 0;
+    return s.grp === undefined || on.has(s.grp);
+  });
 }

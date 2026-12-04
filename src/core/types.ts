@@ -209,6 +209,8 @@ export interface Balance {
   skillTicketBonus: number;
   /** Appeal bonus per extra unlocked menu item. */
   itemAppeal: number;
+  /** Customers served per unit of capacity per visit-time: seats turn over several times during a visit's length. */
+  serviceRate: number;
   /** Ingredient prices are re-set every this many game-days (7 = weekly). */
   marketDays: number;
   /** Share of the gap to the normal price that closes each period. */

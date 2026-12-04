@@ -5,7 +5,7 @@
  * Browsers only allow sound after the player has touched the page, so the audio context is created on the first
  * tap. Music and effects can be switched off separately (settings are saved in the game state).
  */
-export type Sfx = 'tap' | 'sale' | 'cash' | 'spend' | 'build' | 'lease' | 'unlock' | 'month' | 'error' | 'alert';
+export type Sfx = 'tap' | 'cash' | 'spend' | 'build' | 'lease' | 'unlock' | 'month' | 'error' | 'alert';
 
 // Chords of the loop (one bar each, 8 eighth notes at 84 bpm): Cmaj7 – Am7 – Dm7 – G7
 const BAR: { notes: number[]; bass: number }[] = [
@@ -26,7 +26,6 @@ class AudioManager {
   private timer?: ReturnType<typeof setInterval>;
   private nextTime = 0;
   private step = 0;
-  private lastSale = 0;
   private musicOn = true;
   private sfxOn = true;
   private paused = false;
@@ -177,14 +176,6 @@ class AudioManager {
       case 'tap':
         tone(880, 0, 0.04, 'sine', 0.07);
         break;
-      case 'sale': {
-        // a little till "ka-ching"; sales can be frequent, so keep them sparse and quiet
-        if (ctx.currentTime - this.lastSale < 0.18) return;
-        this.lastSale = ctx.currentTime;
-        tone(1319, 0, 0.07, 'triangle', 0.13);
-        tone(1976, 0.06, 0.2, 'triangle', 0.12);
-        break;
-      }
       case 'cash':
         [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, i * 0.055, 0.14, 'triangle', 0.13));
         break;

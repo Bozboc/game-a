@@ -29,5 +29,6 @@
   "marketDays": 7,
   "marketRevert": 0.35,
   "marketShockChance": 0.04,
-  "thinMargin": 0.1
+  "thinMargin": 0.1,
+  "serviceRate": 3.5
 }

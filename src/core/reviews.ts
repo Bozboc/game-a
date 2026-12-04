@@ -1,5 +1,5 @@
 import { findUnit } from './catalog';
-import { priceFactor, shopContext } from './shop';
+import { maxLevelFor, priceFactor, shopContext } from './shop';
 import type { Balance, Catalog, UnitState } from './types';
 
 /**
@@ -50,7 +50,7 @@ export function qualityIndex(catalog: Catalog, unit: UnitState): number {
   let maxLevels = 0;
   for (const up of shop.upgrades) {
     levels += unit.upgrades[up.id] ?? 0;
-    maxLevels += up.maxLevel;
+    maxLevels += maxLevelFor(up, ctx);
   }
   const upgradeScore = maxLevels > 0 ? levels / maxLevels : 0;
   const need = Math.max(1, Math.round(ctx?.mult ?? (found ? 1 : 1)));

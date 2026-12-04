@@ -107,7 +107,7 @@ export function shopEco(catalog: Catalog, unit: UnitState, market?: Market): Sho
     grossPerCustomer,
     cogsPerCustomer,
     rating,
-    capPerSecond: owned && staffed ? (capacity / cat.visitSeconds) * speed * crew : 0,
+    capPerSecond: owned && staffed ? (capacity / cat.visitSeconds) * speed * crew * b.serviceRate : 0,
     heads,
     capacity,
     mult: ctx.mult,

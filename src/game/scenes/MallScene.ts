@@ -2,11 +2,11 @@ import Phaser from 'phaser';
 import { findCategory, findCuisine } from '../../core/catalog';
 import { formatShort } from '../../core/format';
 import { defaultDoor } from '../../core/layout';
-import { generateShopPlan } from '../../core/shopgen';
+import { generateShopPlan, visibleShapes } from '../../core/shopgen';
+import { currentCapacity } from '../../core/shop';
 import { UNIT_SIZE_PX } from '../../core/types';
 import type { UnitLayout, UnitState } from '../../core/types';
 import { CameraController } from '../CameraController';
-import { audio } from '../audio';
 import { ShopperLayer } from '../ShopperLayer';
 import { findUnit } from '../../core/catalog';
 import { COLORS, FONT, HUD_PAD, MAP_PAD, SERVICES_KEY, TOP_INSET } from '../config';
@@ -37,7 +37,7 @@ export class MallScene extends Phaser.Scene {
   /** Status of each unit the last time it was drawn, to spot what just changed (built, leased, unlocked). */
   private lastStatus = new Map<string, string>();
   /** Drawn shops by unit id: a unit is only redrawn when something visible about it changed. */
-  private unitCache = new Map<string, { sig: string; c: Phaser.GameObjects.Container }>();
+  private unitCache = new Map<string, { sig: string; look: string; c: Phaser.GameObjects.Container }>();
   private stopVisits?: () => void;
 
   constructor() {
@@ -60,7 +60,6 @@ export class MallScene extends Phaser.Scene {
     this.selectGfx = this.add.graphics();
     this.stopVisits = this.store.sim.on((e) => {
       if (e.type === 'MarketUpdated') this.redrawUnits();
-      if (e.type === 'Visit' && e.amount > 0) audio.sfx('sale');
       if (e.type === 'Visit') this.shoppers.spawnVisit(e, findUnit(this.store.catalog, e.unitId));
     });
 
@@ -271,14 +270,20 @@ export class MallScene extends Phaser.Scene {
       // prices, staff and upgrades do not change how a shop looks, so most commands redraw nothing
       const warn = warned.has(layout.id);
       const sig = [state.status, state.category, state.seed, state.name, state.cuisine, warn].join('|');
+      // how furnished and staffed an owned shop is (seats and staff you have bought show up inside it)
+      const look =
+        state.status === 'owned'
+          ? `${currentCapacity(this.store.catalog, state)}:${Object.values(state.staff).reduce((n, x) => n + x.count, 0)}`
+          : '';
       const cached = this.unitCache.get(layout.id);
-      if (cached?.sig === sig) {
+      if (cached?.sig === sig && cached.look === look) {
         this.lastStatus.set(layout.id, state.status);
         continue;
       }
       cached?.c.destroy();
       const c = this.drawUnit(layout, state, warn);
-      this.unitCache.set(layout.id, { sig, c });
+      this.unitCache.set(layout.id, { sig, look, c });
+      if (cached && cached.sig === sig) this.upgradeFx(layout, c); // same shop, more furniture or staff
       const before = this.lastStatus.get(layout.id);
       this.lastStatus.set(layout.id, state.status);
       if (before === undefined || before === state.status) continue;
@@ -290,6 +295,14 @@ export class MallScene extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------- effects
+
+  /** An upgrade or hire changed what is inside a shop: the new furniture fades in with a sparkle. */
+  private upgradeFx(layout: UnitLayout, c: Phaser.GameObjects.Container): void {
+    const { w, h } = UNIT_SIZE_PX[layout.size];
+    c.setAlpha(0.35);
+    this.tweens.add({ targets: c, alpha: 1, duration: 420, ease: 'Cubic.easeOut' });
+    this.burst(layout.x + w / 2, layout.y + h / 2, 10, 46);
+  }
 
   /** A shop was just built, leased, or a unit unlocked: it drops in with a flash, a burst of confetti and a label. */
   private celebrate(
@@ -393,9 +406,12 @@ export class MallScene extends Phaser.Scene {
 
     if ((state.status === 'owned' || state.status === 'leased') && cat) {
       const plan = generateShopPlan(cat.id, layout.size, state.seed, layout.facing);
-      drawInterior(g, plan, hex(cat.color));
-      drawWalls(g, w, h, layout.facing, plan.door);
       const owned = state.status === 'owned';
+      const heads = Object.values(state.staff).reduce((n, x) => n + x.count, 0);
+      // an owned shop shows the furniture and staff it has so far; a tenant's shop is fully fitted
+      const shown = owned ? visibleShapes(plan, currentCapacity(this.store.catalog, state), heads) : plan.shapes;
+      drawInterior(g, plan, hex(cat.color), shown);
+      drawWalls(g, w, h, layout.facing, plan.door);
       const cuisine = findCuisine(this.store.catalog, state.cuisine);
       this.fascia(
         c,

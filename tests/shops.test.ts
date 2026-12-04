@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buyUpgrade, hireStaff, leaseUnit, openShop, openShopCost } from '../src/core/commands';
 import { doorPoint } from '../src/core/layout';
-import { formatUpgradeValue, shopContext, upgradeCost } from '../src/core/shop';
-import { generateShopPlan } from '../src/core/shopgen';
+import { formatUpgradeValue, maxLevelFor, shopContext, upgradeCost, upgradeMax, upgradeValue } from '../src/core/shop';
+import { generateShopPlan, visibleShapes } from '../src/core/shopgen';
 import { buildCostFor, maxStaffFor, sizeMultiplier } from '../src/core/sizing';
 import { createInitialState } from '../src/core/state';
 import { UNIT_SIZE_PX } from '../src/core/types';
@@ -52,13 +52,74 @@ describe('size scaling: big space = big rent, cost and capacity', () => {
     expect(hireStaff(s, CATALOG, 'F1-B1', 'cleaner').ok).toBe(true); // M unit allows 2 cleaners
   });
 
-  it("the capacity upgrade starts from this shop's generated layout and grows faster in bigger units", () => {
+  it('the capacity upgrade grows from a start to the most the unit can hold (its full layout)', () => {
     const s = createInitialState(CATALOG, 1);
     const ctx = shopContext(CATALOG, s.units['F1-A1']!)!;
     expect(ctx.capacity).toBeGreaterThan(0);
+    expect(ctx.startCapacity).toBeLessThanOrEqual(ctx.capacity);
     const def = CATALOG.shops.cafe.upgrades.find((u) => u.id === 'tables')!;
-    expect(formatUpgradeValue(def, 0, ctx)).toBe(String(ctx.capacity));
-    expect(formatUpgradeValue(def, 1, ctx)).toBe(String(ctx.capacity + def.step * ctx.mult));
+    const levels = maxLevelFor(def, ctx);
+    expect(formatUpgradeValue(def, 0, ctx)).toBe(String(ctx.startCapacity));
+    expect(formatUpgradeValue(def, levels, ctx)).toBe(String(ctx.capacity)); // the top level fills the shop
+    expect(upgradeMax(def, ctx)).toBe(ctx.capacity);
+    let last = -1;
+    for (let l = 0; l <= levels; l++) {
+      const v = upgradeValue(def, l, ctx);
+      expect(v).toBeGreaterThan(last);
+      last = v;
+    }
+  });
+
+  it('the maximum depends on the size of the shop', () => {
+    const avgMax = (size: UnitSize) =>
+      Array.from({ length: 30 }, (_, i) => generateShopPlan('cafe', size, i + 1).capacity).reduce((a, b) => a + b, 0) /
+      30;
+    expect(avgMax('M')).toBeGreaterThan(avgMax('S'));
+    expect(avgMax('L')).toBeGreaterThan(avgMax('M'));
+    expect(avgMax('XL')).toBeGreaterThan(avgMax('L'));
+  });
+
+  it('other counts (display slots, fitting rooms…) also have a size-dependent maximum; speeds and percentages do not', () => {
+    const slots = CATALOG.shops.cafe.upgrades.find((u) => u.id === 'display')!;
+    const small = upgradeMax(slots, { mult: 1, capacity: 8, startCapacity: 4, capacityUpgrade: 'tables' })!;
+    const big = upgradeMax(slots, { mult: 4, capacity: 40, startCapacity: 22, capacityUpgrade: 'tables' })!;
+    expect(big).toBeGreaterThan(small * 3);
+    expect(upgradeMax(CATALOG.shops.cafe.upgrades.find((u) => u.id === 'machine')!)).toBeUndefined(); // brew time
+    expect(upgradeMax(CATALOG.shops.cafe.upgrades.find((u) => u.id === 'decor')!)).toBeUndefined(); // ambience %
+  });
+
+  it('what is drawn inside an owned shop follows its capacity and staff', () => {
+    const plan = generateShopPlan('cafe', 'L', 7);
+    const seatsShown = (cap: number) => visibleShapes(plan, cap).filter((s) => s.kind === 'chair').length;
+    expect(seatsShown(plan.capacity)).toBe(plan.shapes.filter((s) => s.kind === 'chair').length); // fully upgraded: all of it
+    expect(seatsShown(Math.round(plan.capacity / 2))).toBeLessThan(seatsShown(plan.capacity));
+    expect(seatsShown(Math.round(plan.capacity / 2))).toBeGreaterThan(0);
+    // a table never appears without its chairs
+    const some = visibleShapes(plan, Math.round(plan.capacity / 3));
+    const tables = some.filter((s) => s.kind === 'table').length;
+    expect(tables).toBeGreaterThan(0);
+    expect(some.filter((s) => s.kind === 'chair').length).toBeGreaterThanOrEqual(tables);
+    // staff figures follow the number hired
+    const staffInPlan = plan.shapes.filter((s) => s.kind === 'staff').length;
+    expect(visibleShapes(plan, plan.capacity, 0).filter((s) => s.kind === 'staff')).toHaveLength(0);
+    expect(visibleShapes(plan, plan.capacity, 1).filter((s) => s.kind === 'staff')).toHaveLength(
+      Math.min(1, staffInPlan),
+    );
+    // counters and walls are always drawn
+    expect(visibleShapes(plan, 1).some((s) => s.kind === 'counter')).toBe(true);
+  });
+
+  it('every shop type can grow: a start below its full layout and a visible group order', () => {
+    for (const cat of CATALOG.categories) {
+      const size = cat.minSize;
+      for (let seed = 1; seed <= 5; seed++) {
+        const p = generateShopPlan(cat.id, size, seed);
+        expect(p.order.length, `${cat.id} #${seed}`).toBeGreaterThan(0);
+        const start = Math.max(1, Math.round(p.capacity * 0.55));
+        expect(visibleShapes(p, start).length).toBeLessThanOrEqual(p.shapes.length);
+        expect(visibleShapes(p, p.capacity).length).toBe(p.shapes.length - 0 > 0 ? p.shapes.length : 0);
+      }
+    }
   });
 });
 

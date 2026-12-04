@@ -203,9 +203,9 @@ function drawShape(g: G, s: Shape, accent: number): void {
 }
 
 /** Interior of a shop: floor, then every generated shape. */
-export function drawInterior(g: G, plan: ShopPlan, accent: number): void {
+export function drawInterior(g: G, plan: ShopPlan, accent: number, shapes: Shape[] = plan.shapes): void {
   drawFloor(g, plan, accent);
-  for (const s of plan.shapes) drawShape(g, s, accent);
+  for (const s of shapes) drawShape(g, s, accent);
 }
 
 /** Bare, unfitted unit (empty = to let, locked = closed off): concrete floor with hatching. */

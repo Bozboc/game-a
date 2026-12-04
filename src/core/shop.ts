@@ -22,7 +22,10 @@ import type {
  */
 export interface ShopCtx {
   mult: number;
+  /** What the unit can physically hold when fully fitted out (its generated layout). */
   capacity: number;
+  /** What a new shop starts with: about half of that. */
+  startCapacity: number;
   capacityUpgrade: string;
 }
 
@@ -37,16 +40,45 @@ export function upgradeCost(def: UpgradeDef, level: number, balance: Balance, mu
  * level adds more in a bigger unit; other upgrades are the same for every shop of the type.
  */
 export function upgradeValue(def: UpgradeDef, level: number, ctx?: ShopCtx): number {
-  const isCapacity = !!ctx && def.id === ctx.capacityUpgrade;
-  const base = isCapacity ? ctx.capacity : def.base;
-  const step = isCapacity ? def.step * ctx.mult : def.step;
-  return def.mode === 'add' ? base + step * level : base * Math.pow(step, level);
+  const max = upgradeMax(def, ctx);
+  if (max !== undefined) {
+    const start = upgradeStart(def, ctx);
+    const levels = maxLevelFor(def, ctx);
+    return start + Math.round(((max - start) * Math.min(level, levels)) / levels);
+  }
+  return def.mode === 'add' ? def.base + def.step * level : def.base * Math.pow(def.step, level);
+}
+
+/** Counts (seats, display slots, rooms…) have a physical maximum; speeds and percentages do not. */
+export function isCountUpgrade(def: UpgradeDef): boolean {
+  return def.mode === 'add' && def.unit === '';
+}
+
+/**
+ * The most a count upgrade can reach in this shop. For the capacity upgrade it is what the unit can physically hold
+ * (the generated layout filled with furniture), so a bigger unit has a higher ceiling; other counts scale with size.
+ */
+export function upgradeMax(def: UpgradeDef, ctx?: ShopCtx): number | undefined {
+  if (!isCountUpgrade(def)) return undefined;
+  if (ctx && def.id === ctx.capacityUpgrade) return ctx.capacity;
+  return Math.max(def.base + 1, Math.round((def.base + def.step * def.maxLevel) * (ctx?.mult ?? 1)));
+}
+
+/** The count a shop starts with before any upgrade. */
+export function upgradeStart(def: UpgradeDef, ctx?: ShopCtx): number {
+  return ctx && def.id === ctx.capacityUpgrade ? ctx.startCapacity : def.base;
+}
+
+/** Number of upgrade levels: at most `maxLevel`, and never more than there are units left to add. */
+export function maxLevelFor(def: UpgradeDef, ctx?: ShopCtx): number {
+  const max = upgradeMax(def, ctx);
+  if (max === undefined) return def.maxLevel;
+  return Math.max(1, Math.min(def.maxLevel, Math.round(max - upgradeStart(def, ctx))));
 }
 
 export function formatUpgradeValue(def: UpgradeDef, level: number, ctx?: ShopCtx): string {
   const v = upgradeValue(def, level, ctx);
-  const isCapacity = !!ctx && def.id === ctx.capacityUpgrade;
-  return `${v.toFixed(isCapacity ? 0 : def.digits)}${def.unit}`;
+  return `${v.toFixed(isCountUpgrade(def) ? 0 : def.digits)}${def.unit}`;
 }
 
 export function staffSkillCost(role: StaffRoleDef, level: number, balance: Balance): number {
@@ -131,6 +163,15 @@ export function shopContext(catalog: Catalog, unit: UnitState): ShopCtx | undefi
   return {
     mult: sizeMultiplier(cat, found.unit.size),
     capacity: plan.capacity,
+    startCapacity: Math.max(1, Math.round(plan.capacity * 0.55)),
     capacityUpgrade: catalog.shops[unit.category].capacityUpgrade,
   };
+}
+
+/** The shop's capacity today: its start plus what its capacity upgrades have added. */
+export function currentCapacity(catalog: Catalog, unit: UnitState): number {
+  const ctx = shopContext(catalog, unit);
+  if (!ctx || !unit.category) return 0;
+  const def = catalog.shops[unit.category].upgrades.find((u) => u.id === ctx.capacityUpgrade);
+  return def ? upgradeValue(def, unit.upgrades[def.id] ?? 0, ctx) : ctx.capacity;
 }

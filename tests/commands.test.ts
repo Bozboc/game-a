@@ -14,6 +14,7 @@ import {
   upgradeStaff,
 } from '../src/core/commands';
 import { eligibleCategories } from '../src/core/catalog';
+import { maxLevelFor, shopContext } from '../src/core/shop';
 import { formatUpgradeValue, itemPrice, staffSkillCost, upgradeCost } from '../src/core/shop';
 import { createInitialState } from '../src/core/state';
 import { CATALOG } from '../src/data';
@@ -135,9 +136,13 @@ describe('shop upgrades, staff and menu', () => {
   it('buys upgrades up to the max level', () => {
     const s = ownedCafe();
     const def = CATALOG.shops.cafe.upgrades.find((u) => u.id === 'tables')!;
-    for (let i = 0; i < def.maxLevel; i++) expect(buyUpgrade(s, CATALOG, 'F1-A1', 'tables')).toEqual({ ok: true });
+    // the number of levels depends on how much room the shop has left to fill (never more than the upgrade's own cap)
+    const levels = maxLevelFor(def, shopContext(CATALOG, U(s, 'F1-A1')));
+    expect(levels).toBeGreaterThan(0);
+    expect(levels).toBeLessThanOrEqual(def.maxLevel);
+    for (let i = 0; i < levels; i++) expect(buyUpgrade(s, CATALOG, 'F1-A1', 'tables')).toEqual({ ok: true });
     expect(buyUpgrade(s, CATALOG, 'F1-A1', 'tables').ok).toBe(false);
-    expect(U(s, 'F1-A1').upgrades['tables']).toBe(def.maxLevel);
+    expect(U(s, 'F1-A1').upgrades['tables']).toBe(levels);
   });
 
   it('refuses upgrades without cash or on shops you do not own', () => {

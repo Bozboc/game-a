@@ -21,6 +21,9 @@ import { TICKS_PER_DAY } from '../../core/time';
 import {
   formatPrice,
   formatUpgradeValue,
+  maxLevelFor,
+  upgradeMax,
+  upgradeValue,
   itemPrice,
   itemsOf,
   monthlySalaries,
@@ -535,23 +538,45 @@ function upgradeTile(c: SheetCtx, tw: number, unit: UnitState, def: UpgradeDef, 
   const { ui, store } = c;
   const node = tileNode(c, tw, TILE_UPGRADE);
   const level = unit.upgrades[def.id] ?? 0;
-  const maxed = level >= def.maxLevel;
+  const levels = maxLevelFor(def, ctx);
+  const maxed = level >= levels;
+  const max = upgradeMax(def, ctx);
   wrapped(ui.text(node, 9, 8, def.name, 12, 800, COLORS.inkCss, [0, 0]), tw - 16);
   ui.text(node, 9, 46, def.stat, 10, 800, COLORS.muted, [0, 0.5]);
-  const cur = ui.text(node, 9, 64, formatUpgradeValue(def, level, ctx) || '0', 14, 900, '#4B5876', [0, 0.5]);
-  if (!maxed) {
-    ui.text(
-      node,
-      9 + cur.width + 5,
-      64,
-      `→ ${formatUpgradeValue(def, level + 1, ctx)}`,
-      14,
-      900,
-      COLORS.green,
-      [0, 0.5],
-    );
+  if (max !== undefined) {
+    // a count (seats, slots…): what you have out of the most this shop can hold, whatever level you are at
+    const have = ui.text(node, 9, 64, String(upgradeValue(def, level, ctx)), 15, 900, COLORS.inkCss, [0, 0.5]);
+    ui.text(node, 9 + have.width + 3, 65, `/ ${max}`, 11.5, 800, COLORS.muted, [0, 0.5]);
+    if (!maxed)
+      ui.text(
+        node,
+        tw - 9,
+        64,
+        `+${upgradeValue(def, level + 1, ctx) - upgradeValue(def, level, ctx)}`,
+        13,
+        900,
+        COLORS.green,
+        [1, 0.5],
+        'right',
+      );
+  } else {
+    const cur = ui.text(node, 9, 64, formatUpgradeValue(def, level, ctx) || '0', 14, 900, '#4B5876', [0, 0.5]);
+    if (!maxed) {
+      ui.text(
+        node,
+        9 + cur.width + 5,
+        64,
+        `→ ${formatUpgradeValue(def, level + 1, ctx)}`,
+        13,
+        900,
+        COLORS.green,
+        [0, 0.5],
+      );
+    }
   }
-  ui.text(node, 9, 86, `Level ${level}/${def.maxLevel}`, 10, 800, COLORS.muted, [0, 0.5]);
+  // progress toward the top of this upgrade
+  ui.rect(node, 9, 84, tw - 18, 6, 3, 0xe3e8f2);
+  if (level > 0) ui.rect(node, 9, 84, Math.max(6, ((tw - 18) * level) / levels), 6, 3, 0x3a55d6);
 
   const cost = upgradeCost(def, level, store.catalog.balance, ctx?.mult ?? 1);
   const button = maxed

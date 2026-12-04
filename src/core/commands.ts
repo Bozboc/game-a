@@ -1,6 +1,6 @@
 import { findCategory, findCuisine, findUnit, placementError } from './catalog';
 import { Rng } from './rng';
-import { itemsOf, makeShopState, roundPrice, staffSkillCost, upgradeCost } from './shop';
+import { itemsOf, makeShopState, maxLevelFor, roundPrice, shopContext, staffSkillCost, upgradeCost } from './shop';
 import { leaseTerms } from './location';
 import { cleanName } from './names';
 import { buildCostFor, maxStaffFor, sizeMultiplier } from './sizing';
@@ -203,7 +203,7 @@ export function buyUpgrade(state: GameState, catalog: Catalog, unitId: string, u
   const def = r?.shop.upgrades.find((u) => u.id === upgradeId);
   if (!r || !def) return fail('Unknown upgrade');
   const level = r.unit.upgrades[upgradeId] ?? 0;
-  if (level >= def.maxLevel) return fail('Already at max level');
+  if (level >= maxLevelFor(def, shopContext(catalog, r.unit))) return fail('Already at the maximum');
   const cat = findCategory(catalog, r.unit.category);
   const size = findUnit(catalog, unitId)?.unit.size ?? 'S';
   const cost = upgradeCost(def, level, catalog.balance, cat ? sizeMultiplier(cat, size) : 1);
