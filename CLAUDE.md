@@ -16,7 +16,7 @@ Targets: Web, Android/iOS (Capacitor), YouTube Playables. Offline only, no login
 ## Commands
 - `npm run dev` — dev server (http://localhost:5173); `npm run build` — typecheck + production build to `dist/`
 - `npm test` · `npm run typecheck` · `npm run lint` · `npm run format:check`
-- `python tools/gen_props.py` regenerates generated SVG props; `python tools/inline_mockup.py [props-gallery]` rebuilds the HTML mock-ups
+- `npm run android:release` builds the signed Play bundle (see docs/09-play-store.md); `python tools/gen_props.py` regenerates generated SVG props; `python tools/inline_mockup.py [props-gallery]` rebuilds the HTML mock-ups
 
 ## Layout
 - `src/core` pure logic (`shopgen.ts` = seeded procedural shop interiors, `sizing.ts` = size multiplier for rent/cost/capacity, `layout.ts` = door points, `economy.ts` = shoppers/sales/month settlement, `bank.ts` = loans, credit, overdraft; `leases.ts` = rental agreements (term, deposit, early exit, tenant notice); `pathfinding.ts` = grid A*; no lane graph — shoppers walk anywhere outside shops; Rng, fixed-tick Simulation, save format v4, `commands.ts` = every player action with its rules, shop maths, formatting) — ESLint blocks browser/Phaser/Math.random/Date.now here

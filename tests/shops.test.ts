@@ -176,7 +176,7 @@ describe('procedural shop layouts', () => {
         }
       }
     }
-  });
+  }, 60_000); // every shop type × size × facing × seed: thousands of checks
 
   it('the door is on the wall the unit faces', () => {
     const { w, h } = UNIT_SIZE_PX.M;

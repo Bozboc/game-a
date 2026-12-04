@@ -22,6 +22,10 @@ Debug-signed APKs are fine for personal use; a Play Store release needs a releas
 
 If you change the game: `npm run android:apk` again (it rebuilds the web app, syncs it into `android/` and runs Gradle).
 
+## Play Store release
+`npm run android:release` builds the signed bundle (`release/MallMogul.aab`) and a signed test APK. The upload key is in
+`~/.mallmogul/` (outside the repo, back it up). Everything about publishing: **docs/09-play-store.md**.
+
 ## Gotchas found on this machine
 - Gradle failed with `Unable to establish loopback connection`: the temp folder path was too long for a Windows local (AF_UNIX) socket; the script uses `C:\jtmp` as `TEMP`.
 - `JAVA_HOME` pointed at `...\jdk-23\bin`; it must be the JDK folder itself.

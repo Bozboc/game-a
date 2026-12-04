@@ -44,29 +44,34 @@ def icon(size, round_=False):
     return bg
 
 
-densities = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
-for name, k in densities.items():
-    folder = RES / f"mipmap-{name}"
-    folder.mkdir(parents=True, exist_ok=True)
-    icon(round(48 * k)).save(folder / "ic_launcher.png")
-    icon(round(48 * k), True).save(folder / "ic_launcher_round.png")
-    fg = Image.new("RGBA", (round(108 * k),) * 2, (0, 0, 0, 0))  # adaptive icon: keep art in the central 66 %
-    art = banknote(round(108 * k * 0.9), 0.06)
-    fg.alpha_composite(art, (round(108 * k * 0.05),) * 2)
-    fg.save(folder / "ic_launcher_foreground.png")
+def main():
+    densities = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
+    for name, k in densities.items():
+        folder = RES / f"mipmap-{name}"
+        folder.mkdir(parents=True, exist_ok=True)
+        icon(round(48 * k)).save(folder / "ic_launcher.png")
+        icon(round(48 * k), True).save(folder / "ic_launcher_round.png")
+        fg = Image.new("RGBA", (round(108 * k),) * 2, (0, 0, 0, 0))  # adaptive icon: keep art in the central 66 %
+        art = banknote(round(108 * k * 0.9), 0.06)
+        fg.alpha_composite(art, (round(108 * k * 0.05),) * 2)
+        fg.save(folder / "ic_launcher_foreground.png")
 
-(RES / "values" / "ic_launcher_background.xml").write_text(
-    '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#3A55D6</color>\n</resources>\n',
-    encoding="utf-8",
-)
+    (RES / "values" / "ic_launcher_background.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#3A55D6</color>\n</resources>\n',
+        encoding="utf-8",
+    )
 
-# splash screens: soft white-blue background, the banknote and the name (same size as the existing placeholders)
-for path in RES.glob("drawable*/splash.png"):
-    w, h = Image.open(path).size
-    sp = Image.new("RGB", (w, h), (247, 249, 253))
-    side = int(min(w, h) * 0.34)
-    sp.paste(banknote(side), ((w - side) // 2, int(h * 0.5 - side * 0.9)), banknote(side))
-    d = ImageDraw.Draw(sp)
-    d.text((w / 2, h * 0.5 + side * 0.35), "MALL MOGUL", font=ImageFont.truetype(FONT, int(side * 0.26)), fill=INK, anchor="mm")
-    sp.save(path)
-print("icons and splash screens written")
+    # splash screens: soft white-blue background, the banknote and the name (same size as the existing placeholders)
+    for path in RES.glob("drawable*/splash.png"):
+        w, h = Image.open(path).size
+        sp = Image.new("RGB", (w, h), (247, 249, 253))
+        side = int(min(w, h) * 0.34)
+        sp.paste(banknote(side), ((w - side) // 2, int(h * 0.5 - side * 0.9)), banknote(side))
+        d = ImageDraw.Draw(sp)
+        d.text((w / 2, h * 0.5 + side * 0.35), "MALL MOGUL", font=ImageFont.truetype(FONT, int(side * 0.26)), fill=INK, anchor="mm")
+        sp.save(path)
+    print("icons and splash screens written")
+
+
+if __name__ == "__main__":
+    main()

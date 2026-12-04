@@ -36,7 +36,5 @@
         </provider>
     </application>
 
-    <!-- Permissions -->
-
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The game is fully offline: no permissions at all (no network, storage, location, camera or microphone). -->
 </manifest>

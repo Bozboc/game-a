@@ -36,7 +36,7 @@ export const TOP_INSET = 0;
 export const HUD_PAD = 70;
 
 /** Where the floor buttons start (below the floating HUD pills). */
-export const FLOORS_TOP = 118;
+export const FLOORS_TOP = 132;
 
 /** Empty margin (world px) the camera may scroll past the map edge; also keeps shops clear of the floor buttons. */
 export const MAP_PAD = 72;

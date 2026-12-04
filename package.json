@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "android:sync": "npm run build && cap sync android",
-    "android:apk": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-apk.ps1"
+    "android:apk": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-apk.ps1",
+    "android:release": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-release.ps1"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

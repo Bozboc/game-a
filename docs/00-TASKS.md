@@ -128,6 +128,11 @@ Status: ✅ done · 🔄 in progress · ⬜ todo
 - ✅ Bank sheet (HUD pill under the mall name): borrow 6/12/24 months with a − / + amount, see payment, rate and extra cost per length, pay a loan off early
 - ✅ Credit score, borrowing limit from earnings, late fees, overdraft interest on negative cash; payments in the month report and income/min (docs/02 §2a-ter)
 
+## Phase 3l — Play Store release ✅ build, ⬜ account steps (owner request, Dec 2026)
+- ✅ Signed Android App Bundle (upload key outside the repo), versionCode/versionName, no permissions, target SDK 36
+- ✅ Privacy policy page (`public/privacy.html`), store listing text, Data safety / content rating answers, graphics and 8 screenshots (docs/09, `store/play/`)
+- ⬜ Owner: Play developer account, closed test with 12 testers for 14 days, production review (docs/09 §7)
+
 ## Phase 3 (original checklist)
 - ⬜ GameState, fixed-tick loop, seeded RNG, time (day/month)
 - ⬜ Waypoint graph + A* + shopper movement
