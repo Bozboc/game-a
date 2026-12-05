@@ -4,10 +4,12 @@ import { monthlyDue, settleBank } from './bank';
 import type { BankEvent } from './bank';
 import { settleLeases } from './leases';
 import type { LeaseEvent } from './leases';
+import { reviewPrices } from './manager';
+import type { PriceChange } from './manager';
 import { lossAlerts, stepMarket } from './market';
 import type { PriceMove } from './market';
 import { Rng } from './rng';
-import { dayOf, monthOf, TICKS_PER_DAY, TICKS_PER_MONTH, TICKS_PER_SECOND } from './time';
+import { dayOf, monthOf, SIM_MINUTES_PER_MONTH, TICKS_PER_DAY, TICKS_PER_MONTH, TICKS_PER_SECOND } from './time';
 import type { Catalog, GameState, Ledger } from './types';
 
 export type SimEvent =
@@ -16,6 +18,7 @@ export type SimEvent =
   | { type: 'MarketUpdated'; moves: PriceMove[]; newLosses: number }
   | { type: 'Leases'; events: LeaseEvent[] }
   | { type: 'Bank'; events: BankEvent[] }
+  | { type: 'Prices'; changes: PriceChange[] }
   | ({ type: 'Visit' } & VisitInfo);
 export type SimListener = (event: SimEvent) => void;
 
@@ -52,7 +55,8 @@ export class Simulation {
   refreshEconomy(): void {
     if (!this.catalog) return;
     this.snap = buildEconomy(this.state, this.catalog);
-    this.incomePerMin = incomePerMinute(this.state, this.catalog, this.snap) - monthlyDue(this.state.bank) / 5; // loan payments too
+    this.incomePerMin =
+      incomePerMinute(this.state, this.catalog, this.snap) - monthlyDue(this.state.bank) / SIM_MINUTES_PER_MONTH; // loan payments too
   }
 
   on(listener: SimListener): () => void {
@@ -116,7 +120,9 @@ export class Simulation {
   private updateMarket(catalog: Catalog): void {
     const before = new Set(lossAlerts(catalog, this.state).map((a) => `${a.unitId}/${a.itemId}`));
     const moves = stepMarket(this.state, catalog, this.rng);
+    const repriced = reviewPrices(this.state, catalog, this.service); // managers answer the new costs first
     this.refreshEconomy();
+    if (repriced.length > 0) this.emit({ type: 'Prices', changes: repriced });
     const newLosses = lossAlerts(catalog, this.state).filter((a) => !before.has(`${a.unitId}/${a.itemId}`)).length;
     this.emit({ type: 'MarketUpdated', moves, newLosses });
   }

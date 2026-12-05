@@ -18,6 +18,9 @@ import {
   unlockUnit,
   upgradeStaff,
 } from '../../core/commands';
+import { buildEconomy } from '../../core/economy';
+import { managerValue } from '../../core/manager';
+import { MANAGER_ROLE } from '../../core/roles';
 import { availableCredit, bankOf, borrowLimit, creditLabel, monthlyDue, offerFor, totalDebt } from '../../core/bank';
 import { formatShort } from '../../core/format';
 import { monthsOf, quitCost, tenantPenalty } from '../../core/leases';
@@ -30,7 +33,9 @@ import {
   upgradeValue,
   itemPrice,
   itemsOf,
+  managerOf,
   monthlySalaries,
+  priceFactor,
   staffSkillCost,
   upgradeCost,
   shopContext,
@@ -44,6 +49,7 @@ import type { PriceStatus } from '../../core/reviews';
 import type {
   Catalog,
   CategoryDef,
+  CategoryId,
   FloorLayout,
   ItemDef,
   Loan,
@@ -254,6 +260,7 @@ function ownedBody(c: SheetCtx, unit: UnitState, cat: CategoryDef, ctx: ShopCtx 
   if (c.store.tab === 'menu') {
     add(nameRow(c, rw, unit));
     add(ratingRow(c, rw, unit));
+    if (managerOf(unit)) add(managerBanner(c, rw, unit));
     const losing = itemMargins(c.store.catalog, c.store.state, unit).filter((m) => m.status === 'loss').length;
     if (losing > 0) add(lossRow(c, rw, losing));
     tiles(
@@ -274,6 +281,7 @@ function ownedBody(c: SheetCtx, unit: UnitState, cat: CategoryDef, ctx: ShopCtx 
     add(closeRow(c, rw, unit, cat, mult));
   } else {
     add(wagesRow(c, rw, shop, unit));
+    add(managerInfoRow(c, rw, unit));
     tiles(
       shop.staff.map((role) => (tw: number) => staffTile(c, tw, unit, role, mult)),
       TILE_STAFF,
@@ -391,6 +399,7 @@ function menuTile(c: SheetCtx, tw: number, unitId: string, def: ItemDef, unit: U
         size: 18,
         radius: 9,
         ...GREY_BTN,
+        ...(managerOf(unit) ? { dim: true } : {}), // the manager owns the prices; a tap explains why
         onClick: () => store.run((s, k) => adjustPrice(s, k, unitId, def.id, dir)),
       });
     buttons.push(step(-1, '−', 10 + (bw + 14) / 2), step(1, '+', tw - 10 - (bw + 14) / 2));
@@ -469,6 +478,80 @@ function lossRow(c: SheetCtx, rw: number, count: number): ListRow {
     [0, 0.5],
   );
   t.setWordWrapWidth(rw - 60);
+  return { node, height: h, buttons: [] };
+}
+
+/** Blue banner on the menu tab while a manager is setting the prices. */
+function managerBanner(c: SheetCtx, rw: number, unit: UnitState): ListRow {
+  const { ui } = c;
+  const h = 52;
+  const level = managerOf(unit)?.level ?? 1;
+  const node = c.ui.scene.add.container(0, 0);
+  ui.rect(node, 0, 0, rw, h - 6, 14, 0xeaf0ff, 1, [2, 0xb9cdeb]);
+  ui.text(node, 14, 14, `Manager ${'★'.repeat(level)} sets your prices`, 12.5, 900, '#2F4AA8', [0, 0.5]);
+  const t = ui.text(
+    node,
+    14,
+    31,
+    `Average price ×${priceFactor(unit).toFixed(2)} · best profit that keeps your rating up. Re-checked every week.`,
+    10,
+    700,
+    '#4B5876',
+    [0, 0.5],
+  );
+  t.setWordWrapWidth(rw - 24);
+  return { node, height: h, buttons: [] };
+}
+
+/** First row of the staff tab: what the manager does, and what a better one is worth. */
+function managerInfoRow(c: SheetCtx, rw: number, unit: UnitState): ListRow {
+  const { ui, store } = c;
+  const h = 78;
+  const node = rowNode(c, rw, h);
+  const hired = managerOf(unit);
+  ui.text(
+    node,
+    14,
+    15,
+    hired ? 'YOUR MANAGER IS PRICING THIS SHOP' : 'HIRE A MANAGER TO SET PRICES',
+    10,
+    900,
+    COLORS.muted,
+  );
+  const best = store.catalog.balance.staffMaxSkill;
+  const text = hired
+    ? `He picks the most profitable prices that keep the rating from falling, and never sells below cost. ${
+        hired.level >= best ? 'Top skill: he uses every bit of headroom.' : 'Train him to price closer to the limit.'
+      }`
+    : 'He sets every price for the best profit that does not lower your rating, and re-checks each week as costs move. You stop adjusting prices yourself.';
+  const t = ui.text(node, 14, 46, text, 10.5, 700, '#4B5876', [0, 0.5]);
+  t.setWordWrapWidth(rw - 28);
+
+  // before hiring: what he would add each month against his wage, so the player can decide
+  const role = store.catalog.shops[unit.category as CategoryId].staff.find((r) => r.id === MANAGER_ROLE);
+  if (!hired && role) {
+    const value = managerValue(
+      store.catalog,
+      store.state,
+      unit,
+      store.sim.service[unit.id] ?? 1,
+      buildEconomy(store.state, store.catalog),
+    );
+    const wageHigh = role.salary * (1 + 0.25 * (best - 1));
+    const gain = (v: number): string => `+${formatShort(Math.round(v))}`;
+    const money = ui.text(
+      node,
+      14,
+      h + 4,
+      `Adds about ${gain(value.gainLow)}/mo at ★ and ${gain(value.gainHigh)}/mo at ${'★'.repeat(best)}, for a wage of ${formatShort(role.salary)}–${formatShort(wageHigh)}/mo.`,
+      10.5,
+      800,
+      value.gainHigh > wageHigh ? '#1F7A45' : '#B5671A',
+      [0, 0.5],
+    );
+    money.setWordWrapWidth(rw - 28);
+    return { node, height: h + 34, buttons: [] };
+  }
   return { node, height: h, buttons: [] };
 }
 

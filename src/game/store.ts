@@ -6,6 +6,11 @@ import { formatShort } from '../core/format';
 import { availableCredit } from '../core/bank';
 import type { BankEvent } from '../core/bank';
 import type { LeaseEvent } from '../core/leases';
+import { offlineEarnings } from '../core/offline';
+import type { OfflineResult } from '../core/offline';
+import { timeScale } from '../core/time';
+import { reviewPrices } from '../core/manager';
+import type { PriceChange } from '../core/manager';
 import { lossAlerts } from '../core/market';
 import type { LossAlert } from '../core/market';
 import type { Simulation } from '../core/simulation';
@@ -39,6 +44,11 @@ export class GameStore extends Phaser.Events.EventEmitter {
   /** How much the player is about to borrow (bank sheet). */
   bankAmount = 0;
 
+  /** Player-chosen game speed (×1, ×2, ×4). Not saved: every launch starts at ×1. */
+  speed = 1;
+  /** "Welcome back" card waiting to be shown (earnings while the app was closed or in the background). */
+  pendingOffline: OfflineResult | null = null;
+
   constructor(
     readonly sim: Simulation,
     readonly catalog: Catalog,
@@ -48,6 +58,11 @@ export class GameStore extends Phaser.Events.EventEmitter {
     sim.on((e) => {
       if (e.type === 'Leases') this.onLeaseEvents(e.events);
       if (e.type === 'Bank') this.onBankEvents(e.events);
+      if (e.type === 'Prices') {
+        this.notifyPrices(e.changes);
+        this.persist();
+        this.emit('state');
+      }
     });
   }
 
@@ -92,6 +107,34 @@ export class GameStore extends Phaser.Events.EventEmitter {
     return this.sim.state;
   }
 
+  /** Simulation seconds per real second at normal speed (the month lasts `balance.monthMinutes` for real). */
+  get baseScale(): number {
+    return timeScale(this.catalog.balance.monthMinutes);
+  }
+
+  /** Simulation seconds per real second right now, including the speed button. */
+  get timeScale(): number {
+    return this.baseScale * this.speed;
+  }
+
+  /** Cycle ×1 → ×2 → ×4 → ×1. */
+  cycleSpeed(): void {
+    this.speed = this.speed >= 4 ? 1 : this.speed * 2;
+    this.emit('speed');
+  }
+
+  /** The player was away for `awaySeconds`: pay what the mall earned and queue the "welcome back" card. */
+  grantOffline(awaySeconds: number): void {
+    const result = offlineEarnings(this.state, this.catalog, awaySeconds);
+    if (result.amount <= 0) return;
+    this.state.cash += result.amount;
+    this.pendingOffline = result;
+    this.persist();
+    this.emit('fx', 'cash');
+    this.emit('state');
+    this.emit('offline');
+  }
+
   get floor(): FloorLayout {
     return this.catalog.floors.find((f) => f.id === this.floorId) ?? (this.catalog.floors[0] as FloorLayout);
   }
@@ -111,6 +154,9 @@ export class GameStore extends Phaser.Events.EventEmitter {
       this.playChange(change);
       if (change !== 'none') this.emit('fx', change);
       this.sim.rng.state = this.state.rngState; // commands may draw seeds; keep the simulation's stream in step
+      // a new manager, or an upgrade that changes what customers think, makes managers reconsider their prices
+      const repriced = reviewPrices(this.state, this.catalog, this.sim.service);
+      if (repriced.length > 0) this.notifyPrices(repriced);
       this.sim.refreshEconomy();
       this.persist();
       this.emit('state');
@@ -119,6 +165,15 @@ export class GameStore extends Phaser.Events.EventEmitter {
       this.emit('error', result.reason);
     }
     return result;
+  }
+
+  /** Managers changed prices: say how many shops and what it should bring (per real minute at normal speed). */
+  notifyPrices(changes: PriceChange[]): void {
+    const gain = changes.reduce((sum, c) => sum + c.gain, 0) * this.baseScale;
+    const where = changes.length === 1 ? (changes[0]?.name ?? 'a shop') : `${changes.length} shops`;
+    this.notify(
+      `Manager repriced ${where}${Math.abs(gain) >= 1 ? ` · ${gain > 0 ? '+' : ''}${formatShort(gain)}/min` : ''}`,
+    );
   }
 
   private playChange(change: Change): void {

@@ -5,11 +5,17 @@ All numbers are **starting values** for prototyping; they live in
 
 ## 1. Time
 
-| Real time | Game time |
+| Simulation time | Game time |
 |---|---|
 | 10 s | 1 game-day |
 | 5 min | 1 game-month (30 days) — salaries, rent, maintenance settle here |
 | Sim tick | 10 ticks/s (fixed step, independent of frame rate) |
+
+Every "per minute" figure in this document is per **simulation** minute. The game runs the clock faster than the wall
+clock so that a month lasts `balance.monthMinutes` (3) of **real** time: `timeScale = 5 ÷ monthMinutes` ≈ 1.67 at
+normal speed, times the player's ×1/×2/×4 speed button. Scaling the clock (instead of changing the month length in
+the model) keeps rent, wages, capacity and footfall in the same balance. The HUD's "/min" and the payday countdown
+are shown in real time. Loan terms and agreements are counted in months, so they also run 1.67× faster.
 
 ## 2. Lease vs. Own — the core trade-off
 
@@ -106,6 +112,27 @@ Gaps: no source gave per-dish costs for biryani, fried chicken or sushi (sushi i
 electronics margins, or hotel F&B cost %, so those are informed guesses; wholesale price volatility numbers are also game-scaled.
 `avgTicket` of clothing, toys, restaurant, cinema, gym and hotel was re-scaled so a shop earns about what it did before.
 
+## 2g. The Manager: automatic pricing (current rule)
+
+Every shop type has a **Manager** (one per shop, role `manager`, `src/core/manager.ts`). He is not shop-floor crew: he adds no
+capacity and no queue speed. While one is hired he owns the prices: the − / + buttons are dimmed and `adjustPrice` refuses.
+
+- **What he optimises:** for each price level from `priceMin` to `priceMax` in `managerStep` (0.05) steps he asks the money
+  model for the shop's profit per minute (buyers fall as price rises, margin per sale grows) and for the rating's *target*
+  (quality, value for money, service). A level is allowed only if the target stays at or above today's rating (or the best
+  any price could reach, if quality is already too low to hold it). He takes the most profitable allowed level.
+- **Never at a loss:** every product is kept at or above cost ÷ (1 − `thinMargin`) at today's ingredient prices, so a supply
+  shock raises his prices instead of creating loss alerts.
+- **Skill:** a skill-1 manager prices `managerBuffer` (4 %) below the highest allowed level, shrinking to 0 at max skill.
+- **When:** at hiring, after every player action that changes what customers think (upgrades, staff), and every market
+  period (a "Manager repriced …" toast says how much it should add per minute).
+- **Cost:** hire 1.5×, wage 0.6×, training 1.5× the shop's first role (the hotel keeps its own manager role). Wages follow the
+  usual `1 + 0.25 × (stars − 1)`. He adds a share of the shop's profit, so he roughly breaks even in a first small shop
+  (café +630…1,050 a month against a 500…1,000 wage) and pays more as the shop grows or earns more (electronics +1.6K…2.4K
+  against 1.1K…2.2K). The staff tab shows this estimate before hiring.
+- Parking the rating where it is also parks footfall: he never raises the rating by cutting prices. To grow the rating,
+  set prices yourself or train staff and buy upgrades (then he lifts prices again).
+
 ## 2b. Size scaling
 
 `mult = unitArea ÷ area of the smallest unit the shop is designed for` (café S×1, M×1.5, L×2.25, XL×4; supermarket L×1, XL×1.78).
@@ -167,8 +194,11 @@ statistically (no sprite) so phones stay smooth.
 
 ## 7. Offline earnings
 
-`offline = (rentPerMin + 0.5 × ownedProfitPerMin) × min(elapsed, cap)`; cap 2 h → upgradable.
-Salaries during offline time are already netted into ownedProfit.
+`offline = (rentPerMin + offlineEfficiency × max(0, ownedProfitPerMin)) × timeScale × min(away, cap)` — implemented in
+`src/core/offline.ts`. `offlineEfficiency` 0.5, `offlineCapHours` 2, nothing under `offlineMinSeconds` (60 s).
+Salaries and upkeep are already netted into ownedProfit; loan payments are not charged while away (and no month
+settles, so no tenant changes). It is paid when the game opens (time since the last save) and when the app returns from
+the background (time since it was hidden); a "Welcome back" card shows the amount.
 
 ## 8. Number display
 

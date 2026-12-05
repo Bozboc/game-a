@@ -133,6 +133,17 @@ Status: ✅ done · 🔄 in progress · ⬜ todo
 - ✅ Privacy policy page (`public/privacy.html`), store listing text, Data safety / content rating answers, graphics and 8 screenshots (docs/09, `store/play/`)
 - ⬜ Owner: Play developer account, closed test with 12 testers for 14 days, production review (docs/09 §7)
 
+## Phase 3m — Faster pace: 3-minute month, offline earnings, game speed ✅ (owner request, Dec 2026)
+- ✅ A month lasts `balance.monthMinutes` (3) of real time: the clock runs 5/3 faster, so rates and costs stay in balance (docs/02 §1)
+- ✅ Offline earnings: rent in full + half the owned shops' profit, up to 2 h, paid on launch and when the app returns from the background, with a "Welcome back" card (docs/02 §7)
+- ✅ ×1 / ×2 / ×4 speed pill under the gear (not saved)
+- ⬜ Playtest the pace; tune `monthMinutes`, `offlineEfficiency`, `offlineCapHours` in `balance.json`; ship as versionCode 2 when the owner wants it on Play
+
+## Phase 3n — Manager: automatic pricing ✅ (owner request, Dec 2026)
+- ✅ A Manager role in every shop's staff list: sets all prices for the best profit that does not lower the rating, never below cost (docs/02 §2g)
+- ✅ Re-prices when hired, after upgrades/staff changes and every market period; price buttons dim while he works; staff tab shows his expected gain against his wage
+- ⬜ Playtest the numbers (`managerBuffer`, `managerStep`, wage/hire factors in `tools/gen_data.py` `with_manager`)
+
 ## Phase 3 (original checklist)
 - ⬜ GameState, fixed-tick loop, seeded RNG, time (day/month)
 - ⬜ Waypoint graph + A* + shopper movement

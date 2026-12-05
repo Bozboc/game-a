@@ -2,10 +2,11 @@ import { findCategory, findCuisine, findUnit } from './catalog';
 import type { Rng } from './rng';
 import { marketOf, shopCostRatio } from './market';
 import type { Market } from './market';
+import { MANAGER_ROLE } from './roles';
 import { monthlySalaries, priceFactor, shopContext, upgradeValue } from './shop';
 import { driftRating, ratingPull, reviewParts, START_RATING, tenantRating } from './reviews';
 import { buildCostFor } from './sizing';
-import { TICKS_PER_SECOND } from './time';
+import { SIM_MINUTES_PER_MONTH, TICKS_PER_SECOND } from './time';
 import type { Catalog, CategoryId, GameState, Ledger, UnitState } from './types';
 
 /**
@@ -52,7 +53,8 @@ export function emptyLedger(month: number): Ledger {
 function staffTotals(unit: UnitState): { heads: number; avgSkill: number } {
   let heads = 0;
   let skill = 0;
-  for (const s of Object.values(unit.staff)) {
+  for (const [role, s] of Object.entries(unit.staff)) {
+    if (role === MANAGER_ROLE) continue; // the manager works the books, not the floor
     heads += s.count;
     skill += s.count * s.level;
   }
@@ -168,12 +170,12 @@ export function monthlyFixed(
   return { rent, salaries, maintenance };
 }
 
-/** Steady-state income per minute: expected sales profit plus rent minus wages and upkeep (a month = 5 minutes). */
+/** Steady-state income per minute: expected sales profit plus rent minus wages and upkeep (a month = 5 simulation minutes). */
 export function incomePerMinute(state: GameState, catalog: Catalog, snap: EconomySnapshot): number {
   let sales = 0;
   for (const s of snap.shops) sales += expectedShopPerMin(s, snap, catalog.balance.groupSize);
   const fixed = monthlyFixed(state, catalog);
-  return sales + (fixed.rent - fixed.salaries - fixed.maintenance) / 5;
+  return sales + (fixed.rent - fixed.salaries - fixed.maintenance) / SIM_MINUTES_PER_MONTH;
 }
 
 // ------------------------------------------------------------------ runtime

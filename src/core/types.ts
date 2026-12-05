@@ -208,6 +208,14 @@ export interface Balance {
   /** Chance per month that a tenant (with more than the notice period left) cancels their agreement. */
   tenantCancelChance: number;
   autosaveSeconds: number;
+  /** Real minutes one game-month lasts at normal speed (the clock runs faster than the model's 5 minutes). */
+  monthMinutes: number;
+  /** While the app is closed or in the background the mall keeps earning, up to this many hours. */
+  offlineCapHours: number;
+  /** Share of the shops' sales profit earned while away (rent counts in full). */
+  offlineEfficiency: number;
+  /** Shorter absences earn nothing and show no "welcome back" card. */
+  offlineMinSeconds: number;
   /** Loan lengths (months) the bank offers, and the extra monthly interest each one carries (same order). */
   bankTermOptions: number[];
   bankTermExtra: number[];
@@ -271,6 +279,10 @@ export interface Balance {
   marketRevert: number;
   /** Chance per ingredient per period of a shortage spike. */
   marketShockChance: number;
+  /** Price steps the Manager tries (finer than the player's `priceStep`). */
+  managerStep: number;
+  /** A skill-1 manager prices this much below the highest price that keeps the rating from falling; it shrinks to 0 at max skill. */
+  managerBuffer: number;
   /** A product earning less than this share of its price is flagged as thin. */
   thinMargin: number;
 }

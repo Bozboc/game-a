@@ -35,6 +35,15 @@ async function start(): Promise<void> {
   document.addEventListener('visibilitychange', () => audio.setPaused(document.hidden));
   const store = new GameStore(sim, CATALOG, saveNow);
 
+  // The mall keeps earning while the app is closed (since the last save) or in the background (since it was hidden).
+  if (saved) store.grantOffline((Date.now() - saved.savedAt) / 1000);
+  let hiddenAt = 0;
+  platform.lifecycle.onPause(() => void (hiddenAt = Date.now()));
+  platform.lifecycle.onResume(() => {
+    if (hiddenAt > 0) store.grantOffline((Date.now() - hiddenAt) / 1000);
+    hiddenAt = 0;
+  });
+
   // Render at device resolution (up to 2x) and let the browser scale the canvas back down to CSS size.
   const dpr = getDpr();
   const host = document.getElementById('game') as HTMLElement;

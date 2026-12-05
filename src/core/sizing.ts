@@ -1,3 +1,4 @@
+import { MANAGER_ROLE } from './roles';
 import { UNIT_SIZE_PX } from './types';
 import type { CategoryDef, StaffRoleDef, UnitSize } from './types';
 
@@ -20,7 +21,8 @@ export function buildCostFor(category: CategoryDef, size: UnitSize): number {
   return Math.round(category.buildCost * sizeMultiplier(category, size));
 }
 
-/** Bigger shops can employ more people. */
+/** Bigger shops can employ more people (but never more than one manager). */
 export function maxStaffFor(role: StaffRoleDef, mult: number): number {
+  if (role.id === MANAGER_ROLE) return 1;
   return Math.max(role.maxCount, Math.round(role.maxCount * mult));
 }

@@ -1,4 +1,5 @@
 import { findUnit } from './catalog';
+import { MANAGER_ROLE } from './roles';
 import { maxLevelFor, priceFactor, shopContext } from './shop';
 import type { Balance, Catalog, UnitState } from './types';
 
@@ -40,7 +41,8 @@ export function qualityIndex(catalog: Catalog, unit: UnitState): number {
   const shop = catalog.shops[unit.category];
   let heads = 0;
   let skill = 0;
-  for (const s of Object.values(unit.staff)) {
+  for (const [role, s] of Object.entries(unit.staff)) {
+    if (role === MANAGER_ROLE) continue; // the manager is not shop-floor crew
     heads += s.count;
     skill += s.count * s.level;
   }

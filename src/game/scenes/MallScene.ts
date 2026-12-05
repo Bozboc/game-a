@@ -94,7 +94,7 @@ export class MallScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    this.store.sim.advance(delta / 1000);
+    this.store.sim.advance((delta / 1000) * this.store.timeScale);
     this.shoppers.update(delta);
     this.controller.update();
   }

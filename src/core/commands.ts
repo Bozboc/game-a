@@ -1,6 +1,15 @@
 import { findCategory, findCuisine, findUnit, placementError } from './catalog';
 import { Rng } from './rng';
-import { itemsOf, makeShopState, maxLevelFor, roundPrice, shopContext, staffSkillCost, upgradeCost } from './shop';
+import {
+  itemsOf,
+  makeShopState,
+  managerOf,
+  maxLevelFor,
+  roundPrice,
+  shopContext,
+  staffSkillCost,
+  upgradeCost,
+} from './shop';
 import { borrow, repay } from './bank';
 import { leaseTerms } from './location';
 import { newLease, quitCost, vacate } from './leases';
@@ -257,6 +266,7 @@ export function adjustPrice(
   const r = ownedShop(state, catalog, unitId);
   const item = r?.unit.items[itemId];
   if (!r || !item || !item.unlocked) return fail('Item not available');
+  if (managerOf(r.unit)) return fail('The manager sets the prices here');
   const { priceMin, priceMax, priceStep } = catalog.balance;
   const next = roundPrice(Math.min(priceMax, Math.max(priceMin, item.mult + direction * priceStep)));
   if (next === item.mult) return fail(direction > 0 ? 'Highest price allowed' : 'Lowest price allowed');

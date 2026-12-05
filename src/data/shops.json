@@ -98,7 +98,8 @@
     "staff": [
       { "id": "barista", "name": "Barista", "hireCost": 1000, "salary": 800, "maxCount": 3, "upgradeCost": 1500 },
       { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
-      { "id": "cleaner", "name": "Cleaner", "hireCost": 600, "salary": 500, "maxCount": 1, "upgradeCost": 1000 }
+      { "id": "cleaner", "name": "Cleaner", "hireCost": 600, "salary": 500, "maxCount": 1, "upgradeCost": 1000 },
+      { "id": "manager", "name": "Manager", "hireCost": 1500, "salary": 500, "maxCount": 1, "upgradeCost": 2200 }
     ],
     "capacityUpgrade": "tables"
   },
@@ -208,7 +209,8 @@
         "upgradeCost": 1400
       },
       { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
-      { "id": "stylist", "name": "Stylist", "hireCost": 1500, "salary": 1200, "maxCount": 1, "upgradeCost": 2200 }
+      { "id": "stylist", "name": "Stylist", "hireCost": 1500, "salary": 1200, "maxCount": 1, "upgradeCost": 2200 },
+      { "id": "manager", "name": "Manager", "hireCost": 1400, "salary": 400, "maxCount": 1, "upgradeCost": 2100 }
     ],
     "capacityUpgrade": "racks"
   },
@@ -319,7 +321,8 @@
     ],
     "staff": [
       { "id": "advisor", "name": "Toy Advisor", "hireCost": 850, "salary": 650, "maxCount": 3, "upgradeCost": 1300 },
-      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
+      { "id": "manager", "name": "Manager", "hireCost": 1300, "salary": 400, "maxCount": 1, "upgradeCost": 2000 }
     ],
     "capacityUpgrade": "shelves"
   },
@@ -475,7 +478,15 @@
     "staff": [
       { "id": "expert", "name": "Sales Expert", "hireCost": 2500, "salary": 1800, "maxCount": 3, "upgradeCost": 3000 },
       { "id": "cashier", "name": "Cashier", "hireCost": 1200, "salary": 900, "maxCount": 2, "upgradeCost": 1800 },
-      { "id": "technician", "name": "Technician", "hireCost": 2800, "salary": 2200, "maxCount": 1, "upgradeCost": 3500 }
+      {
+        "id": "technician",
+        "name": "Technician",
+        "hireCost": 2800,
+        "salary": 2200,
+        "maxCount": 1,
+        "upgradeCost": 3500
+      },
+      { "id": "manager", "name": "Manager", "hireCost": 3800, "salary": 1100, "maxCount": 1, "upgradeCost": 4500 }
     ],
     "capacityUpgrade": "tables"
   },
@@ -544,7 +555,8 @@
       { "id": "chef", "name": "Chef", "hireCost": 2000, "salary": 1600, "maxCount": 3, "upgradeCost": 2800 },
       { "id": "waiter", "name": "Waiter", "hireCost": 1000, "salary": 800, "maxCount": 4, "upgradeCost": 1500 },
       { "id": "cashier", "name": "Cashier", "hireCost": 900, "salary": 700, "maxCount": 2, "upgradeCost": 1300 },
-      { "id": "cleaner", "name": "Cleaner", "hireCost": 700, "salary": 550, "maxCount": 2, "upgradeCost": 1000 }
+      { "id": "cleaner", "name": "Cleaner", "hireCost": 700, "salary": 550, "maxCount": 2, "upgradeCost": 1000 },
+      { "id": "manager", "name": "Manager", "hireCost": 3000, "salary": 950, "maxCount": 1, "upgradeCost": 4200 }
     ],
     "capacityUpgrade": "tables"
   },
@@ -657,7 +669,8 @@
     "staff": [
       { "id": "cashier", "name": "Cashier", "hireCost": 1000, "salary": 800, "maxCount": 4, "upgradeCost": 1500 },
       { "id": "stocker", "name": "Stock Clerk", "hireCost": 900, "salary": 700, "maxCount": 3, "upgradeCost": 1300 },
-      { "id": "security", "name": "Security", "hireCost": 1400, "salary": 1100, "maxCount": 2, "upgradeCost": 2000 }
+      { "id": "security", "name": "Security", "hireCost": 1400, "salary": 1100, "maxCount": 2, "upgradeCost": 2000 },
+      { "id": "manager", "name": "Manager", "hireCost": 1500, "salary": 500, "maxCount": 1, "upgradeCost": 2200 }
     ],
     "capacityUpgrade": "shelves"
   },
@@ -766,7 +779,8 @@
     "staff": [
       { "id": "trainer", "name": "Trainer", "hireCost": 1800, "salary": 1500, "maxCount": 3, "upgradeCost": 2600 },
       { "id": "reception", "name": "Receptionist", "hireCost": 900, "salary": 700, "maxCount": 2, "upgradeCost": 1300 },
-      { "id": "cleaner", "name": "Cleaner", "hireCost": 700, "salary": 550, "maxCount": 2, "upgradeCost": 1000 }
+      { "id": "cleaner", "name": "Cleaner", "hireCost": 700, "salary": 550, "maxCount": 2, "upgradeCost": 1000 },
+      { "id": "manager", "name": "Manager", "hireCost": 2700, "salary": 900, "maxCount": 1, "upgradeCost": 3900 }
     ],
     "capacityUpgrade": "treadmills"
   },
@@ -890,7 +904,8 @@
         "maxCount": 3,
         "upgradeCost": 1500
       },
-      { "id": "usher", "name": "Usher", "hireCost": 900, "salary": 700, "maxCount": 2, "upgradeCost": 1300 }
+      { "id": "usher", "name": "Usher", "hireCost": 900, "salary": 700, "maxCount": 2, "upgradeCost": 1300 },
+      { "id": "manager", "name": "Manager", "hireCost": 1800, "salary": 550, "maxCount": 1, "upgradeCost": 2600 }
     ],
     "capacityUpgrade": "seats"
   },
@@ -1081,7 +1096,8 @@
     ],
     "staff": [
       { "id": "scooper", "name": "Scooper", "hireCost": 700, "salary": 550, "maxCount": 3, "upgradeCost": 1100 },
-      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
+      { "id": "manager", "name": "Manager", "hireCost": 1000, "salary": 350, "maxCount": 1, "upgradeCost": 1600 }
     ],
     "capacityUpgrade": "tables"
   },
@@ -1147,7 +1163,8 @@
     ],
     "staff": [
       { "id": "baker", "name": "Baker", "hireCost": 1000, "salary": 800, "maxCount": 2, "upgradeCost": 1500 },
-      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
+      { "id": "manager", "name": "Manager", "hireCost": 1500, "salary": 500, "maxCount": 1, "upgradeCost": 2200 }
     ],
     "capacityUpgrade": "tables"
   },
@@ -1220,7 +1237,8 @@
         "maxCount": 3,
         "upgradeCost": 1300
       },
-      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
+      { "id": "manager", "name": "Manager", "hireCost": 1200, "salary": 400, "maxCount": 1, "upgradeCost": 2000 }
     ],
     "capacityUpgrade": "racks"
   },
@@ -1294,7 +1312,8 @@
         "upgradeCost": 2400
       },
       { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
-      { "id": "guard", "name": "Security Guard", "hireCost": 1400, "salary": 1100, "maxCount": 1, "upgradeCost": 2000 }
+      { "id": "guard", "name": "Security Guard", "hireCost": 1400, "salary": 1100, "maxCount": 1, "upgradeCost": 2000 },
+      { "id": "manager", "name": "Manager", "hireCost": 2700, "salary": 850, "maxCount": 1, "upgradeCost": 3600 }
     ],
     "capacityUpgrade": "cases"
   },
@@ -1360,7 +1379,8 @@
     ],
     "staff": [
       { "id": "advisor", "name": "Beauty Advisor", "hireCost": 900, "salary": 700, "maxCount": 3, "upgradeCost": 1400 },
-      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
+      { "id": "manager", "name": "Manager", "hireCost": 1400, "salary": 400, "maxCount": 1, "upgradeCost": 2100 }
     ],
     "capacityUpgrade": "shelves"
   },
@@ -1426,7 +1446,8 @@
     ],
     "staff": [
       { "id": "clerk", "name": "Bookseller", "hireCost": 800, "salary": 600, "maxCount": 3, "upgradeCost": 1200 },
-      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 }
+      { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
+      { "id": "manager", "name": "Manager", "hireCost": 1200, "salary": 350, "maxCount": 1, "upgradeCost": 1800 }
     ],
     "capacityUpgrade": "shelves"
   },
@@ -1499,7 +1520,8 @@
         "maxCount": 2,
         "upgradeCost": 3000
       },
-      { "id": "assistant", "name": "Assistant", "hireCost": 800, "salary": 650, "maxCount": 2, "upgradeCost": 1300 }
+      { "id": "assistant", "name": "Assistant", "hireCost": 800, "salary": 650, "maxCount": 2, "upgradeCost": 1300 },
+      { "id": "manager", "name": "Manager", "hireCost": 3300, "salary": 1100, "maxCount": 1, "upgradeCost": 4500 }
     ],
     "capacityUpgrade": "shelves"
   },
@@ -1579,7 +1601,8 @@
         "salary": 700,
         "maxCount": 2,
         "upgradeCost": 1400
-      }
+      },
+      { "id": "manager", "name": "Manager", "hireCost": 4500, "salary": 1450, "maxCount": 1, "upgradeCost": 5700 }
     ],
     "capacityUpgrade": "displays"
   },
@@ -1668,7 +1691,8 @@
         "salary": 1600,
         "maxCount": 1,
         "upgradeCost": 2800
-      }
+      },
+      { "id": "manager", "name": "Manager", "hireCost": 1400, "salary": 400, "maxCount": 1, "upgradeCost": 2100 }
     ],
     "capacityUpgrade": "walls"
   },
@@ -1743,7 +1767,8 @@
         "upgradeCost": 1400
       },
       { "id": "cashier", "name": "Cashier", "hireCost": 800, "salary": 600, "maxCount": 2, "upgradeCost": 1200 },
-      { "id": "coach", "name": "Fitting Coach", "hireCost": 1600, "salary": 1300, "maxCount": 1, "upgradeCost": 2400 }
+      { "id": "coach", "name": "Fitting Coach", "hireCost": 1600, "salary": 1300, "maxCount": 1, "upgradeCost": 2400 },
+      { "id": "manager", "name": "Manager", "hireCost": 1400, "salary": 400, "maxCount": 1, "upgradeCost": 2100 }
     ],
     "capacityUpgrade": "racks"
   },
@@ -1811,7 +1836,8 @@
     "staff": [
       { "id": "stylist", "name": "Stylist", "hireCost": 1500, "salary": 1200, "maxCount": 4, "upgradeCost": 2200 },
       { "id": "therapist", "name": "Therapist", "hireCost": 1800, "salary": 1400, "maxCount": 2, "upgradeCost": 2600 },
-      { "id": "reception", "name": "Receptionist", "hireCost": 900, "salary": 700, "maxCount": 2, "upgradeCost": 1300 }
+      { "id": "reception", "name": "Receptionist", "hireCost": 900, "salary": 700, "maxCount": 2, "upgradeCost": 1300 },
+      { "id": "manager", "name": "Manager", "hireCost": 2200, "salary": 700, "maxCount": 1, "upgradeCost": 3300 }
     ],
     "capacityUpgrade": "chairs"
   },
@@ -1893,7 +1919,8 @@
         "salary": 950,
         "maxCount": 2,
         "upgradeCost": 1900
-      }
+      },
+      { "id": "manager", "name": "Manager", "hireCost": 1300, "salary": 400, "maxCount": 1, "upgradeCost": 2000 }
     ],
     "capacityUpgrade": "shelves"
   },
@@ -1959,7 +1986,15 @@
     ],
     "staff": [
       { "id": "attendant", "name": "Attendant", "hireCost": 800, "salary": 650, "maxCount": 3, "upgradeCost": 1300 },
-      { "id": "technician", "name": "Technician", "hireCost": 1800, "salary": 1400, "maxCount": 1, "upgradeCost": 2600 }
+      {
+        "id": "technician",
+        "name": "Technician",
+        "hireCost": 1800,
+        "salary": 1400,
+        "maxCount": 1,
+        "upgradeCost": 2600
+      },
+      { "id": "manager", "name": "Manager", "hireCost": 1200, "salary": 400, "maxCount": 1, "upgradeCost": 2000 }
     ],
     "capacityUpgrade": "machines"
   }

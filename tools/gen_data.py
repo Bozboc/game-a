@@ -305,6 +305,17 @@ def ingredients_json():
     return [dict(id=i, name=n, unit=u, base=b, volatility=v, shock=sh, passThrough=pt) for i, n, u, b, v, sh, pt in INGREDIENTS]
 
 
+def with_manager(staff):
+    """Every shop can hire one Manager, who sets its prices automatically (src/core/manager.ts).
+    Priced from the shop's first role: hiring 1.5x, wage 0.6x, training 1.5x. He adds a share of the shop's profit, so he
+    pays off in busy or big shops, not in a tiny one. A shop that already has one (the hotel) keeps it."""
+    if any(r[0] == "manager" for r in staff):
+        return staff
+    _, _, hire, salary, _, upgrade = staff[0]
+    rnd = lambda v, step: int(round(v / step) * step)
+    return staff + [("manager", "Manager", rnd(hire * 1.5, 100), rnd(salary * 0.6, 50), 1, rnd(upgrade * 1.5, 100))]
+
+
 def shops_json():
     out = {}
     for cat, s in SHOPS.items():
@@ -317,7 +328,7 @@ def shops_json():
             "mix": norm(MIX[cat]),
             "upgrades": [dict(id=i, name=n, stat=st, base=b, step=sp, mode=m, digits=d, unit=un, baseCost=c, maxLevel=ml)
                          for i, n, st, b, sp, m, d, un, c, ml in s["upgrades"]],
-            "staff": [dict(id=i, name=n, hireCost=h, salary=sl, maxCount=mc, upgradeCost=uc) for i, n, h, sl, mc, uc in s["staff"]],
+            "staff": [dict(id=i, name=n, hireCost=h, salary=sl, maxCount=mc, upgradeCost=uc) for i, n, h, sl, mc, uc in with_manager(s["staff"])],
             "capacityUpgrade": CAPACITY[cat],
         }
     return out

@@ -47,7 +47,8 @@ export class UIScene extends Phaser.Scene {
   private alertsOpen = false;
   private settingsOpen = false;
   private footerKey = '';
-  private dirty = { top: false, floors: false, footer: false, settings: false, alerts: false };
+  private offlineRoot!: Container;
+  private dirty = { top: false, floors: false, footer: false, settings: false, alerts: false, offline: false };
 
   constructor() {
     super('UI');
@@ -64,9 +65,19 @@ export class UIScene extends Phaser.Scene {
     this.toastBox = this.add.container(0, 0).setAlpha(0);
     this.settingsRoot = this.add.container(0, 0);
     this.alertRoot = this.add.container(0, 0);
-    this.root.add([this.topRoot, this.floorRoot, this.footerRoot, this.alertRoot, this.settingsRoot, this.toastBox]);
+    this.offlineRoot = this.add.container(0, 0);
+    this.root.add([
+      this.topRoot,
+      this.floorRoot,
+      this.footerRoot,
+      this.alertRoot,
+      this.settingsRoot,
+      this.toastBox,
+      this.offlineRoot,
+    ]);
     this.buildToast();
     this.buildAll();
+    if (this.store.pendingOffline) this.dirty.offline = true; // earned before this scene existed (app just opened)
 
     const mark = (what: Partial<typeof this.dirty>) => () => Object.assign(this.dirty, what);
     const handlers: [string, (...a: never[]) => void][] = [
@@ -75,6 +86,8 @@ export class UIScene extends Phaser.Scene {
       ['tab', mark({ footer: true })],
       ['settings', mark({ settings: true })],
       ['floor', mark({ top: true, floors: true, footer: true })],
+      ['speed', mark({ top: true })],
+      ['offline', mark({ offline: true })],
       ['fx', (c: string) => this.pulseCash(c)],
       ['toast', (m: string) => this.toast(m)],
       ['error', (m: string) => this.toast(m)],
@@ -119,16 +132,19 @@ export class UIScene extends Phaser.Scene {
     if (this.dirty.footer) this.buildFooter();
     if (this.dirty.settings) this.buildSettings();
     if (this.dirty.alerts) this.buildAlerts();
+    if (this.dirty.offline) this.buildOffline();
 
     const { state } = this.store.sim;
     this.cashText?.setText(formatShort(state.cash));
     const debt = totalDebt(bankOf(state, this.store.catalog.balance));
     this.bankText?.setText(debt > 0 ? `Debt ${formatShort(debt)}` : 'Bank');
     this.bankText?.setColor(debt > 0 || state.cash < 0 ? COLORS.red : COLORS.inkCss);
-    this.incomeText?.setText(`${formatShort(this.store.sim.incomePerMin)}/min`);
-    this.incomeText?.setColor(this.store.sim.incomePerMin < 0 ? COLORS.red : COLORS.green);
+    // the model's per-minute rate is per simulation minute; show it per real minute at normal speed
+    const perMin = this.store.sim.incomePerMin * this.store.baseScale;
+    this.incomeText?.setText(`${formatShort(perMin)}/min`);
+    this.incomeText?.setColor(perMin < 0 ? COLORS.red : COLORS.green);
     this.monthText?.setText(
-      `Month ${monthOf(state.tick)} · day ${dayOf(state.tick)}/30 · payday in ${Math.ceil(secondsToMonthEnd(state.tick))}s`,
+      `Month ${monthOf(state.tick)} · day ${dayOf(state.tick)}/30 · payday in ${Math.ceil(secondsToMonthEnd(state.tick) / this.store.timeScale)}s`,
     );
     this.reportText?.setText(reportLine(state.lastReport, state.ledger));
     if (this.debugText) {
@@ -186,6 +202,57 @@ export class UIScene extends Phaser.Scene {
     this.buildFooter();
     this.buildSettings();
     this.buildAlerts();
+    this.buildOffline();
+  }
+
+  /** "Welcome back" card: what the mall earned while the app was closed. Cash is already added; this just tells the player. */
+  private buildOffline(): void {
+    this.dirty.offline = false;
+    const { ui, store } = this;
+    const { W, H } = this.size();
+    const o = this.offlineRoot;
+    o.removeAll(true);
+    const away = store.pendingOffline;
+    if (!away) return;
+
+    const dim = this.add.zone(0, 0, W, H).setOrigin(0, 0).setInteractive();
+    o.add(dim);
+    ui.rect(o, 0, 0, W, H, 0, COLORS.ink, 0.45);
+    const cw = Math.min(W - 40, 300);
+    const ch = 214;
+    const cx = (W - cw) / 2;
+    const cy = (H - ch) / 2 - 30;
+    ui.rect(o, cx, cy + 4, cw, ch, 24, COLORS.ink, 0.18);
+    ui.rect(o, cx, cy, cw, ch, 24, 0xffffff, 1);
+    ui.blocker(o, cx, cy, cw, ch);
+    ui.text(o, W / 2, cy + 34, 'Welcome back!', 20, 900, COLORS.inkCss, [0.5, 0.5], 'center');
+    ui.text(
+      o,
+      W / 2,
+      cy + 60,
+      `Your mall kept earning for ${awayLabel(away.seconds)}`,
+      12.5,
+      700,
+      COLORS.muted,
+      [0.5, 0.5],
+      'center',
+    );
+    ui.icon(o, 'cash', W / 2 - 66, cy + 112, 40);
+    ui.text(o, W / 2 - 38, cy + 112, `+${formatShort(away.amount)}`, 32, 900, COLORS.green, [0, 0.5]);
+    ui.button(o, {
+      x: W / 2,
+      y: cy + ch - 40,
+      w: cw - 48,
+      h: 44,
+      label: 'Great!',
+      size: 16,
+      radius: 16,
+      onClick: () => {
+        audio.sfx('cash');
+        store.pendingOffline = null;
+        this.dirty.offline = true;
+      },
+    });
   }
 
   private buildToast(): void {
@@ -375,6 +442,21 @@ export class UIScene extends Phaser.Scene {
     });
     t.add(gear);
 
+    // game speed (under the gear): tap to cycle x1 / x2 / x4
+    const fast = store.speed > 1;
+    this.floatingPill(t, W - 54, 60, 44, 28);
+    if (fast) ui.rect(t, W - 54, 60, 44, 28, 14, COLORS.greenHex, 1);
+    ui.text(t, W - 32, 74, `×${store.speed}`, 13, 900, fast ? '#FFFFFF' : COLORS.inkCss, [0.5, 0.5], 'center');
+    const speed = this.add
+      .zone(W - 54, 60, 44, 28)
+      .setOrigin(0, 0)
+      .setInteractive({ useHandCursor: true });
+    speed.on('pointerup', () => {
+      audio.sfx('tap');
+      store.cycleSpeed();
+    });
+    t.add(speed);
+
     // mall name and rating (small, under the cash)
     const state = store.state;
     const name = ui.makeText(state.mallName, 12.5, 900, COLORS.inkCss, [0, 0.5]);
@@ -498,6 +580,13 @@ export class UIScene extends Phaser.Scene {
 }
 
 /** Money summary for the home panel: last month once there is one, otherwise the month so far. */
+/** "2 h 5 min", "35 min" — how long the player was away. */
+function awayLabel(seconds: number): string {
+  const min = Math.max(1, Math.round(seconds / 60));
+  const h = Math.floor(min / 60);
+  return h > 0 ? `${h} h ${min % 60} min` : `${min} min`;
+}
+
 function reportLine(last: Ledger | null, now: Ledger): string {
   if (!last)
     return `Sales so far this month: ${formatShort(now.sales - now.cogs)} profit. Rent and wages settle on payday.`;

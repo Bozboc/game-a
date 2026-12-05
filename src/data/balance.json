@@ -9,6 +9,10 @@
   "noticeMonths": 2,
   "tenantCancelChance": 0.05,
   "autosaveSeconds": 30,
+  "monthMinutes": 3,
+  "offlineCapHours": 2,
+  "offlineEfficiency": 0.5,
+  "offlineMinSeconds": 60,
   "bankTermOptions": [6, 12, 24],
   "bankTermExtra": [0, 0.002, 0.004],
   "bankRate": 0.015,
@@ -49,6 +53,8 @@
   "marketDays": 7,
   "marketRevert": 0.35,
   "marketShockChance": 0.04,
+  "managerStep": 0.05,
+  "managerBuffer": 0.04,
   "thinMargin": 0.1,
   "serviceRate": 3.5
 }

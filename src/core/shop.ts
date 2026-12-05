@@ -1,4 +1,5 @@
 import { findCategory, findUnit } from './catalog';
+import { MANAGER_ROLE } from './roles';
 import { generateShopPlan } from './shopgen';
 import { sizeMultiplier } from './sizing';
 import type {
@@ -123,6 +124,12 @@ export function priceFactor(unit: UnitState): number {
   const unlocked = Object.values(unit.items).filter((i) => i.unlocked);
   if (unlocked.length === 0) return 1;
   return unlocked.reduce((sum, i) => sum + i.mult, 0) / unlocked.length;
+}
+
+/** The shop's manager (skill 1..max) if one is hired: he sets the prices. */
+export function managerOf(unit: UnitState): StaffState | undefined {
+  const m = unit.staff[MANAGER_ROLE];
+  return m && m.count > 0 ? m : undefined;
 }
 
 /** Total monthly wage bill of a shop. */

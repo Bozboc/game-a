@@ -1,4 +1,5 @@
 import { buildEconomy, incomePerMinute } from './economy';
+import { SIM_MINUTES_PER_MONTH } from './time';
 import type { BankState, Balance, Catalog, GameState, Loan } from './types';
 
 /**
@@ -67,7 +68,7 @@ export function offerFor(balance: Balance, credit: number, amount: number, term:
 
 /** Net income per month before loan payments (sales profit + rent − wages − upkeep), from the money model. */
 export function monthlyIncome(state: GameState, catalog: Catalog): number {
-  return incomePerMinute(state, catalog, buildEconomy(state, catalog)) * 5;
+  return incomePerMinute(state, catalog, buildEconomy(state, catalog)) * SIM_MINUTES_PER_MONTH;
 }
 
 /** The most the bank would have outstanding with you: earnings × months × a credit factor, never under the minimum. */
