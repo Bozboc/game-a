@@ -1,0 +1,136 @@
+{
+  "tutorial": [
+    {
+      "id": "welcome",
+      "text": "Welcome to your mall! You start with a café and a clothing shop. Let's grow it."
+    },
+    {
+      "id": "tapShop",
+      "text": "Tap your café on the map to open its sheet."
+    },
+    {
+      "id": "prices",
+      "text": "Customers pay these prices. Higher prices earn more, but unhappy shoppers lower your rating."
+    },
+    {
+      "id": "staff",
+      "text": "Open the STAFF tab."
+    },
+    {
+      "id": "hire",
+      "text": "Hire a worker. More staff serve more customers."
+    },
+    {
+      "id": "tapEmpty",
+      "text": "Now grow the mall: tap an empty unit (the TO LET sign)."
+    },
+    {
+      "id": "expand",
+      "text": "Lease it for a deposit and monthly rent, or build your own shop for bigger profit."
+    },
+    {
+      "id": "speed",
+      "text": "Tap ×1 to run time faster. Rent and wages settle on payday at the end of each month."
+    }
+  ],
+  "goals": [
+    {
+      "id": "fill3",
+      "kind": "shops",
+      "target": 3,
+      "text": "Lease or build in an empty unit",
+      "reward": 2000
+    },
+    {
+      "id": "staff3",
+      "kind": "staff",
+      "target": 3,
+      "text": "Hire 2 more workers",
+      "reward": 1500
+    },
+    {
+      "id": "own2",
+      "kind": "owned",
+      "target": 2,
+      "text": "Open a second shop of your own",
+      "reward": 3000
+    },
+    {
+      "id": "manager",
+      "kind": "manager",
+      "target": 1,
+      "text": "Hire a Manager to set prices",
+      "reward": 3000
+    },
+    {
+      "id": "cash100k",
+      "kind": "cash",
+      "target": 100000,
+      "text": "Save up 100K cash",
+      "reward": 5000
+    },
+    {
+      "id": "fill6",
+      "kind": "shops",
+      "target": 6,
+      "text": "Fill 6 units with shops",
+      "reward": 8000
+    },
+    {
+      "id": "floor2",
+      "kind": "floors",
+      "target": 2,
+      "text": "Open the second floor",
+      "reward": 15000
+    },
+    {
+      "id": "own5",
+      "kind": "owned",
+      "target": 5,
+      "text": "Own 5 shops",
+      "reward": 25000
+    },
+    {
+      "id": "staff12",
+      "kind": "staff",
+      "target": 12,
+      "text": "Employ 12 workers",
+      "reward": 20000
+    },
+    {
+      "id": "cash1m",
+      "kind": "cash",
+      "target": 1000000,
+      "text": "Become a millionaire",
+      "reward": 100000
+    },
+    {
+      "id": "fill12",
+      "kind": "shops",
+      "target": 12,
+      "text": "Fill 12 units with shops",
+      "reward": 60000
+    },
+    {
+      "id": "floor3",
+      "kind": "floors",
+      "target": 3,
+      "text": "Open the top floor",
+      "reward": 80000
+    },
+    {
+      "id": "rating5",
+      "kind": "rating",
+      "target": 5,
+      "text": "Reach a 5-star mall",
+      "reward": 60000
+    },
+    {
+      "id": "own10",
+      "kind": "owned",
+      "target": 10,
+      "text": "Own 10 shops",
+      "reward": 150000
+    }
+  ]
+}

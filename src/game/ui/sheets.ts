@@ -59,6 +59,9 @@ import type {
   UnitState,
   UpgradeDef,
 } from '../../core/types';
+import { claimTask } from '../../core/commands';
+import { taskList } from '../../core/guide';
+import type { TaskStatus } from '../../core/guide';
 import { COLORS } from '../config';
 import type { GameStore, UnitTab } from '../store';
 import { ScrollList } from './kit';
@@ -174,6 +177,7 @@ function tabs(c: SheetCtx, y: number): void {
       fill: on ? COLORS.tabOn : COLORS.tabOff,
       shadow: on ? 0xb9cdeb : 0xd2d9e8,
       textColor: on ? COLORS.inkCss : '#6F7B96',
+      ...(key === 'staff' ? { tag: 'tab-staff' } : {}),
       onClick: () => c.store.setTab(key),
     });
   });
@@ -761,6 +765,7 @@ function staffTile(c: SheetCtx, tw: number, unit: UnitState, role: StaffRoleDef,
     size: 12,
     dim: !full && store.state.cash < role.hireCost,
     ...(full ? GREY_BTN : {}),
+    ...(unit.category && role.id === store.catalog.shops[unit.category].staff[0]?.id ? { tag: 'hire' } : {}),
     onClick: () => store.run((s, k) => hireStaff(s, k, unit.id, role.id)),
   });
 
@@ -895,6 +900,7 @@ function emptyBody(c: SheetCtx, unitId: string, layout: UnitLayout, floor: Floor
     h: 32,
     label: `Lease +${formatShort(terms.deposit)}`,
     size: 13,
+    tag: 'lease',
     ...GOLD_BTN,
     onClick: () => store.run((s, k) => leaseUnit(s, k, unitId)),
   });
@@ -1234,4 +1240,72 @@ function loanRow(c: SheetCtx, rw: number, loan: Loan): ListRow {
     onClick: () => store.run((s, k) => repayLoan(s, k, loan.id)),
   });
   return { node, height: h, buttons: [button] };
+}
+
+// ------------------------------------------------------------------ tasks
+
+/** The task list: milestones with a cash reward. Finished ones come first so rewards are easy to collect. */
+export function buildTasksSheet(c: SheetCtx): void {
+  const { store } = c;
+  const all = taskList(store.state, store.catalog);
+  const ready = all.filter((t) => t.done && !t.claimed);
+  const open = all.filter((t) => !t.done);
+  const collected = all.filter((t) => t.claimed);
+  sheetBackground(c);
+  const listTop = c.top + 72;
+  const listBottom = c.H - 12;
+  const list = newList(c, 'tasks', listTop, listBottom);
+  const rw = c.W - PAD * 2;
+  let y = 0;
+  for (const t of [...ready, ...open, ...collected]) {
+    const row = taskRow(c, rw, t);
+    list.addRow(row, y);
+    y += row.height;
+  }
+  list.finish();
+  covers(c, listTop, listBottom);
+  header(
+    c,
+    'Tasks',
+    `${collected.length} of ${all.length} done · finish a task, then claim its cash`,
+    ready.length ? { text: `${ready.length} TO CLAIM`, fill: 0xfdf0d2, color: '#B07210' } : null,
+  );
+}
+
+function taskRow(c: SheetCtx, rw: number, t: TaskStatus): ListRow {
+  const { ui, store } = c;
+  const h = 70;
+  const node = rowNode(c, rw, h);
+  const buttons: UiButton[] = [];
+  const barW = rw - 150;
+  ui.text(node, 14, 18, t.goal.text, 13, 900, t.claimed ? COLORS.muted : COLORS.inkCss);
+  ui.rect(node, 14, 36, barW, 8, 4, 0xe3e8f2);
+  const frac = Math.min(1, t.value / t.goal.target);
+  if (frac > 0) ui.rect(node, 14, 36, Math.max(8, barW * frac), 8, 4, t.done ? COLORS.greenHex : COLORS.royal);
+  const money = t.goal.target >= 10000;
+  const progress = money
+    ? `${formatShort(Math.min(t.value, t.goal.target))} / ${formatShort(t.goal.target)}`
+    : `${Math.min(t.value, t.goal.target)} / ${t.goal.target}`;
+  ui.text(node, 14, 54, progress, 10.5, 800, COLORS.muted);
+  if (t.done && !t.claimed) {
+    buttons.push(
+      ui.button(node, {
+        x: rw - 14 - 54,
+        y: 33,
+        w: 108,
+        h: 38,
+        label: `+${formatShort(t.goal.reward)}`,
+        icon: 'cash',
+        size: 14,
+        ...GOLD_BTN,
+        onClick: () => store.run((s, k) => claimTask(s, k, t.goal.id)),
+      }),
+    );
+  } else if (t.claimed) {
+    ui.text(node, rw - 14, 33, '✓ Collected', 12, 900, COLORS.green, [1, 0.5], 'right');
+  } else {
+    ui.icon(node, 'cash', rw - 14 - 62, 33, 20);
+    ui.text(node, rw - 14, 33, `+${formatShort(t.goal.reward)}`, 14, 900, '#8A94A6', [1, 0.5], 'right');
+  }
+  return { node, height: h, buttons };
 }

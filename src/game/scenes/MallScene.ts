@@ -32,6 +32,7 @@ export class MallScene extends Phaser.Scene {
   private worldLayer!: Phaser.GameObjects.Container;
   private unitLayer!: Phaser.GameObjects.Container;
   private selectGfx!: Phaser.GameObjects.Graphics;
+  private hintGfx!: Phaser.GameObjects.Graphics;
   private shoppers!: ShopperLayer;
   private fxLayer!: Phaser.GameObjects.Container;
   /** Status of each unit the last time it was drawn, to spot what just changed (built, leased, unlocked). */
@@ -58,6 +59,7 @@ export class MallScene extends Phaser.Scene {
     this.shoppers = new ShopperLayer(this, this.store.floor, this.services.dpr);
     this.fxLayer = this.add.container(0, 0);
     this.selectGfx = this.add.graphics();
+    this.hintGfx = this.add.graphics();
     this.stopVisits = this.store.sim.on((e) => {
       if (e.type === 'MarketUpdated') this.redrawUnits();
       if (e.type === 'Visit') this.shoppers.spawnVisit(e, findUnit(this.store.catalog, e.unitId));
@@ -81,12 +83,14 @@ export class MallScene extends Phaser.Scene {
     this.store.on('fx', this.onFx, this);
     this.store.on('sheet', this.onSheet, this);
     this.store.on('floor', this.onFloor, this);
+    this.store.on('tutorial', this.showHint, this);
     this.scale.on('resize', this.onResize, this);
     this.events.once('shutdown', () => {
       this.store.off('state', this.redrawUnits, this);
       this.store.off('fx', this.onFx, this);
       this.store.off('sheet', this.onSheet, this);
       this.store.off('floor', this.onFloor, this);
+      this.store.off('tutorial', this.showHint, this);
       this.scale.off('resize', this.onResize, this);
       this.stopVisits?.();
       this.shoppers.clear();
@@ -97,6 +101,29 @@ export class MallScene extends Phaser.Scene {
     this.store.sim.advance((delta / 1000) * this.store.timeScale);
     this.shoppers.update(delta);
     this.controller.update();
+    this.drawHint();
+  }
+
+  /** Tutorial: a step points at a unit: bring it into view. */
+  private showHint(): void {
+    const id = this.store.guide.hintUnit;
+    const u = id ? this.store.floor.units.find((x) => x.id === id) : undefined;
+    if (!u) return;
+    const s = UNIT_SIZE_PX[u.size];
+    this.controller.focus(u.x + s.w / 2, u.y + s.h / 2, this.controller.zoomCss);
+  }
+
+  /** Tutorial: a pulsing gold outline around the unit the current step points at. */
+  private drawHint(): void {
+    const g = this.hintGfx;
+    g.clear();
+    const id = this.store.guide.hintUnit;
+    const u = id ? this.store.floor.units.find((x) => x.id === id) : undefined;
+    if (!u) return;
+    const s = UNIT_SIZE_PX[u.size];
+    const pulse = 0.5 + 0.5 * Math.sin(this.time.now / 180);
+    g.lineStyle(6, 0xf2b33d, 0.55 + pulse * 0.45);
+    g.strokeRect(u.x - 4 - pulse * 3, u.y - 4 - pulse * 3, s.w + 8 + pulse * 6, s.h + 8 + pulse * 6);
   }
 
   // ---------------------------------------------------------------- camera

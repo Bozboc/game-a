@@ -159,7 +159,7 @@ Status: ✅ done · 🔄 in progress · ⬜ todo
 - ⬜ Bottom sheet upgrades (Mall / Shops / Staff tabs)
 - ⬜ Unit sheet: Lease vs Own comparison card
 - ⬜ Save/load (localStorage) + offline earnings
-- ⬜ Tutorial (first 3 minutes)
+- ✅ Tutorial (8 steps, action-based, resumable) and a task list with cash rewards — Phase 3o; contextual one-time hints (low cash, first loss, tenant notice, bank) still ⬜
 - ⬜ Playtest & balance pass #1
 
 ## Phase 5 — Content

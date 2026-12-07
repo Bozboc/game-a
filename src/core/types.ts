@@ -288,7 +288,30 @@ export interface Balance {
 }
 
 /** Everything the commands need to know about the game's content. Built from JSON in src/data. */
+/** One step of the first-play tutorial (the conditions that complete it live in src/game/tutorial.ts). */
+export interface TutorialStepDef {
+  id: string;
+  text: string;
+}
+
+export type GoalKind = 'shops' | 'owned' | 'staff' | 'manager' | 'cash' | 'floors' | 'rating';
+
+/** A task on the task list (also the "next goal" under the cash display). Reaching it lets the player claim `reward` cash once. */
+export interface GoalDef {
+  id: string;
+  kind: GoalKind;
+  target: number;
+  text: string;
+  reward: number;
+}
+
+export interface GuideData {
+  tutorial: TutorialStepDef[];
+  goals: GoalDef[];
+}
+
 export interface Catalog {
+  guide: GuideData;
   categories: CategoryDef[];
   shops: Record<CategoryId, ShopDef>;
   cuisines: Cuisine[];
@@ -399,6 +422,10 @@ export interface GameState {
   lastReport: Ledger | null;
   /** Sound options (absent in older saves = both on). */
   settings?: { music: boolean; sfx: boolean };
+  /** First-play tutorial progress. Absent in saves from before it existed (= already played, so it never shows). */
+  tutorial?: { step: number; done: boolean };
+  /** Ids of tasks whose cash reward was claimed (absent in older saves = none). */
+  claimed?: string[];
   /** Loans and credit score; absent until the first visit to the bank. */
   bank?: BankState;
   /** Ingredient price levels (1 = normal) now and in the period before; absent in older saves. */

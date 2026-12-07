@@ -1,0 +1,17 @@
+{
+  "name": "play-console-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server that drives the Google Play Console (testers, later releases) in a signed-in Chrome",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "chrome": "powershell -File start-chrome.ps1"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright-core": "^1.65.2",
+    "zod": "^4.6.7"
+  }
+}

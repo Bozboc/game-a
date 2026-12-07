@@ -21,6 +21,16 @@ export interface ButtonOpts {
   radius?: number;
   /** Looks greyed out; it still reports why when pressed (the command refuses with a reason). */
   dim?: boolean;
+  /** Names this button so the tutorial can point at it (see Ui.tags). */
+  tag?: string;
+}
+
+/** A rectangle in CSS pixels (centre + size), as the tutorial draws its highlight ring. */
+export interface HintRect {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
 }
 
 /** A pill button with a darker bottom edge, press feedback, and tap-vs-drag detection. */
@@ -56,6 +66,7 @@ export class UiButton extends Phaser.GameObjects.Container {
     this.add([this.bg, this.inner]);
 
     this.setSize(w, h);
+    if (opts.tag) ui.tags.set(opts.tag, () => this.hintRect(ui.dpr));
     this.setInteractive({ useHandCursor: true });
     this.on('pointerdown', () => this.press(true));
     this.on('pointerout', () => this.press(false));
@@ -74,6 +85,13 @@ export class UiButton extends Phaser.GameObjects.Container {
     this.inner.y = down ? 1.5 : -0.5;
   }
 
+  /** Where the button is on screen right now, or null when it is gone or scrolled out of view. */
+  private hintRect(dpr: number): HintRect | null {
+    if (!this.active || !this.input?.enabled) return null;
+    const m = this.getWorldTransformMatrix();
+    return { cx: m.tx / dpr, cy: m.ty / dpr, w: this.width, h: this.height };
+  }
+
   /** Lists switch this off for rows scrolled out of view. */
   setPressable(active: boolean): void {
     if (!this.input) return;
@@ -83,6 +101,9 @@ export class UiButton extends Phaser.GameObjects.Container {
 
 /** Helpers bound to one scene: crisp text at device resolution, rounded rectangles, icons, buttons, lists. */
 export class Ui {
+  /** Buttons the tutorial may point at, by tag; each returns the button's current screen rectangle (or null). */
+  readonly tags = new Map<string, () => HintRect | null>();
+
   constructor(
     readonly scene: Phaser.Scene,
     readonly dpr: number,

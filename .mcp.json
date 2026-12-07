@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "play-console": {
+      "command": "node",
+      "args": ["tools/play-mcp/server.mjs"]
+    }
+  }
+}

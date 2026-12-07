@@ -15,10 +15,12 @@ import { lossAlerts } from '../core/market';
 import type { LossAlert } from '../core/market';
 import type { Simulation } from '../core/simulation';
 import { audio } from './audio';
+import { Tutorial } from './tutorial';
 import type { Catalog, CategoryId, FloorLayout, GameState } from '../core/types';
 
 /** What the bottom sheet is showing. null = the home overview. */
-export type Sheet = { type: 'unit'; id: string } | { type: 'floor'; id: string } | { type: 'bank' } | null;
+export type Sheet =
+  { type: 'unit'; id: string } | { type: 'floor'; id: string } | { type: 'bank' } | { type: 'tasks' } | null;
 export type UnitTab = 'menu' | 'supply' | 'upgrades' | 'staff';
 
 /** Heights (CSS px) of the footer area; the map camera fills the space between the HUD and the footer. */
@@ -26,6 +28,7 @@ export const FOOTER_HOME = 226;
 export const FOOTER_UNIT = 404;
 export const FOOTER_FLOOR = 250;
 export const FOOTER_BANK = 470;
+export const FOOTER_TASKS = 470;
 
 /**
  * Shared view state + command runner for the map scene and the UI scene.
@@ -48,6 +51,8 @@ export class GameStore extends Phaser.Events.EventEmitter {
   speed = 1;
   /** "Welcome back" card waiting to be shown (earnings while the app was closed or in the background). */
   pendingOffline: OfflineResult | null = null;
+  /** The first-play tutorial (coach card and highlight). */
+  readonly guide = new Tutorial(this);
 
   constructor(
     readonly sim: Simulation,
@@ -103,6 +108,11 @@ export class GameStore extends Phaser.Events.EventEmitter {
     this.emit('state');
   }
 
+  /** Save now (the tutorial uses this when its step changes). */
+  saveNow(): void {
+    this.persist();
+  }
+
   get state(): GameState {
     return this.sim.state;
   }
@@ -142,6 +152,7 @@ export class GameStore extends Phaser.Events.EventEmitter {
   get footerHeight(): number {
     if (!this.sheet) return FOOTER_HOME;
     if (this.sheet.type === 'bank') return FOOTER_BANK;
+    if (this.sheet.type === 'tasks') return FOOTER_TASKS;
     return this.sheet.type === 'unit' ? FOOTER_UNIT : FOOTER_FLOOR;
   }
 
@@ -221,6 +232,13 @@ export class GameStore extends Phaser.Events.EventEmitter {
     const room = availableCredit(this.state, this.catalog);
     this.bankAmount = Math.max(this.catalog.balance.bankMinLoan, Math.round(room / 2 / 1000) * 1000);
     this.sheet = { type: 'bank' };
+    this.pendingCuisine = null;
+    this.emit('sheet');
+  }
+
+  /** Open the task list (rewards for milestones). */
+  openTasks(): void {
+    this.sheet = { type: 'tasks' };
     this.pendingCuisine = null;
     this.emit('sheet');
   }

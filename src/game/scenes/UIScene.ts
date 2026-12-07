@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { bankOf, totalDebt } from '../../core/bank';
 import { formatShort } from '../../core/format';
+import { claimableCount, currentGoal } from '../../core/guide';
 import { formatPrice } from '../../core/shop';
 import type { Ledger } from '../../core/types';
 import { dayOf, monthOf, secondsToMonthEnd } from '../../core/time';
@@ -10,7 +11,7 @@ import { COLORS, FLOORS_TOP, SERVICES_KEY } from '../config';
 import type { Services } from '../config';
 import type { GameStore } from '../store';
 import { Ui } from '../ui/kit';
-import { buildBankSheet, buildFloorSheet, buildUnitSheet } from '../ui/sheets';
+import { buildBankSheet, buildFloorSheet, buildTasksSheet, buildUnitSheet } from '../ui/sheets';
 import type { SheetCtx } from '../ui/sheets';
 import type { MallScene } from './MallScene';
 
@@ -48,7 +49,20 @@ export class UIScene extends Phaser.Scene {
   private settingsOpen = false;
   private footerKey = '';
   private offlineRoot!: Container;
-  private dirty = { top: false, floors: false, footer: false, settings: false, alerts: false, offline: false };
+  private coachRoot!: Container;
+  private hintGfx!: Phaser.GameObjects.Graphics;
+  private goalText?: Phaser.GameObjects.Text;
+  private goalBox?: Container;
+  private lastReady: number | undefined;
+  private dirty = {
+    top: false,
+    floors: false,
+    footer: false,
+    settings: false,
+    alerts: false,
+    offline: false,
+    coach: false,
+  };
 
   constructor() {
     super('UI');
@@ -66,12 +80,16 @@ export class UIScene extends Phaser.Scene {
     this.settingsRoot = this.add.container(0, 0);
     this.alertRoot = this.add.container(0, 0);
     this.offlineRoot = this.add.container(0, 0);
+    this.coachRoot = this.add.container(0, 0);
+    this.hintGfx = this.add.graphics();
     this.root.add([
       this.topRoot,
       this.floorRoot,
       this.footerRoot,
       this.alertRoot,
       this.settingsRoot,
+      this.coachRoot,
+      this.hintGfx,
       this.toastBox,
       this.offlineRoot,
     ]);
@@ -82,8 +100,9 @@ export class UIScene extends Phaser.Scene {
     const mark = (what: Partial<typeof this.dirty>) => () => Object.assign(this.dirty, what);
     const handlers: [string, (...a: never[]) => void][] = [
       ['state', mark({ floors: true, footer: true, alerts: true })],
-      ['sheet', mark({ floors: true, footer: true })],
-      ['tab', mark({ footer: true })],
+      ['sheet', mark({ floors: true, footer: true, coach: true })],
+      ['tab', mark({ footer: true, coach: true })],
+      ['tutorial', mark({ coach: true })],
       ['settings', mark({ settings: true })],
       ['floor', mark({ top: true, floors: true, footer: true })],
       ['speed', mark({ top: true })],
@@ -133,6 +152,10 @@ export class UIScene extends Phaser.Scene {
     if (this.dirty.settings) this.buildSettings();
     if (this.dirty.alerts) this.buildAlerts();
     if (this.dirty.offline) this.buildOffline();
+    if (this.dirty.coach) this.buildCoach();
+    this.store.guide.update();
+    this.drawHint();
+    this.updateGoal();
 
     const { state } = this.store.sim;
     this.cashText?.setText(formatShort(state.cash));
@@ -203,6 +226,7 @@ export class UIScene extends Phaser.Scene {
     this.buildSettings();
     this.buildAlerts();
     this.buildOffline();
+    this.buildCoach();
   }
 
   /** "Welcome back" card: what the mall earned while the app was closed. Cash is already added; this just tells the player. */
@@ -456,6 +480,7 @@ export class UIScene extends Phaser.Scene {
       store.cycleSpeed();
     });
     t.add(speed);
+    this.ui.tags.set('speed', () => ({ cx: W - 32, cy: 74, w: 44, h: 28 }));
 
     // mall name and rating (small, under the cash)
     const state = store.state;
@@ -478,6 +503,111 @@ export class UIScene extends Phaser.Scene {
       else store.openBank();
     });
     t.add(bank);
+
+    // the current goal (hidden while the tutorial is running, and once every goal is done)
+    const gx = 130;
+    const gw = W - gx - 10;
+    const box = this.add.container(0, 0);
+    this.floatingPill(box, gx, 94, gw, 28);
+    this.ui.icon(box, 'badge-owned', gx + 16, 108, 18);
+    this.goalText = this.ui.makeText('', 11.5, 800, COLORS.inkCss, [0, 0.5]).setPosition(gx + 32, 108);
+    box.add(this.goalText);
+    const tap = this.add.zone(gx, 94, gw, 28).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    tap.on('pointerup', () => {
+      audio.sfx('tap');
+      if (store.sheet?.type === 'tasks') store.closeSheet();
+      else store.openTasks();
+    });
+    box.add(tap);
+    t.add(box);
+    this.goalBox = box;
+  }
+
+  /** Keeps the strip's text and visibility current; a toast when a task is finished and its reward can be claimed. */
+  private updateGoal(): void {
+    const text = this.goalText;
+    const box = this.goalBox;
+    if (!text || !box || !text.active) return;
+    const running = this.store.guide.running;
+    const cur = running ? null : currentGoal(this.store.state, this.store.catalog);
+    box.setVisible(cur !== null);
+    const ready = running ? 0 : claimableCount(this.store.state, this.store.catalog);
+    if (this.lastReady !== undefined && ready > this.lastReady) {
+      audio.sfx('cash');
+      this.toast('Task done! Tap the goal bar to claim your reward');
+    }
+    this.lastReady = ready;
+    if (!cur) return;
+    const { goal, value } = cur;
+    const reward = formatShort(goal.reward);
+    const progress =
+      goal.target <= 1000 ? `${value}/${goal.target}` : `${formatShort(value)}/${formatShort(goal.target)}`;
+    text.setText(cur.done ? `Claim +${reward} · ${goal.text}` : `${goal.text}  ${progress} · +${reward}`);
+    text.setColor(cur.done ? '#1F7A45' : COLORS.inkCss);
+    const room = this.size().W - 130 - 10 - 40;
+    text.setScale(text.width > room ? room / text.width : 1);
+  }
+
+  /** Pulsing gold ring around whatever button the tutorial step is pointing at. */
+  private drawHint(): void {
+    const g = this.hintGfx;
+    g.clear();
+    const tag = this.store.guide.hintTag;
+    const rect = tag ? this.ui.tags.get(tag)?.() : null;
+    if (!rect) return;
+    const pulse = 0.5 + 0.5 * Math.sin(this.time.now / 180);
+    const grow = 3 + pulse * 4;
+    g.lineStyle(4, 0xf2b33d, 0.55 + pulse * 0.45);
+    g.strokeRoundedRect(
+      rect.cx - rect.w / 2 - grow,
+      rect.cy - rect.h / 2 - grow,
+      rect.w + grow * 2,
+      rect.h + grow * 2,
+      16,
+    );
+  }
+
+  /** The coach card: what to do next, a "Got it" button on read-only steps, and a way to skip the tutorial. */
+  private buildCoach(): void {
+    this.dirty.coach = false;
+    const { ui, store } = this;
+    const c = this.coachRoot;
+    c.removeAll(true);
+    const guide = store.guide;
+    const step = guide.step;
+    if (!step) return;
+    const { W, H } = this.size();
+    const cw = Math.min(W - 24, 340);
+    const cx = (W - cw) / 2;
+    const text = ui.makeText(step.text, 13.5, 800, COLORS.inkCss, [0, 0], 'left');
+    text.setWordWrapWidth(cw - 32);
+    const hasBtn = guide.manual;
+    const ch = 56 + text.height + (hasBtn ? 46 : 0);
+    const cy = H - store.footerHeight - ch - 10;
+    ui.rect(c, cx, cy + 3, cw, ch, 20, COLORS.ink, 0.2);
+    ui.rect(c, cx, cy, cw, ch, 20, 0xffffff, 0.98, [3, 0xf2b33d]);
+    ui.blocker(c, cx, cy, cw, ch);
+    ui.text(c, cx + 16, cy + 18, `TIP ${guide.index + 1} OF ${guide.total}`, 10.5, 900, '#C98516');
+    const skip = ui.text(c, cx + cw - 16, cy + 18, 'Skip tutorial', 11, 800, COLORS.muted, [1, 0.5], 'right');
+    skip.setInteractive({ useHandCursor: true });
+    skip.on('pointerup', () => {
+      audio.sfx('tap');
+      store.guide.finish();
+    });
+    text.setPosition(cx + 16, cy + 36);
+    c.add(text);
+    if (hasBtn) {
+      ui.button(c, {
+        x: cx + cw / 2,
+        y: cy + ch - 28,
+        w: cw - 32,
+        h: 38,
+        label: guide.nextLabel,
+        size: 15,
+        radius: 14,
+        onClick: () => store.guide.next(),
+      });
+    }
   }
 
   /** Vertical floor buttons on the left of the map: highest floor on top, like a lift panel. */
@@ -535,6 +665,7 @@ export class UIScene extends Phaser.Scene {
     if (sheet?.type === 'unit') buildUnitSheet(ctx, sheet.id);
     else if (sheet?.type === 'floor') buildFloorSheet(ctx, sheet.id);
     else if (sheet?.type === 'bank') buildBankSheet(ctx);
+    else if (sheet?.type === 'tasks') buildTasksSheet(ctx);
     else this.buildHome(ctx);
 
     this.toastBox.setPosition(W / 2, top - 28);

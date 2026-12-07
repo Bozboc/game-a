@@ -5,6 +5,7 @@ import type {
   Catalog,
   Cuisine,
   FloorLayout,
+  GuideData,
   Ingredient,
   ShopDef,
 } from '../core/types';
@@ -12,6 +13,7 @@ import balanceJson from './balance.json';
 import categoriesJson from './categories.json';
 import cuisinesJson from './cuisines.json';
 import ingredientsJson from './ingredients.json';
+import guideJson from './guide.json';
 import floor1Json from './floor1.json';
 import floor2Json from './floor2.json';
 import floor3Json from './floor3.json';
@@ -24,6 +26,7 @@ export const CATEGORIES = categoriesJson as unknown as CategoryDef[];
 export const SHOPS = shopsJson as unknown as Record<CategoryId, ShopDef>;
 export const CUISINES = cuisinesJson as unknown as Cuisine[];
 export const INGREDIENTS = ingredientsJson as unknown as Ingredient[];
+export const GUIDE = guideJson as unknown as GuideData;
 export const FLOORS = [floor1Json, floor2Json, floor3Json] as unknown as FloorLayout[];
 
 export const CATALOG: Catalog = {
@@ -33,4 +36,5 @@ export const CATALOG: Catalog = {
   cuisines: CUISINES,
   floors: FLOORS,
   balance: BALANCE,
+  guide: GUIDE,
 };

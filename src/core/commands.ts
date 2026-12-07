@@ -11,6 +11,7 @@ import {
   upgradeCost,
 } from './shop';
 import { borrow, repay } from './bank';
+import { goalValue } from './guide';
 import { leaseTerms } from './location';
 import { newLease, quitCost, vacate } from './leases';
 import { cleanName } from './names';
@@ -284,4 +285,15 @@ export function takeLoan(state: GameState, catalog: Catalog, amount: number, ter
 export function repayLoan(state: GameState, catalog: Catalog, loanId: number): CommandResult {
   const problem = repay(state, catalog, loanId);
   return problem ? fail(problem) : OK;
+}
+
+/** Collect the cash reward of a finished task (once). */
+export function claimTask(state: GameState, catalog: Catalog, taskId: string): CommandResult {
+  const goal = catalog.guide.goals.find((g) => g.id === taskId);
+  if (!goal) return fail('Unknown task');
+  if (state.claimed?.includes(taskId)) return fail('Reward already collected');
+  if (goalValue(state, goal) < goal.target) return fail('Finish the task first');
+  state.claimed = [...(state.claimed ?? []), taskId];
+  state.cash += goal.reward;
+  return OK;
 }

@@ -220,13 +220,23 @@ open on other floors; cafés and every other shop can go anywhere they fit. A re
 The map is much larger than the screen (floors 800 px wide): drag to scroll, pinch/wheel to zoom,
 floor buttons on the left switch floors. Selecting a shop zooms the map to it above the sheet.
 
-## 11. Tutorial (first 3 minutes)
+## 11. Tutorial and goals
 
-1. Shoppers arrive into an almost empty mall.
-2. "Lease this unit" → receive advance deposit (big satisfying number).
-3. "Use the money to open your own café" → hire 1 barista.
-4. Month ends → salary paid, rent received → show profit breakdown.
-5. Upgrade "Faster walking" → unlock free play.
+**Tutorial** (new games only, about 3 minutes, `src/game/tutorial.ts`, text in `src/data/guide.json`). A coach card sits
+above the bottom sheet and a pulsing gold ring marks the exact thing to tap. Steps: welcome → tap your café → how
+prices work → open STAFF → hire a worker → tap an empty unit → lease or build → speed button and payday. A step ends
+when the player does the thing (so it can never get stuck); read-only steps have a "Got it" button; "Skip tutorial" is
+always on the card. Progress is saved (`state.tutorial`), so closing the app resumes the same step. Saves from before
+the tutorial existed have no such field and never show it.
+
+**Tasks** (after the tutorial). Under the cash sits the goal strip: it shows a finished task to claim ("Claim +2K · ..."),
+otherwise the first unfinished one with its reward. Tapping it opens the **Tasks sheet**: finished tasks first (gold
+Claim button), then open ones with a progress bar and their reward, then collected ones. Claiming pays the cash once
+(`claimTask`, ids stored in `state.claimed`, an optional save field). Tasks and rewards are data in `src/data/guide.json`
+(kind: shops, owned, staff, manager, cash, floors, rating; target; reward); `src/core/guide.ts` computes progress. 14 tasks,
+about 530K cash in total: small early rewards (1.5–8K) that help the first expansions, large late ones (60–150K) for big
+milestones. They are one-time, so they cannot be farmed, and no task is already finished in a fresh game (the rating
+climbs by itself early on, so there is no rating task below 5 stars). A toast tells the player when a task is ready.
 
 ---
 

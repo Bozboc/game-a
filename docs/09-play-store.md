@@ -9,7 +9,7 @@ the Console always has the last word; the sources are linked at the bottom.
 |---|---|
 | **Package name (application ID)** | `com.bozboc.mallmogul` — **permanent**: after the first upload it can never change |
 | App name (store title) | Mall Mogul: Idle Mall Tycoon (28 of 30 characters) |
-| Version | `versionName 1.0.0`, `versionCode 1` (in `android/app/build.gradle`) |
+| Version | `versionName 1.1.0`, `versionCode 2` (in `android/app/build.gradle`) |
 | Min / target / compile SDK | 24 (Android 7) / 36 / 36 |
 | Permissions | none (the manifest has no `uses-permission`; the game is fully offline) |
 | Native code | none, so it is 64-bit compatible |

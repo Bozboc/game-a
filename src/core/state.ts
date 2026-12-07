@@ -47,6 +47,7 @@ export function createInitialState(catalog: Catalog, seed: number): GameState {
     units: {},
     ledger: emptyLedger(1),
     lastReport: null,
+    tutorial: { step: 0, done: false }, // new games get the tutorial; old saves have no field and skip it
   };
   reconcileState(state, catalog);
   return state;
